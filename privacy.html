@@ -18,10 +18,10 @@
 <ul>
 <li><strong>Discord IDs:</strong> user IDs, server (guild) IDs, channel IDs and role IDs, where a feature needs them (for example server settings or per-user data).</li>
 <li><strong>Message content:</strong> MarkBot does not use Discord's Message Content intent and cannot read the messages in a server. It only receives the text of a message when you mention it directly (for example <code>@MarkBot help</code>) and the options you type into its slash commands. That text is used to build the reply and is not stored.</li>
-<li><strong>Server members:</strong> MarkBot reads a server's member list (names, roles, join dates) to answer commands such as <code>serverinfo</code>, <code>userinfo</code>, <code>rolemembers</code> and <code>membercount</code>. This is used only to build the reply and is not stored.</li>
-<li><strong>Presence:</strong> online status, current activity and device type are read only when a command asks for them (for example <code>userinfo</code> or the online counts in <code>serverinfo</code>). Presence data is never logged or stored.</li>
+<li><strong>Server members:</strong> MarkBot reads a server's member list (names, roles, join dates) to answer commands such as <code>serverinfo</code>, <code>userinfo</code>, <code>rolemembers</code>, <code>staff</code>, <code>newmembers</code> and <code>membercount</code>, and it is told when a member joins or leaves so it can post the welcome and goodbye messages and give the automatic role that a server's managers have turned on. This is used only at that moment and is not stored.</li>
+<li><strong>Presence:</strong> online status, current activity and device type are read only when a command asks for them (for example <code>userinfo</code>, <code>staff</code>, <code>playing</code> or the online counts in <code>serverinfo</code>). Presence data is never logged, stored or tracked over time.</li>
 <li><strong>Opt-out list:</strong> if you opt out (see "Your choices"), your user ID is saved so the bot knows to ignore you. Nothing else about you is saved.</li>
-<li><strong>Settings:</strong> configuration that server administrators choose for the bot.</li>
+<li><strong>Settings:</strong> configuration that server managers choose for the bot: the ID of the channel for welcome and goodbye messages and the ID of the automatic role. These are deleted when the feature is turned off or the bot is removed from the server.</li>
 </ul>
 <p>Many commands store nothing at all and only reply to you. MarkBot does not collect email addresses, passwords, payment details or IP addresses.</p>
 
