@@ -17,7 +17,7 @@
 <h2>1. Data we collect</h2>
 <ul>
 <li><strong>Discord IDs:</strong> user IDs, server (guild) IDs, channel IDs and role IDs, where a feature needs them (for example server settings or per-user data).</li>
-<li><strong>Message content:</strong> MarkBot reads messages in channels it can see so it can recognise its prefix commands (such as <code>~help</code>) and run moderation features. Message content is processed to respond and is not stored, except where a feature needs it (for example a moderation log the server has set up).</li>
+<li><strong>Message content:</strong> MarkBot does not use Discord's Message Content intent and cannot read the messages in a server. It only receives the text of a message when you mention it directly (for example <code>@MarkBot help</code>) and the options you type into its slash commands. That text is used to build the reply and is not stored.</li>
 <li><strong>Server members:</strong> MarkBot reads a server's member list (names, roles, join dates) to answer commands such as <code>serverinfo</code>, <code>userinfo</code>, <code>rolemembers</code> and <code>membercount</code>. This is used only to build the reply and is not stored.</li>
 <li><strong>Presence:</strong> online status, current activity and device type are read only when a command asks for them (for example <code>userinfo</code> or the online counts in <code>serverinfo</code>). Presence data is never logged or stored.</li>
 <li><strong>Opt-out list:</strong> if you opt out (see "Your choices"), your user ID is saved so the bot knows to ignore you. Nothing else about you is saved.</li>
@@ -39,7 +39,7 @@
 
 <h2>4. Your choices</h2>
 <ul>
-<li><strong>Opt out:</strong> use <code>/privacy action:optout</code> (or <code>~privacy optout</code>). MarkBot will then ignore the messages you send (your <code>~</code> commands are not read or run) and will hide your online status, activity and devices in <code>userinfo</code>. Slash commands keep working because they do not involve reading your messages. Use <code>/privacy action:optin</code> to undo this at any time, and <code>/privacy</code> to see your current setting.</li>
+<li><strong>Opt out:</strong> use <code>/privacy action:optout</code>. MarkBot will then ignore messages in which you mention it and will hide your online status, activity and devices in <code>userinfo</code>. Slash commands keep working because they do not involve reading your messages. Use <code>/privacy action:optin</code> to undo this at any time, and <code>/privacy</code> to see your current setting.</li>
 <li>You can stop MarkBot from reading a channel by removing its access to that channel, or remove the bot from your server.</li>
 <li>You can ask for your stored data to be shown to you or deleted by contacting the developer (see below).</li>
 </ul>
