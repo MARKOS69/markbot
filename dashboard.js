@@ -49,7 +49,20 @@
 
   // ---- logging in -----------------------------------------------------------------------------
 
-  const store = window.sessionStorage; // forgotten when the tab is closed
+  // Where the login is kept: in this tab only (forgotten when the tab is closed), or, when the
+  // visitor ticked "Remember me", in this browser until the login runs out (a week at most).
+  // Either way it never leaves this browser except to be checked, and "Log out" removes it.
+  const tab = window.sessionStorage;
+  const kept = window.localStorage;
+  const remembered = () => kept.getItem('mb-remember') === '1';
+  const store = {
+    getItem: (key) => tab.getItem(key) ?? kept.getItem(key),
+    setItem: (key, value) => (key !== 'mb-state' && remembered() ? kept : tab).setItem(key, value),
+    removeItem: (key) => {
+      tab.removeItem(key);
+      kept.removeItem(key);
+    },
+  };
 
   function randomText() {
     const bytes = new Uint8Array(16);
@@ -62,6 +75,9 @@
     // (a link they sent you) is thrown away
     const state = randomText();
     store.setItem('mb-state', state);
+    // the choice has to survive the trip to Discord and back
+    if ($('remember').checked) kept.setItem('mb-remember', '1');
+    else kept.removeItem('mb-remember');
     const url = new URL('https://discord.com/oauth2/authorize');
     url.search = new URLSearchParams({
       client_id: CLIENT_ID,
@@ -76,6 +92,8 @@
   function logout(message) {
     store.removeItem('mb-token');
     store.removeItem('mb-until');
+    kept.removeItem('mb-remember');
+    $('remember').checked = false;
     $('who').hidden = true;
     show('login');
     notice(message || '', message ? 'bad' : '');
@@ -389,6 +407,7 @@
     if (dirty) setStatus('You have unsaved changes.');
   });
 
+  $('remember').checked = remembered();
   readLogin();
   if (token()) showServers();
   else show('login');
