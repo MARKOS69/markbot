@@ -76,7 +76,7 @@
     const state = randomText();
     store.setItem('mb-state', state);
     // the choice has to survive the trip to Discord and back
-    if ($('remember').checked) kept.setItem('mb-remember', '1');
+    if ($('remember') && $('remember').checked) kept.setItem('mb-remember', '1');
     else kept.removeItem('mb-remember');
     const url = new URL('https://discord.com/oauth2/authorize');
     url.search = new URLSearchParams({
@@ -93,7 +93,7 @@
     store.removeItem('mb-token');
     store.removeItem('mb-until');
     kept.removeItem('mb-remember');
-    $('remember').checked = false;
+    if ($('remember')) $('remember').checked = false;
     $('who').hidden = true;
     show('login');
     notice(message || '', message ? 'bad' : '');
@@ -407,7 +407,8 @@
     if (dirty) setStatus('You have unsaved changes.');
   });
 
-  $('remember').checked = remembered();
+  // (a browser may still hold the page from before this box existed)
+  if ($('remember')) $('remember').checked = remembered();
   readLogin();
   if (token()) showServers();
   else show('login');
