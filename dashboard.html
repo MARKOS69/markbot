@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Only this site's own script and styles may run; data from Discord is always shown as plain text. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://cdn.discordapp.com; connect-src https://markbot-dashboard.markos-thera-business.workers.dev; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Dashboard – MarkBot 2.0</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body class="dash">
+<main>
+<nav><a href="index.html">MarkBot 2.0</a><a href="dashboard.html">Dashboard</a><a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a></nav>
+
+<header class="top">
+  <div>
+    <h1>Dashboard</h1>
+    <div class="meta" id="subtitle">Change MarkBot's settings for your server.</div>
+  </div>
+  <div class="who" id="who" hidden>
+    <img id="who-avatar" alt="" width="32" height="32">
+    <span id="who-name"></span>
+    <button type="button" class="quiet" id="logout">Log out</button>
+  </div>
+</header>
+
+<p class="notice" id="notice" role="status" hidden></p>
+
+<section id="view-login" hidden>
+  <div class="card center">
+    <h2>Log in to continue</h2>
+    <p>Log in with Discord to see the servers where you have <strong>Manage Server</strong> and MarkBot is a member.</p>
+    <button type="button" class="primary" id="login">Log in with Discord</button>
+    <p class="small">MarkBot only asks Discord for your name and your list of servers. It cannot read your messages, and your login is not stored. See the <a href="privacy.html">Privacy Policy</a>.</p>
+  </div>
+</section>
+
+<section id="view-servers" hidden>
+  <h2>Choose a server</h2>
+  <div class="servers" id="servers"></div>
+  <p class="small" id="servers-note"></p>
+</section>
+
+<section id="view-settings" hidden>
+  <button type="button" class="quiet" id="back">← All servers</button>
+  <div class="server-head">
+    <img id="server-icon" alt="" width="56" height="56">
+    <h2 id="server-name"></h2>
+  </div>
+
+  <form id="form" novalidate>
+    <fieldset class="card">
+      <legend>👋 Welcome and goodbye</legend>
+      <label for="welcomeChannel">Welcome cards go to</label>
+      <select id="welcomeChannel"></select>
+      <label for="goodbyeChannel">Goodbye cards go to</label>
+      <select id="goodbyeChannel"></select>
+      <label for="welcomeText">Welcome text <span class="hint">leave empty for the default</span></label>
+      <textarea id="welcomeText" rows="3" maxlength="1000" placeholder="Welcome to **{server}**, {user}! We are happy to have you here."></textarea>
+      <label for="goodbyeText">Goodbye text <span class="hint">leave empty for the default</span></label>
+      <textarea id="goodbyeText" rows="3" maxlength="1000" placeholder="**{name}** left the server. We hope to see you again!"></textarea>
+      <p class="small">You can use <code>{user}</code> (mentions the member), <code>{name}</code>, <code>{server}</code> and <code>{count}</code> (the member count).</p>
+    </fieldset>
+
+    <fieldset class="card">
+      <legend>🏷️ New members</legend>
+      <label for="autorole">Role given to everyone who joins</label>
+      <select id="autorole"></select>
+      <p class="small">Roles above MarkBot's own role are greyed out: Discord does not let a bot give those.</p>
+    </fieldset>
+
+    <fieldset class="card">
+      <legend>🎶 Music</legend>
+      <label for="musicChannel">Voice channel for music</label>
+      <select id="musicChannel"></select>
+      <label for="djRole">DJ role</label>
+      <select id="djRole"></select>
+      <label class="check"><input type="checkbox" id="djOnly"> Only DJs and moderators can play and control music</label>
+      <label class="check"><input type="checkbox" id="autoplay"> Autoplay: keep playing similar songs when the queue runs out</label>
+    </fieldset>
+
+    <fieldset class="card">
+      <legend>⚙️ Features</legend>
+      <p class="small">Untick a part of the bot to switch it off in this server.</p>
+      <div class="features" id="features"></div>
+    </fieldset>
+
+    <div class="savebar">
+      <span id="status" role="status"></span>
+      <button type="submit" class="primary" id="save" disabled>Save changes</button>
+    </div>
+  </form>
+</section>
+
+<noscript><div class="card">The dashboard needs JavaScript to work.</div></noscript>
+<footer>© 2026 MarkBot 2.0</footer>
+</main>
+<script src="dashboard.js"></script>
+</body>
+</html>
