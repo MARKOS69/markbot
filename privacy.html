@@ -38,7 +38,7 @@
 <li>to run commands and reply to you;</li>
 <li>to remember server settings and per-user features;</li>
 <li>to provide moderation tools that server administrators turn on;</li>
-<li>to fix bugs and prevent abuse.</li>
+<li>to fix bugs and prevent abuse. For example, the bot counts in memory how many commands each person ran in the last few seconds, and stops answering someone who runs them far faster than a person would.</li>
 </ul>
 <p>We do not sell or rent your data, we do not use it for advertising, and we do not use it to train machine learning or AI models. The only data that leaves Discord is described in the next section.</p>
 
@@ -46,7 +46,7 @@
 <p>A few commands need another service to do their job. They send that service only what the command needs, and only when someone runs the command:</p>
 <ul>
 <li><strong>Image generator commands</strong> (<code>blurpify</code>, <code>deepfry</code>, <code>captcha</code>, <code>iphone</code>, <code>lolice</code>, <code>trash</code>, <code>tweet</code>, <code>cmm</code>, <code>clyde</code>, <code>kannagen</code>, <code>trumptweet</code>): the text you typed, or the public link to the avatar of the member the picture is about (and for <code>captcha</code> their username), is sent to nekobot.xyz, which returns the picture.</li>
-<li><strong>Weather:</strong> the place name you typed is sent to a weather service (MSN Weather).</li>
+<li><strong>Weather:</strong> the place name you typed is sent to a weather service (Open-Meteo).</li>
 <li><strong>Music:</strong> the song name or link you typed is looked up on YouTube, and for links from Spotify, SoundCloud, Apple Music, Deezer, Tidal, Bandcamp or Amazon Music the bot reads the public page of that link to find the song's name and length. The audio itself always comes from YouTube, including live streams such as radio channels. When a live stream is played or a song is started from the middle, the audio is converted on the computer the bot runs on, with the FFmpeg program; it is not sent to any further service. Nothing about you is sent to these services. With autoplay on, the bot asks YouTube which videos are related to the last song it played. Sound effects (<code>/filter</code>) are applied on the computer the bot runs on.</li>
 <li><strong>Lyrics:</strong> when someone uses <code>/lyrics</code>, the name of the song (the title and artist of the song that is playing, or the text you typed) is sent to LRCLIB (lrclib.net), a lyrics database, which returns the words. Nothing about you or the server is sent.</li>
 <li><strong>Dashboard service:</strong> the web dashboard is a page on GitHub Pages that talks to a small service run on Cloudflare. GitHub and Cloudflare see what any website's host sees, such as your IP address; MarkBot does not record it. The service checks your Discord login with Discord and holds the data described under "Web dashboard" above. It holds no messages, no member lists and no passwords.</li>
