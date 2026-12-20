@@ -42,3 +42,5 @@ input[type=checkbox]{width:18px;height:18px;accent-color:#5865f2;flex:none}
 #status.good{color:#57f287}
 #status.bad{color:#ff8a8c}
 code{background:#2b2d31;border-radius:4px;padding:1px 5px;font-size:.9em}
+.remember{justify-content:center;margin:16px 0 4px}
+
