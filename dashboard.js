@@ -55,6 +55,8 @@
   const tab = window.sessionStorage;
   const kept = window.localStorage;
   const remembered = () => kept.getItem('mb-remember') === '1';
+  let current = null; // the server whose settings are open: { id, features, loaded }
+  let opening = 0; // which server was asked for last: an answer for an earlier click is dropped
   const store = {
     getItem: (key) => tab.getItem(key) ?? kept.getItem(key),
     setItem: (key, value) => (key !== 'mb-state' && remembered() ? kept : tab).setItem(key, value),
@@ -95,6 +97,8 @@
     kept.removeItem('mb-remember');
     if ($('remember')) $('remember').checked = false;
     $('who').hidden = true;
+    current = null;
+    opening++; // answers still on their way are for nobody now
     show('login');
     notice(message || '', message ? 'bad' : '');
   }
@@ -224,7 +228,7 @@
 
   // ---- one server's settings ------------------------------------------------------------------
 
-  let current = null; // { id, settings (as loaded), features }
+  // (current is declared near the top: logging out clears it)
 
   function option(value, label, { disabled = false } = {}) {
     const element = document.createElement('option');
@@ -252,6 +256,7 @@
 
   async function showSettings(id) {
     notice('');
+    const mine = ++opening;
     let data;
     try {
       data = await api('/api/guild/' + encodeURIComponent(id));
@@ -259,6 +264,8 @@
       if (error.message !== 'logged-out') notice(error.message, 'bad');
       return;
     }
+    // the visitor was logged out, or clicked something else, while this was on its way
+    if (!token() || mine !== opening) return;
     const { guild } = data;
     const settings = guild.settings || {};
     current = { id: guild.id, features: data.features || [] };
@@ -397,6 +404,7 @@
   $('logout').addEventListener('click', () => logout());
   $('back').addEventListener('click', () => {
     current = null;
+    opening++;
     showServers();
   });
   $('form').addEventListener('submit', save);
