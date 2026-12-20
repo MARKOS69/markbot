@@ -25,7 +25,21 @@
   const TEXT = [0, 5];
   const VOICE = [2, 13];
 
+  // How the modules are grouped on a server's page, and which of them have a settings page.
+  const GROUPS = [
+    { title: 'Essentials', ids: ['welcome', 'goodbye', 'departures', 'autorole'] },
+    { title: 'Music and voice', ids: ['music', 'voice'] },
+    { title: 'Commands', ids: null }, // everything else
+  ];
+  const SETTINGS_OF = { welcome: 'welcome', goodbye: 'welcome', autorole: 'members', music: 'music' };
+
   const $ = (id) => document.getElementById(id);
+  const make = (tag, className, text) => {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  };
   const views = ['login', 'servers', 'settings'];
   const show = (name) => views.forEach((view) => ($('view-' + view).hidden = view !== name));
 
@@ -37,8 +51,9 @@
   }
 
   /** Only pictures from Discord's own image server are ever shown. */
+  const safePicture = (url) => typeof url === 'string' && url.startsWith('https://cdn.discordapp.com/');
   function setImage(img, url) {
-    if (typeof url === 'string' && url.startsWith('https://cdn.discordapp.com/')) {
+    if (safePicture(url)) {
       img.src = url;
       img.hidden = false;
     } else {
@@ -55,8 +70,9 @@
   const tab = window.sessionStorage;
   const kept = window.localStorage;
   const remembered = () => kept.getItem('mb-remember') === '1';
-  let current = null; // the server whose settings are open: { id, features, loaded }
+  let current = null; // the server whose settings are open: { id, features, off, loaded }
   let opening = 0; // which server was asked for last: an answer for an earlier click is dropped
+  let servers = []; // the servers this visitor can open, for the switcher
   const store = {
     getItem: (key) => tab.getItem(key) ?? kept.getItem(key),
     setItem: (key, value) => (key !== 'mb-state' && remembered() ? kept : tab).setItem(key, value),
@@ -78,7 +94,7 @@
     const state = randomText();
     store.setItem('mb-state', state);
     // the choice has to survive the trip to Discord and back
-    if ($('remember') && $('remember').checked) kept.setItem('mb-remember', '1');
+    if ($('remember').checked) kept.setItem('mb-remember', '1');
     else kept.removeItem('mb-remember');
     const url = new URL('https://discord.com/oauth2/authorize');
     url.search = new URLSearchParams({
@@ -95,10 +111,11 @@
     store.removeItem('mb-token');
     store.removeItem('mb-until');
     kept.removeItem('mb-remember');
-    if ($('remember')) $('remember').checked = false;
+    $('remember').checked = false;
     $('who').hidden = true;
     current = null;
     opening++; // answers still on their way are for nobody now
+    $('savebar').hidden = true;
     show('login');
     notice(message || '', message ? 'bad' : '');
   }
@@ -164,11 +181,37 @@
 
   // ---- the list of servers --------------------------------------------------------------------
 
+  /** One card: a blurred copy of the icon as a banner, the icon in a circle, the name and a button. */
+  function serverCard(guild, action) {
+    const card = make('div', 'server-card' + (action.add ? ' add' : ''));
+    const banner = make('div', 'banner');
+    if (safePicture(guild.icon)) {
+      const blur = make('img', 'blur');
+      blur.alt = '';
+      blur.src = guild.icon;
+      const icon = make('img', 'icon');
+      icon.alt = '';
+      icon.src = guild.icon;
+      banner.append(blur, icon);
+    } else {
+      banner.append(make('span', 'icon', String(guild.name).trim().slice(0, 1).toUpperCase() || '?'));
+    }
+    const row = make('div', 'server-row');
+    const text = make('div', 'text');
+    text.append(make('div', 'name', guild.name), make('div', 'role', guild.role || ''));
+    row.append(text, action.element);
+    card.append(banner, row);
+    return card;
+  }
+
   async function showServers() {
     notice('');
     show('servers');
     const list = $('servers');
+    const others = $('others');
     list.replaceChildren();
+    others.replaceChildren();
+    $('others-title').hidden = true;
     $('servers-note').textContent = 'Loading your servers…';
     let data;
     try {
@@ -187,53 +230,39 @@
         ? 'https://cdn.discordapp.com/avatars/' + data.user.id + '/' + data.user.avatar + '.png?size=64'
         : null,
     );
-
-    for (const guild of data.guilds) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'server';
-      if (typeof guild.icon === 'string' && guild.icon.startsWith('https://cdn.discordapp.com/')) {
-        const img = document.createElement('img');
-        img.alt = '';
-        img.src = guild.icon;
-        button.append(img);
-      } else {
-        const initials = document.createElement('span');
-        initials.className = 'initials';
-        initials.textContent = String(guild.name).trim().slice(0, 1).toUpperCase() || '?';
-        button.append(initials);
-      }
-      const name = document.createElement('span');
-      name.className = 'name';
-      name.textContent = guild.name;
-      button.append(name);
-      button.addEventListener('click', () => showSettings(guild.id));
-      list.append(button);
+    if (data.bot && safePicture(data.bot.avatar)) {
+      setImage($('brand-avatar'), data.bot.avatar);
+      $('brand-mark').hidden = true;
     }
 
-    const note = $('servers-note');
-    note.replaceChildren();
-    note.append(
-      data.guilds.length
-        ? 'Only servers where you have Manage Server and MarkBot is a member are listed. '
-        : 'MarkBot is not in any server where you have Manage Server (or it has been offline since it joined). ',
-    );
-    const invite = document.createElement('a');
-    invite.href = INVITE;
-    invite.rel = 'noopener noreferrer';
-    invite.target = '_blank';
-    invite.textContent = 'Add MarkBot to a server';
-    note.append(invite);
+    servers = data.guilds;
+    for (const guild of data.guilds) {
+      const go = make('button', 'primary', 'Open');
+      go.type = 'button';
+      go.addEventListener('click', () => showSettings(guild.id));
+      list.append(serverCard(guild, { element: go }));
+    }
+    $('servers-note').textContent = data.guilds.length
+      ? 'Servers where you have Manage Server and MarkBot is a member.'
+      : 'MarkBot is not in any server where you have Manage Server yet.';
+
+    // servers you manage where the bot is not: offer to add it there
+    const missing = Array.isArray(data.others) ? data.others : [];
+    $('others-title').hidden = !missing.length;
+    for (const guild of missing) {
+      const add = make('a', 'button', 'Add MarkBot');
+      add.href = INVITE + '&guild_id=' + encodeURIComponent(guild.id) + '&disable_guild_select=true';
+      add.rel = 'noopener noreferrer';
+      add.target = '_blank';
+      others.append(serverCard(guild, { element: add, add: true }));
+    }
   }
 
   // ---- one server's settings ------------------------------------------------------------------
 
-  // (current is declared near the top: logging out clears it)
-
   function option(value, label, { disabled = false } = {}) {
-    const element = document.createElement('option');
+    const element = make('option', '', label);
     element.value = value;
-    element.textContent = label;
     element.disabled = disabled;
     return element;
   }
@@ -254,6 +283,74 @@
     select.value = wanted;
   }
 
+  function showPanel(name) {
+    for (const section of $('form').querySelectorAll('section[data-panel]')) section.hidden = section.dataset.panel !== name;
+    for (const button of $('sidenav').querySelectorAll('button')) button.classList.toggle('on', button.dataset.panel === name);
+    window.scrollTo(0, 0);
+  }
+
+  /** Draws the module cards from what the form holds right now. */
+  function drawModules() {
+    if (!current) return;
+    const now = read();
+    const box = $('modules');
+    const byId = new Map(current.features.map((feature) => [feature.id, feature]));
+    const used = new Set();
+    box.replaceChildren();
+    let on = 0;
+
+    for (const group of GROUPS) {
+      const members = (group.ids || [...byId.keys()].filter((id) => !used.has(id)))
+        .map((id) => byId.get(id))
+        .filter(Boolean);
+      if (!members.length) continue;
+      box.append(make('h2', 'group-title', group.title));
+      const grid = make('div', 'modules');
+      for (const feature of members) {
+        used.add(feature.id);
+        const enabled = !now.featuresOff.includes(feature.id);
+        if (enabled) on++;
+        // some modules do nothing until they are given a channel or a role
+        const needsSetup =
+          enabled &&
+          ((feature.id === 'welcome' && !now.welcomeChannel) ||
+            (feature.id === 'goodbye' &&
+              (now.goodbyeChannel === 'off' || (!now.goodbyeChannel && !now.welcomeChannel))) ||
+            (feature.id === 'autorole' && !now.autorole));
+
+        const card = make('div', 'module' + (enabled ? '' : ' off'));
+        const top = make('div', 'module-top');
+        top.append(
+          make('div', 'module-icon', feature.emoji || '🧩'),
+          make(
+            'span',
+            'chip' + (!enabled ? ' off' : needsSetup ? ' setup' : ''),
+            !enabled ? 'Off' : needsSetup ? 'Needs setup' : 'Active',
+          ),
+        );
+        const actions = make('div', 'module-actions');
+        const toggle = make('label', 'switch');
+        const input = make('input');
+        input.type = 'checkbox';
+        input.checked = enabled;
+        input.dataset.feature = feature.id;
+        input.setAttribute('aria-label', feature.label + ' on or off');
+        toggle.append(input, make('i'), make('span', '', enabled ? 'On' : 'Off'));
+        actions.append(toggle);
+        if (SETTINGS_OF[feature.id]) {
+          const open = make('button', 'ghost', 'Settings');
+          open.type = 'button';
+          open.addEventListener('click', () => showPanel(SETTINGS_OF[feature.id]));
+          actions.append(open);
+        }
+        card.append(top, make('h3', '', feature.label), make('p', '', feature.about || ''), actions);
+        grid.append(card);
+      }
+      box.append(grid);
+    }
+    $('server-summary').textContent = on + ' of ' + current.features.length + ' modules are on in this server.';
+  }
+
   async function showSettings(id) {
     notice('');
     const mine = ++opening;
@@ -266,12 +363,22 @@
     }
     // the visitor was logged out, or clicked something else, while this was on its way
     if (!token() || mine !== opening) return;
+
     const { guild } = data;
     const settings = guild.settings || {};
-    current = { id: guild.id, features: data.features || [] };
+    $('modules').replaceChildren(); // the switches of the server shown before
+    current = {
+      id: guild.id,
+      features: data.features || [],
+      off: Array.isArray(settings.featuresOff) ? settings.featuresOff : [],
+    };
 
     $('server-name').textContent = guild.name;
     setImage($('server-icon'), guild.icon);
+    const switcher = $('switch');
+    switcher.replaceChildren();
+    for (const entry of servers.length ? servers : [guild]) switcher.append(option(entry.id, entry.name));
+    switcher.value = guild.id;
 
     const channels = (types, mark) =>
       guild.channels
@@ -285,7 +392,7 @@
       }));
     const PRIVATE = 'A private channel (kept as it is)';
 
-    fill($('welcomeChannel'), [['', 'Off: no welcome cards']], channels(TEXT, '#'), settings.welcomeChannel, PRIVATE);
+    fill($('welcomeChannel'), [['', 'Not set: no welcome cards']], channels(TEXT, '#'), settings.welcomeChannel, PRIVATE);
     fill(
       $('goodbyeChannel'),
       [
@@ -304,36 +411,21 @@
     $('djOnly').checked = Boolean(settings.djOnly);
     $('autoplay').checked = Boolean(settings.autoplay);
 
-    const off = Array.isArray(settings.featuresOff) ? settings.featuresOff : [];
-    const box = $('features');
-    box.replaceChildren();
-    for (const feature of current.features) {
-      const label = document.createElement('label');
-      label.className = 'check';
-      const input = document.createElement('input');
-      input.type = 'checkbox';
-      input.dataset.feature = feature.id;
-      input.checked = !off.includes(feature.id);
-      const text = document.createElement('span');
-      text.textContent = (feature.emoji ? feature.emoji + ' ' : '') + feature.label;
-      const about = document.createElement('span');
-      about.className = 'about';
-      about.textContent = feature.about || '';
-      text.append(about);
-      label.append(input, text);
-      box.append(label);
-    }
-
     current.loaded = read();
+    drawModules();
     setStatus(data.waiting ? 'Earlier changes are still waiting for the bot.' : '');
+    $('savebar').hidden = !data.waiting;
     $('save').disabled = true;
+    $('discard').hidden = true;
+    showPanel('overview');
     show('settings');
-    window.scrollTo(0, 0);
   }
 
   /** The form as it stands, in the shape the service expects. */
   function read() {
     const pick = (id) => $(id).value || null;
+    // the module switches, once they are drawn; before that, what was loaded
+    const switches = [...$('modules').querySelectorAll('input[data-feature]')];
     return {
       welcomeChannel: pick('welcomeChannel'),
       goodbyeChannel: pick('goodbyeChannel'),
@@ -344,9 +436,9 @@
       goodbyeText: $('goodbyeText').value.trim() || null,
       djOnly: $('djOnly').checked,
       autoplay: $('autoplay').checked,
-      featuresOff: [...$('features').querySelectorAll('input')]
-        .filter((input) => !input.checked)
-        .map((input) => input.dataset.feature),
+      featuresOff: switches.length
+        ? switches.filter((input) => !input.checked).map((input) => input.dataset.feature)
+        : [...(current ? current.off : [])],
     };
   }
 
@@ -355,7 +447,12 @@
     const now = read();
     const changed = {};
     for (const key of Object.keys(now)) {
-      if (JSON.stringify(now[key]) !== JSON.stringify(current.loaded[key])) changed[key] = now[key];
+      const before = current.loaded[key];
+      const same =
+        key === 'featuresOff'
+          ? JSON.stringify([...now[key]].sort()) === JSON.stringify([...before].sort())
+          : JSON.stringify(now[key]) === JSON.stringify(before);
+      if (!same) changed[key] = now[key];
     }
     return changed;
   }
@@ -366,12 +463,25 @@
     status.className = kind || '';
   }
 
+  /** Called whenever something on the form changes. */
+  function touched(event) {
+    if (!current || !current.loaded) return;
+    const dirty = Object.keys(changes()).length > 0;
+    $('save').disabled = !dirty;
+    $('discard').hidden = !dirty;
+    $('savebar').hidden = !dirty;
+    if (dirty) setStatus('You have unsaved changes.');
+    // the cards show what the form holds: redraw them, except while someone is typing a text
+    if (!event || event.target.tagName !== 'TEXTAREA') drawModules();
+  }
+
   async function save(event) {
     event.preventDefault();
     if (!current) return;
     const changed = changes();
     if (!Object.keys(changed).length) return;
     $('save').disabled = true;
+    $('discard').hidden = true;
     setStatus('Saving…');
     const id = current.id;
     try {
@@ -379,9 +489,11 @@
     } catch (error) {
       if (error.message !== 'logged-out') setStatus(error.message, 'bad');
       $('save').disabled = false;
+      $('discard').hidden = false;
       return;
     }
     current.loaded = read();
+    current.off = current.loaded.featuresOff;
     setStatus('Saved. Waiting for the bot to apply it…');
 
     // the bot picks changes up every few seconds: wait for it, for up to a minute
@@ -390,7 +502,13 @@
       if (!current || current.id !== id) return; // the visitor moved on
       try {
         const data = await api('/api/guild/' + encodeURIComponent(id));
-        if (!data.waiting) return setStatus('Saved and applied ✓', 'good');
+        if (!data.waiting) {
+          setStatus('Saved and applied ✓', 'good');
+          setTimeout(() => {
+            if (current && current.id === id && $('save').disabled) $('savebar').hidden = true;
+          }, 4000);
+          return;
+        }
       } catch {
         return;
       }
@@ -405,18 +523,34 @@
   $('back').addEventListener('click', () => {
     current = null;
     opening++;
+    $('savebar').hidden = true;
     showServers();
   });
+  $('sidenav').addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-panel]');
+    if (button) showPanel(button.dataset.panel);
+  });
+  $('switch').addEventListener('change', (event) => {
+    event.stopPropagation(); // choosing another server is not a change to this one
+    if (current && Object.keys(changes()).length && !window.confirm('Leave this server without saving your changes?')) {
+      $('switch').value = current.id;
+      return;
+    }
+    showSettings($('switch').value);
+  });
+  $('discard').addEventListener('click', () => {
+    if (current) showSettings(current.id);
+  });
   $('form').addEventListener('submit', save);
-  $('form').addEventListener('input', () => {
-    if (!current || !current.loaded) return;
-    const dirty = Object.keys(changes()).length > 0;
-    $('save').disabled = !dirty;
-    if (dirty) setStatus('You have unsaved changes.');
+  $('form').addEventListener('change', touched);
+  $('form').addEventListener('input', (event) => {
+    if (event.target.tagName === 'TEXTAREA') touched(event);
+  });
+  window.addEventListener('beforeunload', (event) => {
+    if (current && current.loaded && Object.keys(changes()).length) event.preventDefault();
   });
 
-  // (a browser may still hold the page from before this box existed)
-  if ($('remember')) $('remember').checked = remembered();
+  $('remember').checked = remembered();
   readLogin();
   if (token()) showServers();
   else show('login');
