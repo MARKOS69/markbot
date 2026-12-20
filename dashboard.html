@@ -7,98 +7,135 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://cdn.discordapp.com; connect-src https://markbot-dashboard.markos-thera-business.workers.dev; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Dashboard – MarkBot 2.0</title>
-<link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="dashboard.css">
 </head>
-<body class="dash">
-<main>
-<nav><a href="index.html">MarkBot 2.0</a><a href="dashboard.html">Dashboard</a><a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a></nav>
+<body>
 
-<header class="top">
-  <div>
-    <h1>Dashboard</h1>
-    <div class="meta" id="subtitle">Change MarkBot's settings for your server.</div>
-  </div>
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <img id="brand-avatar" alt="" width="36" height="36" hidden>
+    <span class="brand-mark" id="brand-mark">M</span>
+    <span>MarkBot <b>2.0</b></span>
+  </a>
+  <nav class="toplinks">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="terms.html">Terms</a>
+    <a href="privacy.html">Privacy</a>
+  </nav>
   <div class="who" id="who" hidden>
     <img id="who-avatar" alt="" width="32" height="32">
     <span id="who-name"></span>
-    <button type="button" class="quiet" id="logout">Log out</button>
+    <button type="button" class="ghost" id="logout">Log out</button>
   </div>
 </header>
 
 <p class="notice" id="notice" role="status" hidden></p>
 
-<section id="view-login" hidden>
-  <div class="card center">
-    <h2>Log in to continue</h2>
+<!-- 1. logging in -->
+<main class="narrow" id="view-login" hidden>
+  <div class="login card">
+    <h1>Log in to continue</h1>
     <p>Log in with Discord to see the servers where you have <strong>Manage Server</strong> and MarkBot is a member.</p>
-    <button type="button" class="primary" id="login">Log in with Discord</button>
+    <button type="button" class="primary big" id="login">Log in with Discord</button>
     <label class="check remember"><input type="checkbox" id="remember"> Remember me on this device</label>
     <p class="small">You log in on Discord's own page, so your password is never shared with MarkBot. Discord asks you to approve MarkBot like any other app, and then tells it only your username, your avatar and which servers you are in. It cannot read your messages. See the <a href="privacy.html">Privacy Policy</a>.</p>
-    <p class="small" id="remember-note">With "Remember me" off, you are logged out when you close this tab. With it on, this browser keeps you logged in for up to a week; do not use it on a shared computer.</p>
+    <p class="small">With "Remember me" off, you are logged out when you close this tab. With it on, this browser keeps you logged in for up to a week; do not use it on a shared computer.</p>
   </div>
-</section>
+</main>
 
-<section id="view-servers" hidden>
-  <h2>Choose a server</h2>
-  <div class="servers" id="servers"></div>
-  <p class="small" id="servers-note"></p>
-</section>
+<!-- 2. choosing a server -->
+<main class="wide" id="view-servers" hidden>
+  <h1 class="center-title">Select a server</h1>
+  <p class="small center-title" id="servers-note"></p>
+  <div class="server-grid" id="servers"></div>
+  <h2 class="section-title" id="others-title" hidden>Add MarkBot to another server</h2>
+  <div class="server-grid" id="others"></div>
+</main>
 
-<section id="view-settings" hidden>
-  <button type="button" class="quiet" id="back">← All servers</button>
-  <div class="server-head">
-    <img id="server-icon" alt="" width="56" height="56">
-    <h2 id="server-name"></h2>
-  </div>
+<!-- 3. one server -->
+<div class="shell" id="view-settings" hidden>
+  <aside class="sidebar">
+    <label class="sr" for="switch">Server</label>
+    <div class="switcher">
+      <img id="server-icon" alt="" width="36" height="36">
+      <select id="switch"></select>
+    </div>
+    <nav class="sidenav" id="sidenav">
+      <button type="button" data-panel="overview" class="on"><span>🧩</span> Modules</button>
+      <button type="button" data-panel="welcome"><span>👋</span> Welcome &amp; goodbye</button>
+      <button type="button" data-panel="members"><span>🏷️</span> New members</button>
+      <button type="button" data-panel="music"><span>🎶</span> Music</button>
+    </nav>
+    <button type="button" class="ghost back" id="back">← All servers</button>
+  </aside>
 
-  <form id="form" novalidate>
-    <fieldset class="card">
-      <legend>👋 Welcome and goodbye</legend>
-      <label for="welcomeChannel">Welcome cards go to</label>
-      <select id="welcomeChannel"></select>
-      <label for="goodbyeChannel">Goodbye cards go to</label>
-      <select id="goodbyeChannel"></select>
-      <label for="welcomeText">Welcome text <span class="hint">leave empty for the default</span></label>
-      <textarea id="welcomeText" rows="3" maxlength="1000" placeholder="Welcome to **{server}**, {user}! We are happy to have you here."></textarea>
-      <label for="goodbyeText">Goodbye text <span class="hint">leave empty for the default</span></label>
-      <textarea id="goodbyeText" rows="3" maxlength="1000" placeholder="**{name}** left the server. We hope to see you again!"></textarea>
+  <form class="content" id="form" novalidate>
+    <!-- modules -->
+    <section data-panel="overview">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Server dashboard</div>
+          <h1 id="server-name"></h1>
+          <p id="server-summary"></p>
+        </div>
+      </div>
+      <div id="modules"></div>
+    </section>
+
+    <!-- welcome and goodbye -->
+    <section data-panel="welcome" hidden>
+      <h1>👋 Welcome &amp; goodbye</h1>
+      <p class="lead">A card is posted when someone joins or leaves the server.</p>
+      <div class="card fields">
+        <label for="welcomeChannel">Welcome cards go to</label>
+        <select id="welcomeChannel"></select>
+        <label for="welcomeText">Welcome text <span class="hint">leave empty for the default</span></label>
+        <textarea id="welcomeText" rows="3" maxlength="1000" placeholder="Welcome to **{server}**, {user}! We are happy to have you here."></textarea>
+      </div>
+      <div class="card fields">
+        <label for="goodbyeChannel">Goodbye cards go to</label>
+        <select id="goodbyeChannel"></select>
+        <label for="goodbyeText">Goodbye text <span class="hint">leave empty for the default</span></label>
+        <textarea id="goodbyeText" rows="3" maxlength="1000" placeholder="**{name}** left the server. We hope to see you again!"></textarea>
+      </div>
       <p class="small">You can use <code>{user}</code> (mentions the member), <code>{name}</code>, <code>{server}</code> and <code>{count}</code> (the member count).</p>
-    </fieldset>
+    </section>
 
-    <fieldset class="card">
-      <legend>🏷️ New members</legend>
-      <label for="autorole">Role given to everyone who joins</label>
-      <select id="autorole"></select>
-      <p class="small">Roles above MarkBot's own role are greyed out: Discord does not let a bot give those.</p>
-    </fieldset>
+    <!-- new members -->
+    <section data-panel="members" hidden>
+      <h1>🏷️ New members</h1>
+      <p class="lead">Give everyone who joins a role automatically.</p>
+      <div class="card fields">
+        <label for="autorole">Role given to everyone who joins</label>
+        <select id="autorole"></select>
+        <p class="small">Roles above MarkBot's own role are greyed out: Discord does not let a bot give those.</p>
+      </div>
+    </section>
 
-    <fieldset class="card">
-      <legend>🎶 Music</legend>
-      <label for="musicChannel">Voice channel for music</label>
-      <select id="musicChannel"></select>
-      <label for="djRole">DJ role</label>
-      <select id="djRole"></select>
-      <label class="check"><input type="checkbox" id="djOnly"> Only DJs and moderators can play and control music</label>
-      <label class="check"><input type="checkbox" id="autoplay"> Autoplay: keep playing similar songs when the queue runs out</label>
-    </fieldset>
+    <!-- music -->
+    <section data-panel="music" hidden>
+      <h1>🎶 Music</h1>
+      <p class="lead">Where music may be played and who controls it.</p>
+      <div class="card fields">
+        <label for="musicChannel">Voice channel for music</label>
+        <select id="musicChannel"></select>
+        <label for="djRole">DJ role</label>
+        <select id="djRole"></select>
+        <label class="check"><input type="checkbox" id="djOnly"> Only DJs and moderators can play and control music</label>
+        <label class="check"><input type="checkbox" id="autoplay"> Autoplay: keep playing similar songs when the queue runs out</label>
+      </div>
+    </section>
 
-    <fieldset class="card">
-      <legend>⚙️ Features</legend>
-      <p class="small">Untick a part of the bot to switch it off in this server.</p>
-      <div class="features" id="features"></div>
-    </fieldset>
-
-    <div class="savebar">
+    <div class="savebar" id="savebar" hidden>
       <span id="status" role="status"></span>
-      <button type="submit" class="primary" id="save" disabled>Save changes</button>
+      <button type="button" class="ghost" id="discard">Discard</button>
+      <button type="submit" class="primary" id="save">Save changes</button>
     </div>
   </form>
-</section>
+</div>
 
-<noscript><div class="card">The dashboard needs JavaScript to work.</div></noscript>
-<footer>© 2026 MarkBot 2.0</footer>
-</main>
+<noscript><div class="card narrow">The dashboard needs JavaScript to work.</div></noscript>
+<footer class="foot">© 2026 MarkBot 2.0</footer>
 <script src="dashboard.js"></script>
 </body>
 </html>
