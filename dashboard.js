@@ -348,6 +348,14 @@
     window.scrollTo(0, 0);
   }
 
+  /** What is still missing on a module that is on but cannot do anything yet. */
+  const TODO_OF = {
+    welcome: 'No channel picked yet',
+    goodbye: 'No channel picked yet',
+    autorole: 'No role picked yet, so nothing is given',
+    voice: 'No join channel picked yet',
+  };
+
   /** A card on the overview for something that has a settings tab but no on/off module switch. */
   function extraCard(extra) {
     const card = make('div', 'module' + (extra.state === 'off' ? ' off' : ''));
@@ -368,11 +376,14 @@
       toggle.append(input, make('i'), make('span', '', input.checked ? 'On' : 'Off'));
       actions.append(toggle);
     }
-    const open = make('button', 'ghost', 'Settings');
+    const setup = extra.state === 'setup';
+    const open = make('button', setup ? 'setup' : 'ghost', setup ? 'Set up' : 'Settings');
     open.type = 'button';
     open.addEventListener('click', () => showPanel(extra.panel));
     actions.append(open);
-    card.append(top, make('h3', '', extra.label), make('p', '', extra.about), actions);
+    card.append(top, make('h3', '', extra.label), make('p', '', extra.about));
+    if (setup && extra.todo) card.append(make('p', 'todo', extra.todo));
+    card.append(actions);
     return card;
   }
 
@@ -396,6 +407,7 @@
         label: 'Button roles',
         about: 'Messages with buttons that let members pick their own roles · /buttonroles',
         state: panelCount ? 'active' : 'setup',
+        todo: 'No panel made yet',
         chip: panelCount ? panelCount + ' panel' + (panelCount === 1 ? '' : 's') : 'Needs setup',
         panel: 'roles',
       },
@@ -405,6 +417,7 @@
         label: 'Boost cards',
         about: 'A thank-you card when someone boosts the server · /boostcard',
         state: now.boostChannel ? 'active' : 'setup',
+        todo: 'No channel picked yet',
         chip: now.boostChannel ? 'Active' : 'Needs setup',
         panel: 'boost',
       },
@@ -424,6 +437,7 @@
         label: 'Mod log',
         about: 'Notes bans, kicks, timeouts, warnings, cleared messages and slowmode in a channel · /modlog',
         state: now.modLog ? 'active' : 'setup',
+        todo: 'No channel picked yet',
         chip: now.modLog ? 'Active' : 'Needs setup',
         panel: 'modlog',
       },
@@ -488,12 +502,14 @@
         toggle.append(input, make('i'), make('span', '', enabled ? 'On' : 'Off'));
         actions.append(toggle);
         if (SETTINGS_OF[feature.id]) {
-          const open = make('button', 'ghost', 'Settings');
+          const open = make('button', needsSetup ? 'setup' : 'ghost', needsSetup ? 'Set up' : 'Settings');
           open.type = 'button';
           open.addEventListener('click', () => showPanel(SETTINGS_OF[feature.id]));
           actions.append(open);
         }
-        card.append(top, make('h3', '', feature.label), make('p', '', feature.about || ''), actions);
+        card.append(top, make('h3', '', feature.label), make('p', '', feature.about || ''));
+        if (needsSetup) card.append(make('p', 'todo', TODO_OF[feature.id] || 'Not set up yet'));
+        card.append(actions);
         grid.append(card);
       }
       for (const extra of extras.filter((entry) => entry.group === group.title)) grid.append(extraCard(extra));
