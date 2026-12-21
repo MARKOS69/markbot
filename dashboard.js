@@ -346,6 +346,36 @@
     window.scrollTo(0, 0);
   }
 
+  /** A card on the overview for something that has a settings tab but no on/off module switch. */
+  function extraCard(extra) {
+    const card = make('div', 'module' + (extra.state === 'off' ? ' off' : ''));
+    const top = make('div', 'module-top');
+    top.append(
+      make('div', 'module-icon', extra.emoji),
+      make('span', 'chip' + (extra.state === 'off' ? ' off' : extra.state === 'setup' ? ' setup' : ''), extra.chip),
+    );
+    const actions = make('div', 'module-actions');
+    if (extra.toggle) {
+      // the same switch as on its settings tab
+      const toggle = make('label', 'switch');
+      const input = make('input');
+      input.type = 'checkbox';
+      input.checked = $(extra.toggle).checked;
+      input.setAttribute('aria-label', extra.label + ' on or off');
+      input.addEventListener('change', () => ($(extra.toggle).checked = input.checked));
+      toggle.append(input, make('i'), make('span', '', input.checked ? 'On' : 'Off'));
+      actions.append(toggle);
+    } else {
+      actions.append(make('span', 'count', ''));
+    }
+    const open = make('button', 'ghost', 'Settings');
+    open.type = 'button';
+    open.addEventListener('click', () => showPanel(extra.panel));
+    actions.append(open);
+    card.append(top, make('h3', '', extra.label), make('p', '', extra.about), actions);
+    return card;
+  }
+
   /** Draws the module cards from what the form holds right now. */
   function drawModules() {
     if (!current) return;
@@ -356,6 +386,59 @@
     box.replaceChildren();
     let on = 0;
 
+    // The parts of the bot that are set up rather than switched on and off: they get a card here
+    // too, so the overview shows everything the bot does.
+    const panelCount = now.rolePanels.length;
+    const extras = [
+      {
+        group: 'Members',
+        emoji: '🔘',
+        label: 'Button roles',
+        about: 'Messages with buttons that let members pick their own roles · /buttonroles',
+        state: panelCount ? 'active' : 'setup',
+        chip: panelCount ? panelCount + ' panel' + (panelCount === 1 ? '' : 's') : 'Needs setup',
+        panel: 'roles',
+      },
+      {
+        group: 'Members',
+        emoji: '⭐',
+        label: 'Levels and XP',
+        about: 'XP for chatting, level cards and a leaderboard · /level, /leaderboard, /levels',
+        state: now.levels ? 'active' : 'off',
+        chip: now.levels ? 'Active' : 'Off',
+        toggle: 'levels',
+        panel: 'levels',
+      },
+      {
+        group: 'Moderation and tools',
+        emoji: '📋',
+        label: 'Mod log',
+        about: 'Notes bans, kicks, timeouts, warnings, cleared messages and slowmode in a channel · /modlog',
+        state: now.modLog ? 'active' : 'setup',
+        chip: now.modLog ? 'Active' : 'Needs setup',
+        panel: 'modlog',
+      },
+      {
+        group: 'Moderation and tools',
+        emoji: '⚠️',
+        label: 'Warnings',
+        about:
+          'Warn members by private message and keep a record · /warn, /warnings, /clearwarnings' +
+          (now.warnLimit ? ' · automatic ' + now.warnAction + ' at ' + now.warnLimit : ''),
+        state: 'active',
+        chip: current.warned.length ? current.warned.length + ' warned' : 'Active',
+        panel: 'warnings',
+      },
+      {
+        group: 'Music and voice',
+        emoji: '💿',
+        label: 'Playlists',
+        about: 'Queues members saved to play again · /playlist',
+        state: 'active',
+        chip: current.playlists.length + ' saved',
+        panel: 'playlists',
+      },
+    ];
     for (const group of GROUPS) {
       const members = (group.ids || [...byId.keys()].filter((id) => !used.has(id)))
         .map((id) => byId.get(id))
@@ -404,6 +487,7 @@
         card.append(top, make('h3', '', feature.label), make('p', '', feature.about || ''), actions);
         grid.append(card);
       }
+      for (const extra of extras.filter((entry) => entry.group === group.title)) grid.append(extraCard(extra));
       box.append(grid);
     }
     $('server-summary').textContent = on + ' of ' + current.features.length + ' modules are on in this server.';
@@ -550,6 +634,9 @@
       limits: data.panelLimits && data.panelLimits.panels ? data.panelLimits : null,
       // playlists, and what was asked for them: { "<name in lower case>": "<new name>" | null (delete) }
       playlists: Array.isArray(guild.playlists) ? guild.playlists : [],
+      // members with warnings, and the ones whose warnings were removed here (until saved)
+      warned: Array.isArray(guild.warnings) ? guild.warnings : [],
+      cleared: new Set(Array.isArray(settings.warnClear) ? settings.warnClear.map(String) : []),
       edits: {
         ...(settings.playlistEdits && typeof settings.playlistEdits === 'object' ? settings.playlistEdits : {}),
       },
@@ -633,6 +720,18 @@
       settings.levelChannel,
       PRIVATE,
     );
+    fill(
+      $('warnLimit'),
+      [['', 'Nothing happens automatically']],
+      [2, 3, 4, 5, 6, 7, 8, 9, 10].map((count) => ({ id: String(count), label: count + ' warnings' })),
+      settings.warnLimit ? String(settings.warnLimit) : '',
+      '',
+    );
+    $('warnAction').value = ['timeout', 'kick', 'ban'].includes(settings.warnAction) ? settings.warnAction : 'timeout';
+    $('warnTimeout').value = String(
+      [10, 60, 360, 1440, 10080].includes(settings.warnTimeout) ? settings.warnTimeout : 60,
+    );
+    drawWarned();
     fill($('modLog'), [['', 'Off: nothing is logged']], channels(TEXT, '#'), settings.modLog, PRIVATE);
     drawEvents();
     drawPanels();
@@ -1034,6 +1133,49 @@
     });
   }
 
+  /** The members with warnings, each with their newest reasons and a button to remove them. */
+  function drawWarned() {
+    const box = $('warned');
+    box.replaceChildren();
+    if (!current) return;
+    // the timeout length only matters for timeouts, and the step only when there is a limit
+    const limit = $('warnLimit').value;
+    $('warnAction').disabled = !limit;
+    $('warnTimeout').disabled = !limit || $('warnAction').value !== 'timeout';
+    $('warnings-note').textContent = current.warned.length
+      ? 'The 50 members warned most recently, with their newest reasons. Removing warnings takes the Moderate Members permission.'
+      : 'Nobody has warnings in this server.';
+    for (const entry of current.warned) {
+      const id = String(entry.id);
+      const gone = current.cleared.has(id);
+      const row = make('div', 'warn-row' + (gone ? ' gone' : ''));
+      const title = make('h3', '', entry.name ? '@' + entry.name : 'User ' + id);
+      title.append(
+        make(
+          'small',
+          '',
+          entry.count + ' warning' + (entry.count === 1 ? '' : 's') + (entry.name ? ' · ID ' + id : ''),
+        ),
+      );
+      const reasons = make('ul');
+      for (const item of Array.isArray(entry.latest) ? entry.latest : []) {
+        const when = item.at ? new Date(item.at).toLocaleDateString() : '';
+        reasons.append(make('li', '', String(item.reason || '') + (when ? ' · ' + when : '')));
+      }
+      if (gone) reasons.replaceChildren(make('li', '', 'Will be removed when you save'));
+      const button = make('button', gone ? 'ghost' : 'danger', gone ? 'Keep' : 'Remove all');
+      button.type = 'button';
+      button.addEventListener('click', () => {
+        if (gone) current.cleared.delete(id);
+        else current.cleared.add(id);
+        drawWarned();
+        touched();
+      });
+      row.append(make('div', 'module-icon', String(entry.count)), title, button, reasons);
+      box.append(row);
+    }
+  }
+
   /** The saved playlists: a name to change and a button to delete. */
   function drawPlaylists() {
     const box = $('playlists');
@@ -1183,6 +1325,10 @@
       voiceRoles: voiceRolesNow(),
       levels: $('levels').checked,
       levelChannel: pick('levelChannel'),
+      warnLimit: Number($('warnLimit').value) || null,
+      warnAction: $('warnAction').value,
+      warnTimeout: Number($('warnTimeout').value),
+      warnClear: current ? [...current.cleared] : [],
       modLog: pick('modLog'),
       modLogOff: current ? current.modEvents.map((event) => event.id).filter((id) => current.modOff.has(id)) : [],
       rolePanels: current
@@ -1236,7 +1382,10 @@
     $('savebar').hidden = !dirty;
     if (dirty) setStatus('You have unsaved changes.');
     // the cards show what the form holds: redraw them, except while someone is typing a text
-    if (!event || !typing(event.target)) drawModules();
+    if (!event || !typing(event.target)) {
+      drawModules();
+      drawWarned();
+    }
     drawPreviews();
   }
 

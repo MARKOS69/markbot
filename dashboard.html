@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Dashboard – MarkBot 2.0</title>
 <link rel="icon" type="image/png" href="markbot-icon.png">
-<link rel="stylesheet" href="dashboard.css?v=20261221124308">
+<link rel="stylesheet" href="dashboard.css?v=20261221124756">
 </head>
 <body>
 
@@ -75,6 +75,7 @@
       <button type="button" data-panel="levels"><span>⭐</span> Levels</button>
       <div class="nav-title">Moderation</div>
       <button type="button" data-panel="modlog"><span>📋</span> Mod log</button>
+      <button type="button" data-panel="warnings"><span>⚠️</span> Warnings</button>
       <div class="nav-title">Music and voice</div>
       <button type="button" data-panel="music"><span>🎶</span> Music</button>
       <button type="button" data-panel="voice"><span>🔊</span> Voice rooms</button>
@@ -216,6 +217,34 @@
       <div id="mod-events"></div>
     </section>
 
+    <!-- warnings -->
+    <section data-panel="warnings" hidden>
+      <h1>⚠️ Warnings</h1>
+      <p class="lead">Moderators warn a member with <code>/warn</code>. The member is told in a private message and the warning is kept on record.</p>
+      <div class="card fields">
+        <label for="warnLimit">When a member reaches</label>
+        <select id="warnLimit"></select>
+        <label for="warnAction">MarkBot will</label>
+        <select id="warnAction">
+          <option value="timeout">Time them out</option>
+          <option value="kick">Kick them</option>
+          <option value="ban">Ban them</option>
+        </select>
+        <label for="warnTimeout" id="warnTimeoutLabel">Timeout length</label>
+        <select id="warnTimeout">
+          <option value="10">10 minutes</option>
+          <option value="60">1 hour</option>
+          <option value="360">6 hours</option>
+          <option value="1440">1 day</option>
+          <option value="10080">1 week</option>
+        </select>
+        <p class="small">Choosing an automatic timeout, kick or ban takes the same Discord permission as doing it by hand (Moderate Members, Kick Members or Ban Members), and MarkBot needs it too. A timeout is given again on every further warning.</p>
+      </div>
+      <h2 class="group-title">Members with warnings</h2>
+      <p class="small" id="warnings-note"></p>
+      <div id="warned"></div>
+    </section>
+
     <!-- playlists -->
     <section data-panel="playlists" hidden>
       <h1>💿 Playlists</h1>
@@ -234,6 +263,6 @@
 
 <noscript><div class="card narrow">The dashboard needs JavaScript to work.</div></noscript>
 <footer class="foot">© 2026 MarkBot 2.0</footer>
-<script src="dashboard.js?v=20261221124308"></script>
+<script src="dashboard.js?v=20261221124756"></script>
 </body>
 </html>
