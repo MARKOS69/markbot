@@ -755,7 +755,7 @@
     const detailsOff = read().featuresOff.includes('departures');
     $('goodbye-preview-note').textContent =
       goodbyeKind === 'left'
-        ? 'The member count and names are examples, with you as the member. The picture across the top is the member's own profile banner; members without one get a card without it. Your text is used when someone leaves by themselves.'
+        ? 'The member count and names are examples, with you as the member. The picture across the top is their own profile banner; members without one get a card without it. Your text is used when someone leaves by themselves.'
         : detailsOff
           ? 'The "Kick and ban details" module is off in this server, so kicked and banned members get the normal goodbye card instead.'
           : 'Kicks and bans get this fixed text instead of yours. MarkBot needs the View Audit Log permission to tell them apart from leaving; switch it off with the "Kick and ban details" module.';
