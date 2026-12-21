@@ -19,7 +19,9 @@
 
   const CLIENT_ID = '788825559755915284';
   const API = 'https://markbot-dashboard.markos-thera-business.workers.dev';
-  const REDIRECT = location.origin + location.pathname;
+  // Discord only sends people back to the address registered for the bot, which ends in .html;
+  // the page also opens without it (…/dashboard)
+  const REDIRECT = location.origin + location.pathname.replace(/\/dashboard\/?$/, '/dashboard.html');
   const INVITE =
     'https://discord.com/api/oauth2/authorize?client_id=' +
     CLIENT_ID +
