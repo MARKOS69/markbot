@@ -29,9 +29,11 @@
 
   // How the modules are grouped on a server's page, and which of them have a settings page.
   const GROUPS = [
-    { title: 'Essentials', ids: ['welcome', 'goodbye', 'departures', 'autorole'] },
+    { title: 'Members', ids: ['welcome', 'goodbye', 'departures', 'autorole'] },
     { title: 'Music and voice', ids: ['music', 'voice'] },
-    { title: 'Commands', ids: null }, // everything else
+    { title: 'Moderation and tools', ids: ['moderation', 'info', 'util', 'math', 'text'] },
+    { title: 'Fun', ids: ['fun', 'image', 'anime', 'nsfw'] },
+    { title: 'Other', ids: null }, // anything the bot adds later
   ];
   const SETTINGS_OF = { welcome: 'welcome', goodbye: 'goodbye', autorole: 'members', music: 'music', voice: 'voice' };
 
@@ -299,9 +301,24 @@
   function fill(select, first, items, selected, hiddenLabel) {
     select.replaceChildren();
     for (const [value, label] of first) select.append(option(value, label));
-    for (const item of items) select.append(option(item.id, item.label, { disabled: item.disabled }));
+    // channels are listed under the category they are in, like in Discord
+    const groups = new Map();
+    for (const item of items) {
+      let into = select;
+      if (item.group) {
+        if (!groups.has(item.group)) {
+          const group = document.createElement('optgroup');
+          group.label = item.group;
+          groups.set(item.group, group);
+          select.append(group);
+        }
+        into = groups.get(item.group);
+      }
+      into.append(option(item.id, item.label, { disabled: item.disabled }));
+    }
     const wanted = selected === null || selected === undefined ? '' : String(selected);
-    if (![...select.options].some((entry) => entry.value === wanted)) select.append(option(wanted, hiddenLabel));
+    if (![...select.options].some((entry) => entry.value === wanted))
+      select.insertBefore(option(wanted, hiddenLabel), select.querySelector('optgroup'));
     select.value = wanted;
   }
 
@@ -511,7 +528,11 @@
     const channels = (types, mark) =>
       guild.channels
         .filter((channel) => types.includes(channel.type))
-        .map((channel) => ({ id: channel.id, label: mark + ' ' + channel.name }));
+        .map((channel) => ({
+          id: channel.id,
+          label: mark + ' ' + channel.name,
+          group: typeof channel.category === 'string' && channel.category ? channel.category.toUpperCase() : '',
+        }));
     const roles = (needAssignable) =>
       guild.roles.map((role) => ({
         id: role.id,

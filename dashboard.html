@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Dashboard – MarkBot 2.0</title>
 <link rel="icon" type="image/png" href="markbot-icon.png">
-<link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="dashboard.css?v=202612211205">
 </head>
 <body>
 
@@ -65,10 +65,13 @@
       <div class="switch-menu" id="switch-menu" role="listbox" hidden></div>
     </div>
     <nav class="sidenav" id="sidenav">
+      <div class="nav-title">Overview</div>
       <button type="button" data-panel="overview" class="on"><span>🧩</span> Modules</button>
+      <div class="nav-title">Members</div>
       <button type="button" data-panel="welcome"><span>👋</span> Welcome cards</button>
       <button type="button" data-panel="goodbye"><span>🚪</span> Goodbye cards</button>
       <button type="button" data-panel="members"><span>🏷️</span> Auto role</button>
+      <div class="nav-title">Music and voice</div>
       <button type="button" data-panel="music"><span>🎶</span> Music</button>
       <button type="button" data-panel="voice"><span>🔊</span> Voice rooms</button>
     </nav>
@@ -169,6 +172,6 @@
 
 <noscript><div class="card narrow">The dashboard needs JavaScript to work.</div></noscript>
 <footer class="foot">© 2026 MarkBot 2.0</footer>
-<script src="dashboard.js"></script>
+<script src="dashboard.js?v=202612211205"></script>
 </body>
 </html>

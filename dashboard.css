@@ -166,4 +166,12 @@ input[type=text]{width:100%;font:inherit;color:var(--text);background:#141521;bo
 .switch-text small{color:var(--dim);font-size:.78rem}
 .tick{color:var(--good);font-weight:700;width:16px;text-align:center}
 .content.loading>section{opacity:.45;pointer-events:none;transition:opacity .15s}
-@media (prefers-reduced-motion:reduce){.switch-menu{animation:none}}
+@media (prefers-reduced-motion:reduce){.switch-menu{animation:none}}.nav-title{letter-spacing:.16em;text-transform:uppercase;font-size:.7rem;font-weight:700;color:#7c83a3;padding:14px 12px 4px}
+.nav-title:first-child{padding-top:2px}
+optgroup{background:var(--panel);color:#8ea1ff;font-style:normal;font-weight:700}
+optgroup option{color:var(--text);font-weight:400}
+@media (max-width:860px){.nav-title{flex-basis:100%;padding:8px 4px 0}}
+select,textarea,input[type=text]{transition:border-color .15s,box-shadow .15s}
+select:hover,textarea:hover,input[type=text]:hover{border-color:#454a6b}
+select:focus,textarea:focus,input[type=text]:focus{outline:0;border-color:var(--blurple);box-shadow:0 0 0 3px rgba(88,101,242,.25)}
+input[type=text]::placeholder,textarea::placeholder{color:#6d7390}
