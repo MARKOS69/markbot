@@ -604,10 +604,11 @@
     );
     fill($('musicChannel'), [['', 'Any voice channel']], channels(VOICE, '🔊'), settings.musicChannel, PRIVATE);
     drawAutoroles();
-    // the "insert a channel" menus under the welcome and goodbye texts
+    // the "insert" menus under the welcome and goodbye texts
     current.channelNames = new Map(guild.channels.map((channel) => [channel.id, channel.name]));
-    for (const menu of $('form').querySelectorAll('select[data-insert]'))
-      fill(menu, [['', '+ Insert a channel']], current.textChannels, '', '');
+    current.roleNames = new Map(guild.roles.map((role) => [role.id, role.name]));
+    current.commands = Array.isArray(data.commands) ? data.commands : [];
+    drawInsertMenus();
     fill($('djRole'), [['', 'None']], roles(false), settings.djRole, 'A role that no longer exists');
     $('welcomeText').value = settings.welcomeText || '';
     $('goodbyeText').value = settings.goodbyeText || '';
@@ -654,6 +655,93 @@
     show('settings');
   }
 
+  // What the "insert" menus can put into a text. Formatting wraps the selected words, or adds
+  // an example to replace: [before, after, example].
+  const INSERT_WORDS = [
+    ['{user}', 'mention the member'],
+    ['{name}', 'their name, without a mention'],
+    ['{server}', 'the name of the server'],
+    ['{count}', 'how many members the server has'],
+  ];
+  const INSERT_FORMATS = {
+    bold: ['Bold', '**', '**', 'bold text'],
+    italic: ['Italic', '*', '*', 'italic text'],
+    underline: ['Underlined', '__', '__', 'underlined text'],
+    strike: ['Crossed out', '~~', '~~', 'crossed out'],
+    code: ['Code', '`', '`', 'code'],
+    heading: ['Heading (start of a line)', '## ', '', 'Heading'],
+    small: ['Small grey text (start of a line)', '-# ', '', 'small text'],
+    quote: ['Quote (start of a line)', '> ', '', 'quote'],
+    line: ['New line', '\n', '', ''],
+  };
+
+  /** Fills the "insert" menus: placeholders, formatting, channels, roles and commands. */
+  function drawInsertMenus() {
+    if (!current) return;
+    for (const menu of $('form').querySelectorAll('select[data-insert]')) {
+      menu.replaceChildren(option('', '+ Insert…'));
+      const group = (label, entries) => {
+        if (!entries.length) return;
+        const box = document.createElement('optgroup');
+        box.label = label;
+        for (const [value, text] of entries) box.append(option(value, text));
+        menu.append(box);
+      };
+      group(
+        'MEMBER AND SERVER',
+        INSERT_WORDS.map(([word, about]) => ['p:' + word, word + '  ·  ' + about]),
+      );
+      group(
+        'FORMATTING',
+        Object.entries(INSERT_FORMATS).map(([id, [label]]) => ['f:' + id, label]),
+      );
+      group(
+        'CHANNELS',
+        current.textChannels.map((channel) => ['c:' + channel.id, channel.label]),
+      );
+      group(
+        'ROLES (shown, nobody is pinged)',
+        current.roles.map((role) => ['r:' + role.id, '@' + role.name]),
+      );
+      group(
+        'COMMANDS (clickable)',
+        current.commands
+          .filter((command) => /^[\w-]{1,32}$/.test(String(command.name)) && /^\d{5,25}$/.test(String(command.id)))
+          .map((command) => ['k:' + command.name + ':' + command.id, '/' + command.name]),
+      );
+    }
+  }
+
+  /** Puts what was picked from an "insert" menu into its text box, where the cursor is. */
+  function insertInto(box, picked) {
+    const kind = picked.slice(0, 2);
+    const rest = picked.slice(2);
+    const start = box.selectionStart ?? box.value.length;
+    const end = box.selectionEnd ?? start;
+    const selected = box.value.slice(start, end);
+    let text = '';
+    let select = null; // [from, to] inside the inserted text, to type over the example
+    if (kind === 'p:' && INSERT_WORDS.some(([word]) => word === rest)) text = rest;
+    else if (kind === 'c:' && /^\d{5,25}$/.test(rest)) text = '<#' + rest + '>';
+    else if (kind === 'r:' && /^\d{5,25}$/.test(rest)) text = '<@&' + rest + '>';
+    else if (kind === 'k:' && /^[\w-]{1,32}:\d{5,25}$/.test(rest)) text = '</' + rest + '>';
+    else if (kind === 'f:' && INSERT_FORMATS[rest]) {
+      const [, before, after, example] = INSERT_FORMATS[rest];
+      // headings, small text and quotes only work at the start of a line
+      const lineStart = after === '' && before !== '\n' && start > 0 && box.value[start - 1] !== '\n' ? '\n' : '';
+      const middle = selected || example;
+      text = lineStart + before + middle + after;
+      if (!selected && example)
+        select = [lineStart.length + before.length, lineStart.length + before.length + example.length];
+    }
+    if (!text || box.value.length - selected.length + text.length > box.maxLength) return;
+    box.value = box.value.slice(0, start) + text + box.value.slice(end);
+    box.focus();
+    box.selectionStart = start + (select ? select[0] : text.length);
+    box.selectionEnd = start + (select ? select[1] : text.length);
+    touched({ target: box });
+  }
+
   /** The roles new members get. */
   function drawAutoroles() {
     const box = $('autoroles');
@@ -665,10 +753,6 @@
         (next) => {
           current.autoroles = next;
           drawAutoroles();
-          // the "insert a channel" menus under the welcome and goodbye texts
-          current.channelNames = new Map(guild.channels.map((channel) => [channel.id, channel.name]));
-          for (const menu of $('form').querySelectorAll('select[data-insert]'))
-            fill(menu, [['', '+ Insert a channel']], current.textChannels, '', '');
           touched();
         },
         (role, ok) => (ok ? '' : role.assignable ? 'the limit is 5' : "above MarkBot's role"),
@@ -687,10 +771,40 @@
       .replace(/\{(name|username)\}/gi, me.name)
       .replace(/\{server\}/gi, current ? current.name : 'your server')
       .replace(/\{(count|members)\}/gi, '1,234');
-    for (const lineText of filled.split('\n')) {
-      const line = make('p');
-      for (const part of lineText.split(/(\*\*[^*]+\*\*|\{user\}|<#\d{5,25}>)/i)) {
+    for (const rawLine of filled.split('\n')) {
+      // what a line starts with: a heading, small grey text or a quote
+      const prefix = /^(#{1,3} |-# |> )/.exec(rawLine);
+      const lineText = prefix ? rawLine.slice(prefix[0].length) : rawLine;
+      const line = make(
+        'p',
+        prefix ? (prefix[0].startsWith('#') ? 'dh' : prefix[0] === '> ' ? 'dquote' : 'dsmall') : '',
+      );
+      for (const part of lineText.split(
+        /(\*\*[^*]+\*\*|__[^_]+__|~~[^~]+~~|\*[^*\s][^*]*\*|`[^`]+`|\{user\}|<#\d{5,25}>|<@&\d{5,25}>|<\/[\w -]{1,60}:\d{5,25}>)/i,
+      )) {
         if (!part) continue;
+        const wrapped = (mark, tag) =>
+          part.length > mark.length * 2 && part.startsWith(mark) && part.endsWith(mark)
+            ? make(tag, '', part.slice(mark.length, -mark.length))
+            : null;
+        const role = /^<@&(\d{5,25})>$/.exec(part);
+        const command = /^<\/([\w -]{1,60}):\d{5,25}>$/.exec(part);
+        const styled =
+          (role &&
+            make(
+              'span',
+              'mention',
+              '@' + ((current && current.roleNames && current.roleNames.get(role[1])) || 'unknown-role'),
+            )) ||
+          (command && make('span', 'mention', '/' + command[1])) ||
+          (part.startsWith('__') && wrapped('__', 'u')) ||
+          (part.startsWith('~~') && wrapped('~~', 's')) ||
+          (part.startsWith('`') && wrapped('`', 'code')) ||
+          (!part.startsWith('**') && part.startsWith('*') && wrapped('*', 'i'));
+        if (styled) {
+          line.append(styled);
+          continue;
+        }
         // a channel link: shown by its name, like Discord does
         const linked = /^<#(\d{5,25})>$/.exec(part);
         if (linked) {
@@ -1204,21 +1318,13 @@
       if (next) next.focus();
     }
   });
-  // "+ Insert a channel": puts the channel's link into the text where the cursor is
+  // the "+ Insert…" menus under the welcome and goodbye texts
   for (const menu of $('form').querySelectorAll('select[data-insert]')) {
     menu.addEventListener('change', (event) => {
       event.stopPropagation(); // the menu itself is not a setting
-      const box = $(menu.dataset.insert);
-      const id = menu.value;
+      const picked = menu.value;
       menu.value = '';
-      if (!/^\d{5,25}$/.test(id)) return;
-      const link = '<#' + id + '>';
-      if (box.value.length + link.length > box.maxLength) return;
-      const at = box.selectionStart ?? box.value.length;
-      box.value = box.value.slice(0, at) + link + box.value.slice(box.selectionEnd ?? at);
-      box.focus();
-      box.selectionStart = box.selectionEnd = at + link.length;
-      touched({ target: box });
+      if (picked) insertInto($(menu.dataset.insert), picked);
     });
   }
   $('goodbye-kind').addEventListener('click', (event) => {

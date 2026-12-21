@@ -222,3 +222,15 @@ button.add{margin-bottom:18px}
 .insert{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px}
 .insert select{width:auto;max-width:240px;padding:6px 10px;font-size:.88rem;flex:none}
 .insert span{flex:1;min-width:220px}
+.dcard .dh{font-weight:700;color:#fff;font-size:1.15rem;margin:2px 0}
+.dcard .dsmall{color:#949ba4;font-size:.8rem}
+.dcard .dquote{border-left:3px solid #4e5058;padding-left:10px}
+.dcard code{background:#1a1c28;font-size:.85em}
+.insert select{max-width:200px}
+
+/* lighter to draw: the page background sits on its own fixed layer, and the bars are not see-through */
+body{background-image:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(900px 500px at 85% -10%,rgba(88,101,242,.22),transparent 60%),radial-gradient(700px 420px at -5% 110%,rgba(235,69,158,.13),transparent 60%)}
+.topbar{backdrop-filter:none;background:#13141d}
+.savebar{backdrop-filter:none;background:#13141d}
+.sidebar{background:#181a26}

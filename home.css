@@ -63,19 +63,19 @@ footer a:hover{color:#fff}
   .hero{padding-top:44px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
-/* the background: slow drifting lights over a fading dot grid, drawn with CSS only */
-.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#0d0e16}
-.bg i{position:absolute;border-radius:50%;filter:blur(100px);opacity:.5;will-change:transform}
-.bg i:nth-child(1){width:620px;height:620px;background:#5865f2;top:-220px;right:-120px;animation:drift-a 26s ease-in-out infinite alternate}
-.bg i:nth-child(2){width:520px;height:520px;background:#eb459e;top:38%;left:-220px;opacity:.3;animation:drift-b 32s ease-in-out infinite alternate}
-.bg i:nth-child(3){width:560px;height:560px;background:#7b4dff;bottom:-280px;left:42%;opacity:.32;animation:drift-c 38s ease-in-out infinite alternate}
-.bg b{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.11) 1px,transparent 1.5px);background-size:28px 28px;-webkit-mask-image:radial-gradient(ellipse 75% 62% at 50% 22%,#000 25%,transparent 78%);mask-image:radial-gradient(ellipse 75% 62% at 50% 22%,#000 25%,transparent 78%);animation:grid 60s linear infinite}
-.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(13,14,22,.85))}
-@keyframes drift-a{to{transform:translate(-160px,120px) scale(1.15)}}
-@keyframes drift-b{to{transform:translate(200px,-90px) scale(1.2)}}
-@keyframes drift-c{to{transform:translate(-180px,-120px) scale(.9)}}
-@keyframes grid{to{background-position:28px 56px}}
-.hero-icon{animation:float 6s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-10px)}}
-article,.steps li,.facts li{background:rgba(27,29,42,.72);backdrop-filter:blur(8px)}
-@media (prefers-reduced-motion:reduce){.bg i,.bg b,.hero-icon{animation:none}}
+/* the background: soft lights drifting slowly over a dot grid. Drawn with gradients and moved
+   with transforms only, so the browser does not have to redraw anything while it runs. */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#0d0e16;pointer-events:none}
+.bg i{position:absolute;border-radius:50%;will-change:transform}
+.bg i:nth-child(1){width:1100px;height:1100px;top:-480px;right:-380px;background:radial-gradient(circle,rgba(88,101,242,.55),rgba(88,101,242,.18) 40%,transparent 68%);animation:drift-a 28s ease-in-out infinite alternate}
+.bg i:nth-child(2){width:950px;height:950px;top:22%;left:-480px;background:radial-gradient(circle,rgba(235,69,158,.3),rgba(235,69,158,.1) 40%,transparent 68%);animation:drift-b 34s ease-in-out infinite alternate}
+.bg i:nth-child(3){width:1000px;height:1000px;bottom:-560px;left:30%;background:radial-gradient(circle,rgba(123,77,255,.32),rgba(123,77,255,.1) 40%,transparent 68%);animation:drift-c 40s ease-in-out infinite alternate}
+.bg b{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.1) 1px,transparent 1.5px);background-size:28px 28px;-webkit-mask-image:radial-gradient(ellipse 75% 62% at 50% 22%,#000 25%,transparent 78%);mask-image:radial-gradient(ellipse 75% 62% at 50% 22%,#000 25%,transparent 78%)}
+@keyframes drift-a{to{transform:translate3d(-160px,120px,0) scale(1.12)}}
+@keyframes drift-b{to{transform:translate3d(200px,-90px,0) scale(1.15)}}
+@keyframes drift-c{to{transform:translate3d(-180px,-120px,0) scale(.92)}}
+.hero-icon{animation:float 6s ease-in-out infinite;will-change:transform}
+@keyframes float{50%{transform:translate3d(0,-10px,0)}}
+.topbar{backdrop-filter:none;background:#10111a}
+article,.steps li,.facts li{background:#191b28}
+@media (prefers-reduced-motion:reduce){.bg i,.hero-icon{animation:none}}
