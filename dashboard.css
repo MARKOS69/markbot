@@ -184,3 +184,37 @@ input[type=text]::placeholder,textarea::placeholder{color:#6d7390}
 ::-webkit-scrollbar-thumb:hover{background:var(--blurple)}
 ::-webkit-scrollbar-button{display:none}
 .switch-menu{scrollbar-gutter:stable;overscroll-behavior:contain}
+
+/* button roles, mod log, playlists */
+.panel-card{position:relative}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.panel-head h3{margin:0;color:#fff;font-size:1.05rem}
+button.danger{background:rgba(237,66,69,.14);color:#ff9c9e;padding:7px 12px;font-size:.88rem}
+button.danger:hover{background:rgba(237,66,69,.28);color:#fff}
+button.add{margin-bottom:18px}
+.pills{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pills select{width:auto;max-width:240px;padding:6px 10px;font-size:.88rem}
+.list-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:4px 14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:10px}
+.list-row .module-icon{width:42px;height:42px;font-size:1.2rem}
+.list-row small{color:var(--dim);grid-column:2}
+.list-row.gone{opacity:.55}
+.list-row.gone input{text-decoration:line-through}
+.list-row button{grid-row:1/3;grid-column:3}
+
+/* previews of the cards the bot posts */
+.dcard{max-width:560px;background:#242632;border:1px solid #33364a;border-left:4px solid var(--good);border-radius:10px;padding:14px 16px;font-size:.95rem;line-height:1.45;color:#dbdee1}
+.dcard.red{border-left-color:#ed4245}.dcard.orange{border-left-color:#e67e22}.dcard.darkred{border-left-color:#992d22}
+.dhead{display:flex;gap:14px;align-items:flex-start}
+.dhead>div{flex:1;min-width:0}
+.dhead h4{margin:0 0 4px;font-size:1.3rem;color:#fff;line-height:1.25;overflow-wrap:anywhere}
+.dhead p,.dbody p{margin:0;overflow-wrap:anywhere}
+.dhead img,.dhead .face{width:72px;height:72px;border-radius:10px;flex:none;object-fit:cover}
+.dhead .face.letter{font-size:1.6rem}
+.dcard hr{border:0;border-top:1px solid #3a3d52;margin:12px 0}
+.dcard b{color:#fff}
+.dcard .mention{background:rgba(88,101,242,.3);color:#c9cdfb;border-radius:4px;padding:0 3px;font-weight:500}
+.dcard small{display:block;margin-top:10px;color:#949ba4;font-size:.78rem}
+.seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:12px}
+.seg button{background:transparent;color:var(--dim);padding:6px 14px;font-size:.88rem;border-radius:8px}
+.seg button.on{background:var(--blurple);color:#fff}
+#autoroles{margin-bottom:4px}

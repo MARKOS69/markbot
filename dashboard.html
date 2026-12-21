@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Dashboard – MarkBot 2.0</title>
 <link rel="icon" type="image/png" href="markbot-icon.png">
-<link rel="stylesheet" href="dashboard.css?v=202612211208">
+<link rel="stylesheet" href="dashboard.css?v=202612211218">
 </head>
 <body>
 
@@ -71,9 +71,13 @@
       <button type="button" data-panel="welcome"><span>👋</span> Welcome cards</button>
       <button type="button" data-panel="goodbye"><span>🚪</span> Goodbye cards</button>
       <button type="button" data-panel="members"><span>🏷️</span> Auto role</button>
+      <button type="button" data-panel="roles"><span>🔘</span> Button roles</button>
+      <div class="nav-title">Moderation</div>
+      <button type="button" data-panel="modlog"><span>📋</span> Mod log</button>
       <div class="nav-title">Music and voice</div>
       <button type="button" data-panel="music"><span>🎶</span> Music</button>
       <button type="button" data-panel="voice"><span>🔊</span> Voice rooms</button>
+      <button type="button" data-panel="playlists"><span>💿</span> Playlists</button>
     </nav>
     <button type="button" class="ghost back" id="back">← All servers</button>
   </aside>
@@ -102,6 +106,8 @@
         <label for="welcomeText">Welcome text <span class="hint">leave empty for the default</span></label>
         <textarea id="welcomeText" rows="3" maxlength="1000" placeholder="Welcome to **{server}**, {user}! We are happy to have you here."></textarea>
       </div>
+      <h2 class="group-title">Preview</h2>
+      <div id="welcome-preview"></div>
       <p class="small">You can use <code>{user}</code> (mentions the member), <code>{name}</code>, <code>{server}</code> and <code>{count}</code> (the member count).</p>
     </section>
 
@@ -115,17 +121,25 @@
         <label for="goodbyeText">Goodbye text <span class="hint">leave empty for the default</span></label>
         <textarea id="goodbyeText" rows="3" maxlength="1000" placeholder="**{name}** left the server. We hope to see you again!"></textarea>
       </div>
+      <h2 class="group-title">Preview</h2>
+      <div class="seg" id="goodbye-kind">
+        <button type="button" data-kind="left" class="on">Left</button>
+        <button type="button" data-kind="kicked">Kicked</button>
+        <button type="button" data-kind="banned">Banned</button>
+      </div>
+      <div id="goodbye-preview"></div>
+      <p class="small" id="goodbye-preview-note"></p>
       <p class="small">You can use <code>{user}</code> (mentions the member), <code>{name}</code>, <code>{server}</code> and <code>{count}</code> (the member count).</p>
     </section>
 
     <!-- new members -->
     <section data-panel="members" hidden>
       <h1>🏷️ Auto role</h1>
-      <p class="lead">Give everyone who joins a role automatically.</p>
+      <p class="lead">Give everyone who joins one or more roles automatically.</p>
       <div class="card fields">
-        <label for="autorole">Role given to everyone who joins</label>
-        <select id="autorole"></select>
-        <p class="small">Roles above MarkBot's own role are greyed out: Discord does not let a bot give those.</p>
+        <label>Roles given to everyone who joins <span class="hint">up to 5</span></label>
+        <div id="autoroles"></div>
+        <p class="small">Roles above MarkBot's own role cannot be picked: Discord does not let a bot give those. You need the Manage Roles permission yourself, and can only add roles below your own highest role.</p>
       </div>
     </section>
 
@@ -162,6 +176,37 @@
       <div id="voice-controls"></div>
     </section>
 
+    <!-- button roles -->
+    <section data-panel="roles" hidden>
+      <h1>🔘 Button roles</h1>
+      <p class="lead">Messages with buttons that let members give themselves a role. Pressing a button again takes the role away.</p>
+      <p class="small" id="roles-note"></p>
+      <div id="panels"></div>
+      <button type="button" class="ghost add" id="add-panel">+ New panel</button>
+    </section>
+
+    <!-- mod log -->
+    <section data-panel="modlog" hidden>
+      <h1>📋 Mod log</h1>
+      <p class="lead">MarkBot notes what moderators do, in a channel of your choice.</p>
+      <div class="card fields">
+        <label for="modLog">Mod log channel</label>
+        <select id="modLog"></select>
+        <p class="small">Actions done with MarkBot's own commands are always seen. For what moderators do by hand in Discord, MarkBot needs the <strong>View Audit Log</strong> permission.</p>
+      </div>
+      <h2 class="group-title">What is logged</h2>
+      <p class="small" id="mod-note"></p>
+      <div id="mod-events"></div>
+    </section>
+
+    <!-- playlists -->
+    <section data-panel="playlists" hidden>
+      <h1>💿 Playlists</h1>
+      <p class="lead">Playlists members saved with <code>/playlist</code>. Type a new name to rename one, or delete it.</p>
+      <p class="small" id="playlists-note"></p>
+      <div id="playlists"></div>
+    </section>
+
     <div class="savebar" id="savebar" hidden>
       <span id="status" role="status"></span>
       <button type="button" class="ghost" id="discard">Discard</button>
@@ -172,6 +217,6 @@
 
 <noscript><div class="card narrow">The dashboard needs JavaScript to work.</div></noscript>
 <footer class="foot">© 2026 MarkBot 2.0</footer>
-<script src="dashboard.js?v=202612211208"></script>
+<script src="dashboard.js?v=202612211218"></script>
 </body>
 </html>

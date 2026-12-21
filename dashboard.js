@@ -35,7 +35,14 @@
     { title: 'Fun', ids: ['fun', 'image', 'anime', 'nsfw'] },
     { title: 'Other', ids: null }, // anything the bot adds later
   ];
-  const SETTINGS_OF = { welcome: 'welcome', goodbye: 'goodbye', autorole: 'members', music: 'music', voice: 'voice' };
+  const SETTINGS_OF = {
+    welcome: 'welcome',
+    goodbye: 'goodbye',
+    autorole: 'members',
+    music: 'music',
+    voice: 'voice',
+    moderation: 'modlog',
+  };
 
   const $ = (id) => document.getElementById(id);
   const make = (tag, className, text) => {
@@ -86,6 +93,8 @@
   // What the service said about each server opened since the page loaded. Switching back to one
   // shows this straight away and checks for news behind it. Forgotten on log out and on reload.
   const seen = new Map();
+  let me = { name: 'New member', avatar: null }; // the visitor, used as the example member in previews
+  let goodbyeKind = 'left'; // which goodbye card the preview shows
   let opening = 0; // which server was asked for last: an answer for an earlier click is dropped
   let servers = []; // the servers this visitor can open, for the switcher
   const store = {
@@ -245,6 +254,7 @@
       /^[a-z0-9_]{6,64}$/i.test(String(data.user.avatar)) && /^\d{5,25}$/.test(String(data.user.id))
         ? 'https://cdn.discordapp.com/avatars/' + data.user.id + '/' + data.user.avatar + '.png?size=128'
         : null;
+    me = { name: String(data.user.name || 'New member'), avatar };
     setImage($('who-avatar'), avatar);
     setImage($('me-avatar'), avatar);
     if ($('me-hello')) $('me-hello').textContent = 'Welcome back, ' + data.user.name;
@@ -516,7 +526,36 @@
       voiceOff: new Set(Array.isArray(settings.voiceDisabled) ? settings.voiceDisabled : []),
       voiceRoles: {},
       roles: guild.roles,
+      // mod log: the kinds of entries the bot knows, and which are off
+      name: guild.name,
+      // the roles new members get: the first one and any more
+      autoroles: [settings.autorole, ...(Array.isArray(settings.autoroleExtra) ? settings.autoroleExtra : [])]
+        .filter(Boolean)
+        .map(String),
+      modEvents: Array.isArray(data.modEvents) ? data.modEvents : [],
+      modOff: new Set(Array.isArray(settings.modLogOff) ? settings.modLogOff : []),
+      // button roles: a copy of the panels to work on, and how many there may be
+      panels: (Array.isArray(settings.rolePanels) ? settings.rolePanels : []).map((entry) => ({
+        id: String(entry.id),
+        channel: String(entry.channel),
+        title: String(entry.title || ''),
+        text: String(entry.text || ''),
+        roles: Array.isArray(entry.roles) ? entry.roles.map(String) : [],
+      })),
+      limits: data.panelLimits && data.panelLimits.panels ? data.panelLimits : null,
+      // playlists, and what was asked for them: { "<name in lower case>": "<new name>" | null (delete) }
+      playlists: Array.isArray(guild.playlists) ? guild.playlists : [],
+      edits: {
+        ...(settings.playlistEdits && typeof settings.playlistEdits === 'object' ? settings.playlistEdits : {}),
+      },
     };
+    current.textChannels = guild.channels
+      .filter((channel) => TEXT.includes(channel.type))
+      .map((channel) => ({
+        id: channel.id,
+        label: '# ' + channel.name,
+        group: typeof channel.category === 'string' && channel.category ? channel.category.toUpperCase() : '',
+      }));
     const keptRoles = settings.voiceRoles && typeof settings.voiceRoles === 'object' ? settings.voiceRoles : {};
     for (const control of current.controls)
       if (Array.isArray(keptRoles[control.id])) current.voiceRoles[control.id] = [...keptRoles[control.id]];
@@ -559,7 +598,7 @@
       PRIVATE,
     );
     fill($('musicChannel'), [['', 'Any voice channel']], channels(VOICE, '🔊'), settings.musicChannel, PRIVATE);
-    fill($('autorole'), [['', 'None']], roles(true), settings.autorole, 'A role that no longer exists');
+    drawAutoroles();
     fill($('djRole'), [['', 'None']], roles(false), settings.djRole, 'A role that no longer exists');
     $('welcomeText').value = settings.welcomeText || '';
     $('goodbyeText').value = settings.goodbyeText || '';
@@ -573,6 +612,11 @@
     $('voiceName').value = settings.voiceName || '';
     $('voiceName').placeholder = data.voiceName || "{name}'s Room";
     $('voiceBlocked').value = (Array.isArray(settings.voiceBlocked) ? settings.voiceBlocked : []).join(', ');
+    fill($('modLog'), [['', 'Off: nothing is logged']], channels(TEXT, '#'), settings.modLog, PRIVATE);
+    drawEvents();
+    drawPanels();
+    drawPlaylists();
+    drawPreviews();
     drawControls();
     $('voice-note').textContent = current.controls.length
       ? 'Switch a control off to take it away from room owners. Roles you add to a switched-off control keep it. Members with Manage Channels can always do all of it.'
@@ -588,6 +632,285 @@
     $('discard').hidden = true;
     showPanel(panel);
     show('settings');
+  }
+
+  /** The roles new members get. */
+  function drawAutoroles() {
+    const box = $('autoroles');
+    if (!current) return box.replaceChildren();
+    box.replaceChildren(
+      rolePicker(
+        current.autoroles,
+        (role) => role.assignable && current.autoroles.length < 5,
+        (next) => {
+          current.autoroles = next;
+          drawAutoroles();
+          touched();
+        },
+      ),
+    );
+  }
+
+  /**
+   * A welcome or goodbye text the way Discord would show it, built from plain text nodes:
+   * **bold**, new lines, and the placeholders filled in with the visitor as the example member.
+   */
+  function richText(template) {
+    const box = make('div', 'dbody');
+    const filled = String(template)
+      .replace(/\\n/g, '\n')
+      .replace(/\{(name|username)\}/gi, me.name)
+      .replace(/\{server\}/gi, current ? current.name : 'your server')
+      .replace(/\{(count|members)\}/gi, '1,234');
+    for (const lineText of filled.split('\n')) {
+      const line = make('p');
+      for (const part of lineText.split(/(\*\*[^*]+\*\*|\{user\})/i)) {
+        if (!part) continue;
+        if (/^\{user\}$/i.test(part)) line.append(make('span', 'mention', '@' + me.name));
+        else if (part.startsWith('**') && part.endsWith('**') && part.length > 4)
+          line.append(make('b', '', part.slice(2, -2)));
+        else line.append(part);
+      }
+      if (!line.childNodes.length) line.append('\u00a0');
+      box.append(line);
+    }
+    return box;
+  }
+
+  /** One card as the bot posts it. `lines` are the small lines under the title. */
+  function previewCard(colour, title, lines, body) {
+    const card = make('div', 'dcard' + (colour ? ' ' + colour : ''));
+    const head = make('div', 'dhead');
+    const text = make('div');
+    text.append(make('h4', '', title));
+    for (const entry of lines) text.append(richText(entry).firstChild);
+    head.append(text, serverFace({ icon: me.avatar, name: me.name }, 'face'));
+    card.append(head, make('hr'), body, make('small', '', 'MarkBot 2.0 · ' + new Date().getFullYear()));
+    return card;
+  }
+
+  /** The previews on the welcome and goodbye tabs, from what the text boxes hold right now. */
+  function drawPreviews() {
+    if (!current) return;
+    const server = current.name;
+    $('welcome-preview').replaceChildren(
+      previewCard(
+        '',
+        '👋 Welcome, ' + me.name + '!',
+        [
+          '{user} · **' + me.name + '**',
+          '🎉 Member **#1,234** of **' + server + '**',
+          '📨 Invited by {user} (invite abc123)',
+        ],
+        richText($('welcomeText').value.trim() || $('welcomeText').placeholder),
+      ),
+    );
+    const kinds = {
+      left: ['red', '👋 Goodbye, ' + me.name, $('goodbyeText').value.trim() || $('goodbyeText').placeholder],
+      kicked: [
+        'orange',
+        '👢 ' + me.name + ' was kicked',
+        '{user} was **kicked** from the server.\n🛡️ By: @Moderator\n📝 Reason: Spamming in the chat',
+      ],
+      banned: [
+        'darkred',
+        '🔨 ' + me.name + ' was banned',
+        '{user} was **banned** from the server.\n🛡️ By: @Moderator\n📝 Reason: Breaking the rules',
+      ],
+    };
+    const [colour, title, body] = kinds[goodbyeKind] || kinds.left;
+    $('goodbye-preview').replaceChildren(
+      previewCard(
+        colour,
+        title,
+        ['**' + me.name + '**', '👥 **1,233** members left in **' + server + '**'],
+        richText(body),
+      ),
+    );
+    for (const button of $('goodbye-kind').querySelectorAll('button'))
+      button.classList.toggle('on', button.dataset.kind === goodbyeKind);
+    const detailsOff = read().featuresOff.includes('departures');
+    $('goodbye-preview-note').textContent =
+      goodbyeKind === 'left'
+        ? 'The member count and names are examples. Your text is used when someone leaves by themselves.'
+        : detailsOff
+          ? 'The "Kick and ban details" module is off in this server, so kicked and banned members get the normal goodbye card instead.'
+          : 'Kicks and bans get this fixed text instead of yours. MarkBot needs the View Audit Log permission to tell them apart from leaving; switch it off with the "Kick and ban details" module.';
+  }
+
+  /** A row with a picture, a title, a line of text and a switch. */
+  function switchRow(item, on, labels, onChange) {
+    const row = make('div', 'control');
+    const text = make('div');
+    text.append(make('h3', '', item.label), make('p', '', item.about || ''));
+    const toggle = make('label', 'switch');
+    const input = make('input');
+    input.type = 'checkbox';
+    input.checked = on;
+    input.setAttribute('aria-label', item.label);
+    input.addEventListener('change', () => onChange(input.checked));
+    toggle.append(input, make('i'), make('span', '', on ? labels[0] : labels[1]));
+    row.append(make('div', 'module-icon', item.emoji || '•'), text, toggle);
+    return row;
+  }
+
+  /** The mod log's switches: one per kind of entry. */
+  function drawEvents() {
+    const box = $('mod-events');
+    box.replaceChildren();
+    if (!current) return;
+    $('mod-note').textContent = current.modEvents.length
+      ? ''
+      : 'The list shows up here once the bot has been restarted with its latest update.';
+    for (const event of current.modEvents) {
+      box.append(
+        switchRow(event, !current.modOff.has(event.id), ['Logged', 'Off'], (on) => {
+          if (on) current.modOff.delete(event.id);
+          else current.modOff.add(event.id);
+          drawEvents();
+        }),
+      );
+    }
+  }
+
+  /** Pills for the roles picked, with a menu to add another. */
+  function rolePicker(picked, allowed, onChange) {
+    const box = make('div', 'pills');
+    const nameOf = new Map(current.roles.map((role) => [role.id, role.name]));
+    for (const id of picked) {
+      const pill = make('span', 'pill', '@' + (nameOf.get(id) || 'a role that no longer exists'));
+      const remove = make('button', '', '×');
+      remove.type = 'button';
+      remove.setAttribute('aria-label', 'Remove this role');
+      remove.addEventListener('click', () => onChange(picked.filter((entry) => entry !== id)));
+      pill.append(remove);
+      box.append(pill);
+    }
+    const add = make('select');
+    add.setAttribute('aria-label', 'Add a role');
+    add.append(option('', '+ Add a role'));
+    for (const role of current.roles) {
+      if (picked.includes(role.id)) continue;
+      const ok = allowed(role);
+      add.append(option(role.id, '@' + role.name + (ok ? '' : ' (not allowed)'), { disabled: !ok }));
+    }
+    add.addEventListener('change', (event) => {
+      event.stopPropagation(); // handled here: the form's own listener would read it too early
+      if (add.value) onChange([...picked, add.value]);
+    });
+    box.append(add);
+    return box;
+  }
+
+  /** The button-role panels: a card each, with its channel, title, text and roles. */
+  function drawPanels() {
+    const box = $('panels');
+    box.replaceChildren();
+    if (!current) return;
+    const ready = current.roles.some((role) => typeof role.self === 'boolean');
+    const most = current.limits ? current.limits.panels : 10;
+    const mostRoles = current.limits ? current.limits.roles : 20;
+    $('roles-note').textContent = !ready
+      ? 'Button roles can be set up here once the bot has been restarted with its latest update.'
+      : "Roles above MarkBot's own role, and roles with moderation or management permissions, cannot go on a button. MarkBot needs the Manage Roles permission, and so do you.";
+    $('add-panel').hidden = !ready || current.panels.length >= most;
+
+    current.panels.forEach((entry, index) => {
+      const card = make('div', 'card fields panel-card');
+      const head = make('div', 'panel-head');
+      const remove = make('button', 'danger', 'Delete panel');
+      remove.type = 'button';
+      remove.addEventListener('click', () => {
+        current.panels.splice(index, 1);
+        drawPanels();
+        touched();
+      });
+      head.append(make('h3', '', 'Panel ' + (index + 1)), remove);
+
+      const channelLabel = make('label', '', 'Posted in');
+      const channel = make('select');
+      channel.setAttribute('aria-label', 'Channel for panel ' + (index + 1));
+      fill(channel, [], current.textChannels, entry.channel, 'A channel that is private or gone');
+      channel.addEventListener('change', () => (entry.channel = channel.value));
+
+      const titleLabel = make('label', '', 'Heading');
+      const title = make('input');
+      title.type = 'text';
+      title.maxLength = 80;
+      title.value = entry.title;
+      title.placeholder = 'Pick your roles';
+      title.setAttribute('aria-label', 'Heading of panel ' + (index + 1));
+      title.addEventListener('input', () => (entry.title = title.value));
+
+      const textLabel = make('label', '', 'Text under the heading');
+      textLabel.append(make('span', 'hint', 'optional'));
+      const text = make('textarea');
+      text.rows = 2;
+      text.maxLength = 1000;
+      text.value = entry.text;
+      text.setAttribute('aria-label', 'Text of panel ' + (index + 1));
+      text.addEventListener('input', () => (entry.text = text.value));
+
+      const rolesLabel = make('label', '', 'Roles');
+      rolesLabel.append(make('span', 'hint', 'one button each, up to ' + mostRoles));
+      const roles = rolePicker(
+        entry.roles,
+        (role) => role.self === true && entry.roles.length < mostRoles,
+        (next) => {
+          entry.roles = next;
+          drawPanels();
+          touched();
+        },
+      );
+      card.append(head, channelLabel, channel, titleLabel, title, textLabel, text, rolesLabel, roles);
+      box.append(card);
+    });
+  }
+
+  /** The saved playlists: a name to change and a button to delete. */
+  function drawPlaylists() {
+    const box = $('playlists');
+    box.replaceChildren();
+    if (!current) return;
+    $('playlists-note').textContent = current.playlists.length
+      ? ''
+      : 'No playlists are saved in this server yet. Members save one with /playlist action:save while music is playing.';
+    for (const list of current.playlists) {
+      const key = String(list.name).toLowerCase();
+      const gone = current.edits[key] === null;
+      const row = make('div', 'list-row' + (gone ? ' gone' : ''));
+      const name = make('input');
+      name.type = 'text';
+      name.maxLength = 40;
+      name.value = typeof current.edits[key] === 'string' ? current.edits[key] : list.name;
+      name.disabled = gone;
+      name.setAttribute('aria-label', 'Name of the playlist ' + list.name);
+      name.addEventListener('input', () => {
+        const next = name.value.replace(/\s+/g, ' ').trim();
+        if (next && next !== list.name) current.edits[key] = next;
+        else delete current.edits[key];
+      });
+      const when = list.savedAt ? new Date(list.savedAt).toLocaleDateString() : '';
+      const about = make(
+        'small',
+        '',
+        (gone ? 'Will be deleted when you save · ' : '') +
+          list.songs +
+          ' song' +
+          (list.songs === 1 ? '' : 's') +
+          (when ? ' · saved ' + when : ''),
+      );
+      const button = make('button', gone ? 'ghost' : 'danger', gone ? 'Keep' : 'Delete');
+      button.type = 'button';
+      button.addEventListener('click', () => {
+        if (gone) delete current.edits[key];
+        else current.edits[key] = null;
+        drawPlaylists();
+        touched();
+      });
+      row.append(make('div', 'module-icon', '💿'), name, button, about);
+      box.append(row);
+    }
   }
 
   /** The roles that keep a room control, without empty lists and in a fixed order. */
@@ -670,7 +993,8 @@
       welcomeChannel: pick('welcomeChannel'),
       goodbyeChannel: pick('goodbyeChannel'),
       musicChannel: pick('musicChannel'),
-      autorole: pick('autorole'),
+      autorole: current && current.autoroles.length ? current.autoroles[0] : null,
+      autoroleExtra: current ? current.autoroles.slice(1) : [],
       djRole: pick('djRole'),
       welcomeText: $('welcomeText').value.trim() || null,
       goodbyeText: $('goodbyeText').value.trim() || null,
@@ -690,6 +1014,18 @@
         ? current.controls.map((control) => control.id).filter((id) => current.voiceOff.has(id))
         : [],
       voiceRoles: voiceRolesNow(),
+      modLog: pick('modLog'),
+      modLogOff: current ? current.modEvents.map((event) => event.id).filter((id) => current.modOff.has(id)) : [],
+      rolePanels: current
+        ? current.panels.map((entry) => ({
+            id: entry.id,
+            channel: entry.channel,
+            title: entry.title.replace(/\s+/g, ' ').trim(),
+            text: entry.text.trim(),
+            roles: [...entry.roles],
+          }))
+        : [],
+      playlistEdits: current ? { ...current.edits } : {},
       featuresOff: switches.length
         ? switches.filter((input) => !input.checked).map((input) => input.dataset.feature)
         : [...(current ? current.off : [])],
@@ -702,9 +1038,12 @@
     const changed = {};
     for (const key of Object.keys(now)) {
       const before = current.loaded[key];
-      const same = Array.isArray(now[key])
-        ? JSON.stringify([...now[key]].sort()) === JSON.stringify([...before].sort())
-        : JSON.stringify(now[key]) === JSON.stringify(before);
+      const same =
+        key === 'rolePanels'
+          ? JSON.stringify(now[key]) === JSON.stringify(before)
+          : Array.isArray(now[key])
+            ? JSON.stringify([...now[key]].sort()) === JSON.stringify([...before].sort())
+            : JSON.stringify(now[key]) === JSON.stringify(before);
       if (!same) changed[key] = now[key];
     }
     return changed;
@@ -729,6 +1068,7 @@
     if (dirty) setStatus('You have unsaved changes.');
     // the cards show what the form holds: redraw them, except while someone is typing a text
     if (!event || !typing(event.target)) drawModules();
+    drawPreviews();
   }
 
   async function save(event) {
@@ -761,6 +1101,10 @@
         const data = await api('/api/guild/' + encodeURIComponent(id));
         if (!data.waiting) {
           seen.set(id, data);
+          if (!Object.keys(changes()).length) {
+            render(data);
+            $('savebar').hidden = false;
+          }
           setStatus('Saved and applied ✓', 'good');
           setTimeout(() => {
             if (current && current.id === id && $('save').disabled) $('savebar').hidden = true;
@@ -804,6 +1148,24 @@
       const next = items[(at + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length];
       if (next) next.focus();
     }
+  });
+  $('goodbye-kind').addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-kind]');
+    if (!button) return;
+    goodbyeKind = button.dataset.kind;
+    drawPreviews();
+  });
+  $('add-panel').addEventListener('click', () => {
+    if (!current) return;
+    current.panels.push({
+      id: 'new-' + randomText().slice(0, 12),
+      channel: current.textChannels.length ? current.textChannels[0].id : '',
+      title: 'Pick your roles',
+      text: '',
+      roles: [],
+    });
+    drawPanels();
+    touched();
   });
   $('discard').addEventListener('click', () => {
     if (current) showSettings(current.id);
