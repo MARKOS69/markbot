@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Dashboard – MarkBot 2.0</title>
 <link rel="icon" type="image/png" href="markbot-icon.png">
-<link rel="stylesheet" href="dashboard.css?v=202612211218">
+<link rel="stylesheet" href="dashboard.css?v=202612211224">
 </head>
 <body>
 
@@ -72,6 +72,7 @@
       <button type="button" data-panel="goodbye"><span>🚪</span> Goodbye cards</button>
       <button type="button" data-panel="members"><span>🏷️</span> Auto role</button>
       <button type="button" data-panel="roles"><span>🔘</span> Button roles</button>
+      <button type="button" data-panel="levels"><span>⭐</span> Levels</button>
       <div class="nav-title">Moderation</div>
       <button type="button" data-panel="modlog"><span>📋</span> Mod log</button>
       <div class="nav-title">Music and voice</div>
@@ -185,6 +186,19 @@
       <button type="button" class="ghost add" id="add-panel">+ New panel</button>
     </section>
 
+    <!-- levels -->
+    <section data-panel="levels" hidden>
+      <h1>⭐ Levels</h1>
+      <p class="lead">Members earn XP for chatting and level up. XP counts for this server only.</p>
+      <div class="card fields">
+        <label class="check"><input type="checkbox" id="levels"> Levels and XP are on in this server</label>
+        <label for="levelChannel">Level-up messages</label>
+        <select id="levelChannel"></select>
+        <p class="small">A message earns 15 to 25 XP, at most once a minute per member. MarkBot cannot read messages: it only counts them. While levels are off, nobody earns XP and nothing about who is chatting is kept.</p>
+        <p class="small">Members see their card with <code>/level</code> and the top list with <code>/leaderboard</code>. <code>/levels action:reset</code> starts everyone again at level 0.</p>
+      </div>
+    </section>
+
     <!-- mod log -->
     <section data-panel="modlog" hidden>
       <h1>📋 Mod log</h1>
@@ -217,6 +231,6 @@
 
 <noscript><div class="card narrow">The dashboard needs JavaScript to work.</div></noscript>
 <footer class="foot">© 2026 MarkBot 2.0</footer>
-<script src="dashboard.js?v=202612211218"></script>
+<script src="dashboard.js?v=202612211224"></script>
 </body>
 </html>

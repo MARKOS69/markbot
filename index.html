@@ -3,22 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="MarkBot 2.0 is a free Discord bot with music, join-to-create voice rooms, welcome cards, moderation, button roles, levels and 90+ slash commands, with a web dashboard for every server.">
 <link rel="icon" type="image/png" href="markbot-icon.png">
-<title>MarkBot 2.0</title>
-<link rel="stylesheet" href="style.css">
+<title>MarkBot 2.0 – a free Discord bot</title>
+<link rel="stylesheet" href="home.css?v=1">
 </head>
 <body>
+
+<header class="topbar">
+  <a class="brand" href="index.html"><img src="markbot-icon.png" alt="" width="36" height="36"><span>MarkBot <b>2.0</b></span></a>
+  <nav>
+    <a href="#features">Features</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="terms.html">Terms</a>
+    <a href="privacy.html">Privacy</a>
+  </nav>
+  <a class="button primary small" href="https://discord.com/api/oauth2/authorize?client_id=788825559755915284&amp;permissions=8&amp;scope=applications.commands%20bot" target="_blank" rel="noopener">Add to Discord</a>
+</header>
+
 <main>
-<h1>MarkBot 2.0</h1>
-<div class="meta">A Discord bot by _markos</div>
-<div class="card">
-<p style="margin-top:0">Type <code>/help</code> in a server with MarkBot to see its commands, or change its settings for your server on the dashboard.</p>
-<ul style="margin-bottom:0">
-<li><a href="dashboard.html">Dashboard</a></li>
-<li><a href="terms.html">Terms of Service</a></li>
-<li><a href="privacy.html">Privacy Policy</a></li>
-</ul>
-</div>
+  <section class="hero">
+    <img class="hero-icon" src="markbot-icon.png" alt="MarkBot 2.0" width="132" height="132">
+    <div class="eyebrow">A free Discord bot by _markos</div>
+    <h1>One bot for music, voice rooms, <span class="grad">moderation and fun</span></h1>
+    <p class="lead">MarkBot 2.0 plays music, gives members their own voice rooms, welcomes new people with a card, keeps a mod log, hands out roles and levels, and has 90+ slash commands. Set it up in Discord or on the web dashboard.</p>
+    <div class="actions">
+      <a class="button primary" href="https://discord.com/api/oauth2/authorize?client_id=788825559755915284&amp;permissions=8&amp;scope=applications.commands%20bot" target="_blank" rel="noopener">Add to Discord</a>
+      <a class="button" href="dashboard.html">Open the dashboard</a>
+      <a class="button ghost" href="https://discord.gg/GuB7Crp" target="_blank" rel="noopener">Support server</a>
+    </div>
+    <ul class="facts">
+      <li><b>Free</b> no paid tier</li>
+      <li><b>90+</b> slash commands</li>
+      <li><b>Per server</b> settings and levels</li>
+      <li><b>Private</b> it cannot read your messages</li>
+    </ul>
+  </section>
+
+  <section id="features">
+    <h2>What it does</h2>
+    <div class="grid">
+      <article><div class="icon">🎶</div><h3>Music</h3><p>Songs, playlists and live streams from a search or a link, with a player card, filters, autoplay, lyrics and a DJ role.</p><code>/play</code></article>
+      <article><div class="icon">🔊</div><h3>Voice rooms</h3><p>Members join one channel and get a room of their own to rename, lock, hide or limit. It is deleted when everyone leaves.</p><code>/voice</code></article>
+      <article><div class="icon">👋</div><h3>Welcome and goodbye</h3><p>A card for everyone who joins or leaves, with your own text, the invite they used and automatic roles.</p><code>/welcome</code></article>
+      <article><div class="icon">🛡️</div><h3>Moderation</h3><p>Ban, kick, warn, clear and slowmode, with a mod log channel that notes who did what and why.</p><code>/modlog</code></article>
+      <article><div class="icon">🔘</div><h3>Button roles</h3><p>Post a message with buttons and let members pick their own roles. One press gives a role, another takes it away.</p><code>/buttonroles</code></article>
+      <article><div class="icon">⭐</div><h3>Levels</h3><p>Members earn XP for chatting, with a level card and a leaderboard. Every server has its own levels, and it is off until you turn it on.</p><code>/level</code></article>
+      <article><div class="icon">🎲</div><h3>Fun and tools</h3><p>Memes, games, image makers, polls, weather, a calculator, text tools and more for a quiet evening in chat.</p><code>/help</code></article>
+      <article><div class="icon">🖥️</div><h3>Web dashboard</h3><p>Log in with Discord and change the settings of any server you manage, with live previews of the cards.</p><a href="dashboard.html">Open it</a></article>
+    </div>
+  </section>
+
+  <section>
+    <h2>Up and running in a minute</h2>
+    <ol class="steps">
+      <li><span>1</span><div><h3>Add MarkBot</h3><p>Pick your server and approve it in Discord.</p></div></li>
+      <li><span>2</span><div><h3>Run <code>/quicksetup</code></h3><p>Choose the welcome channel, roles, music and voice rooms from one panel.</p></div></li>
+      <li><span>3</span><div><h3>Fine-tune it</h3><p>Switch features on or off with <code>/features</code>, or do it all on the dashboard.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="closing">
+    <h2>Ready to try it?</h2>
+    <div class="actions">
+      <a class="button primary" href="https://discord.com/api/oauth2/authorize?client_id=788825559755915284&amp;permissions=8&amp;scope=applications.commands%20bot" target="_blank" rel="noopener">Add to Discord</a>
+      <a class="button ghost" href="https://top.gg/bot/788825559755915284/vote" target="_blank" rel="noopener">Vote on top.gg</a>
+    </div>
+  </section>
 </main>
+
+<footer>
+  <span>© 2026 MarkBot 2.0 · made by _markos</span>
+  <span><a href="dashboard.html">Dashboard</a> · <a href="terms.html">Terms of Service</a> · <a href="privacy.html">Privacy Policy</a></span>
+</footer>
 </body>
 </html>

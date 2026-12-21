@@ -612,6 +612,17 @@
     $('voiceName').value = settings.voiceName || '';
     $('voiceName').placeholder = data.voiceName || "{name}'s Room";
     $('voiceBlocked').value = (Array.isArray(settings.voiceBlocked) ? settings.voiceBlocked : []).join(', ');
+    $('levels').checked = settings.levels === true;
+    fill(
+      $('levelChannel'),
+      [
+        ['', 'In the channel where the member is chatting'],
+        ['off', 'Off: no level-up messages'],
+      ],
+      channels(TEXT, '#'),
+      settings.levelChannel,
+      PRIVATE,
+    );
     fill($('modLog'), [['', 'Off: nothing is logged']], channels(TEXT, '#'), settings.modLog, PRIVATE);
     drawEvents();
     drawPanels();
@@ -1014,6 +1025,8 @@
         ? current.controls.map((control) => control.id).filter((id) => current.voiceOff.has(id))
         : [],
       voiceRoles: voiceRolesNow(),
+      levels: $('levels').checked,
+      levelChannel: pick('levelChannel'),
       modLog: pick('modLog'),
       modLogOff: current ? current.modEvents.map((event) => event.id).filter((id) => current.modOff.has(id)) : [],
       rolePanels: current
