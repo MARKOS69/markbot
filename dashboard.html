@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Dashboard – MarkBot 2.0</title>
 <link rel="icon" type="image/png" href="markbot-icon.png">
-<link rel="stylesheet" href="dashboard.css?v=20261221125250">
+<link rel="stylesheet" href="dashboard.css?v=20261221125917">
 </head>
 <body>
 
@@ -70,6 +70,7 @@
       <div class="nav-title">Members</div>
       <button type="button" data-panel="welcome"><span>👋</span> Welcome cards</button>
       <button type="button" data-panel="goodbye"><span>🚪</span> Goodbye cards</button>
+      <button type="button" data-panel="boost"><span>💎</span> Boost cards</button>
       <button type="button" data-panel="members"><span>🏷️</span> Auto role</button>
       <button type="button" data-panel="roles"><span>🔘</span> Button roles</button>
       <button type="button" data-panel="levels"><span>⭐</span> Levels</button>
@@ -135,6 +136,22 @@
       <div id="goodbye-preview"></div>
       <p class="small" id="goodbye-preview-note"></p>
       <p class="small">You can use <code>{user}</code> (mentions the member), <code>{name}</code>, <code>{server}</code> and <code>{count}</code> (the member count).</p>
+    </section>
+
+    <!-- boost cards -->
+    <section data-panel="boost" hidden>
+      <h1>💎 Boost cards</h1>
+      <p class="lead">A thank-you card is posted when someone boosts the server.</p>
+      <div class="card fields">
+        <label for="boostChannel">Boost cards go to</label>
+        <select id="boostChannel"></select>
+        <label for="boostText">Text <span class="hint">leave empty for the default</span></label>
+        <textarea id="boostText" rows="3" maxlength="1000" placeholder="Thank you for boosting **{server}**, {user}! 💜"></textarea>
+        <div class="insert"><select data-insert="boostText" aria-label="Insert into the boost text"></select><span class="small">💡 Pick something here to put it into the text where your cursor is. <code>{boosts}</code> is the number of boosts the server has.</span></div>
+      </div>
+      <h2 class="group-title">Preview</h2>
+      <div id="boost-preview"></div>
+      <p class="small">You are the example member here, and the numbers are examples. See the real card in Discord with <code>/boostcard action:test</code>. MarkBot notices a boost when Discord tells it the member started boosting, or from Discord's own "just boosted" message in the server's system channel.</p>
     </section>
 
     <!-- new members -->
@@ -263,6 +280,6 @@
 
 <noscript><div class="card narrow">The dashboard needs JavaScript to work.</div></noscript>
 <footer class="foot">© 2026 MarkBot 2.0</footer>
-<script src="dashboard.js?v=20261221125250"></script>
+<script src="dashboard.js?v=20261221125917"></script>
 </body>
 </html>

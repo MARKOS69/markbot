@@ -244,3 +244,4 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .warn-row.gone{opacity:.55}
 .module .count{font-size:.8rem;color:var(--dim)}
 select:disabled,input:disabled{opacity:.45;cursor:not-allowed}
+.dcard.boost{border-left-color:#f47fff}

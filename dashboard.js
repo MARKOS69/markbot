@@ -403,6 +403,15 @@
       },
       {
         group: 'Members',
+        emoji: '💎',
+        label: 'Boost cards',
+        about: 'A thank-you card when someone boosts the server · /boostcard',
+        state: now.boostChannel ? 'active' : 'setup',
+        chip: now.boostChannel ? 'Active' : 'Needs setup',
+        panel: 'boost',
+      },
+      {
+        group: 'Members',
         emoji: '⭐',
         label: 'Levels and XP',
         about: 'XP for chatting, level cards and a leaderboard · /level, /leaderboard, /levels',
@@ -700,6 +709,8 @@
     drawInsertMenus();
     fill($('djRole'), [['', 'None']], roles(false), settings.djRole, 'A role that no longer exists');
     $('welcomeText').value = settings.welcomeText || '';
+    $('boostText').value = settings.boostText || '';
+    fill($('boostChannel'), [['', 'Off: no boost cards']], channels(TEXT, '#'), settings.boostChannel, PRIVATE);
     $('goodbyeText').value = settings.goodbyeText || '';
     fill(
       $('voiceHub'),
@@ -763,6 +774,7 @@
     ['{name}', 'their name, without a mention'],
     ['{server}', 'the name of the server'],
     ['{count}', 'how many members the server has'],
+    ['{boosts}', 'how many boosts the server has'],
   ];
   const INSERT_FORMATS = {
     bold: ['Bold', '**', '**', 'bold text'],
@@ -871,7 +883,8 @@
       .replace(/\\n/g, '\n')
       .replace(/\{(name|username)\}/gi, me.name)
       .replace(/\{server\}/gi, current ? current.name : 'your server')
-      .replace(/\{(count|members)\}/gi, '1,234');
+      .replace(/\{(count|members)\}/gi, '1,234')
+      .replace(/\{boosts\}/gi, '7');
     for (const rawLine of filled.split('\n')) {
       // what a line starts with: a heading, small grey text or a quote
       const prefix = /^(#{1,3} |-# |> )/.exec(rawLine);
@@ -957,6 +970,14 @@
           '📨 Invited by {user} (invite abc123)',
         ],
         richText($('welcomeText').value.trim() || $('welcomeText').placeholder),
+      ),
+    );
+    $('boost-preview').replaceChildren(
+      previewCard(
+        'boost',
+        '💎 ' + me.name + ' boosted the server!',
+        ['{user} · **' + me.name + '**', '🚀 **' + server + '** now has **7** boosts · level **2**'],
+        richText($('boostText').value.trim() || $('boostText').placeholder),
       ),
     );
     const kinds = {
@@ -1308,6 +1329,8 @@
       autoroleExtra: current ? current.autoroles.slice(1) : [],
       djRole: pick('djRole'),
       welcomeText: $('welcomeText').value.trim() || null,
+      boostChannel: pick('boostChannel'),
+      boostText: $('boostText').value.trim() || null,
       goodbyeText: $('goodbyeText').value.trim() || null,
       djOnly: $('djOnly').checked,
       autoplay: $('autoplay').checked,
