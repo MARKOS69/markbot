@@ -1148,9 +1148,9 @@
     current.off = current.loaded.featuresOff;
     setStatus('Saved. Waiting for the bot to apply it…');
 
-    // the bot picks changes up every few seconds: wait for it, for up to a minute
-    for (let attempt = 0; attempt < 12; attempt++) {
-      await new Promise((resolve) => setTimeout(resolve, 5000));
+    // the bot picks changes up every few seconds: look often at first, then less, for about a minute
+    for (let attempt = 0; attempt < 30; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, attempt < 12 ? 1000 : 3000));
       if (!current || current.id !== id) return; // the visitor moved on
       try {
         const data = await api('/api/guild/' + encodeURIComponent(id));
