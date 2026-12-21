@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Dashboard – MarkBot 2.0</title>
 <link rel="icon" type="image/png" href="markbot-icon.png">
-<link rel="stylesheet" href="dashboard.css?v=20261221123619">
+<link rel="stylesheet" href="dashboard.css?v=20261221123648">
 </head>
 <body>
 
@@ -106,6 +106,7 @@
         <select id="welcomeChannel"></select>
         <label for="welcomeText">Welcome text <span class="hint">leave empty for the default</span></label>
         <textarea id="welcomeText" rows="3" maxlength="1000" placeholder="Welcome to **{server}**, {user}! We are happy to have you here."></textarea>
+        <div class="insert"><select data-insert="welcomeText" aria-label="Insert a channel link into the welcome text"></select><span class="small">💡 To link a channel (your rules, for example), pick it here. It shows as <code>&lt;#…&gt;</code> in the box and as a clickable #channel in Discord.</span></div>
       </div>
       <h2 class="group-title">Preview</h2>
       <div id="welcome-preview"></div>
@@ -122,6 +123,7 @@
         <select id="goodbyeChannel"></select>
         <label for="goodbyeText">Goodbye text <span class="hint">leave empty for the default</span></label>
         <textarea id="goodbyeText" rows="3" maxlength="1000" placeholder="**{name}** left the server. We hope to see you again!"></textarea>
+        <div class="insert"><select data-insert="goodbyeText" aria-label="Insert a channel link into the goodbye text"></select><span class="small">💡 To link a channel, pick it here. It shows as <code>&lt;#…&gt;</code> in the box and as a clickable #channel in Discord.</span></div>
       </div>
       <h2 class="group-title">Preview</h2>
       <div class="seg" id="goodbye-kind">
@@ -232,6 +234,6 @@
 
 <noscript><div class="card narrow">The dashboard needs JavaScript to work.</div></noscript>
 <footer class="foot">© 2026 MarkBot 2.0</footer>
-<script src="dashboard.js?v=20261221123619"></script>
+<script src="dashboard.js?v=20261221123648"></script>
 </body>
 </html>

@@ -604,6 +604,10 @@
     );
     fill($('musicChannel'), [['', 'Any voice channel']], channels(VOICE, '🔊'), settings.musicChannel, PRIVATE);
     drawAutoroles();
+    // the "insert a channel" menus under the welcome and goodbye texts
+    current.channelNames = new Map(guild.channels.map((channel) => [channel.id, channel.name]));
+    for (const menu of $('form').querySelectorAll('select[data-insert]'))
+      fill(menu, [['', '+ Insert a channel']], current.textChannels, '', '');
     fill($('djRole'), [['', 'None']], roles(false), settings.djRole, 'A role that no longer exists');
     $('welcomeText').value = settings.welcomeText || '';
     $('goodbyeText').value = settings.goodbyeText || '';
@@ -661,6 +665,10 @@
         (next) => {
           current.autoroles = next;
           drawAutoroles();
+          // the "insert a channel" menus under the welcome and goodbye texts
+          current.channelNames = new Map(guild.channels.map((channel) => [channel.id, channel.name]));
+          for (const menu of $('form').querySelectorAll('select[data-insert]'))
+            fill(menu, [['', '+ Insert a channel']], current.textChannels, '', '');
           touched();
         },
         (role, ok) => (ok ? '' : role.assignable ? 'the limit is 5' : "above MarkBot's role"),
@@ -681,8 +689,15 @@
       .replace(/\{(count|members)\}/gi, '1,234');
     for (const lineText of filled.split('\n')) {
       const line = make('p');
-      for (const part of lineText.split(/(\*\*[^*]+\*\*|\{user\})/i)) {
+      for (const part of lineText.split(/(\*\*[^*]+\*\*|\{user\}|<#\d{5,25}>)/i)) {
         if (!part) continue;
+        // a channel link: shown by its name, like Discord does
+        const linked = /^<#(\d{5,25})>$/.exec(part);
+        if (linked) {
+          const name = current && current.channelNames ? current.channelNames.get(linked[1]) : null;
+          line.append(make('span', 'mention', '#' + (name || 'unknown-channel')));
+          continue;
+        }
         if (/^\{user\}$/i.test(part)) line.append(make('span', 'mention', '@' + me.name));
         else if (part.startsWith('**') && part.endsWith('**') && part.length > 4)
           line.append(make('b', '', part.slice(2, -2)));
@@ -1189,6 +1204,23 @@
       if (next) next.focus();
     }
   });
+  // "+ Insert a channel": puts the channel's link into the text where the cursor is
+  for (const menu of $('form').querySelectorAll('select[data-insert]')) {
+    menu.addEventListener('change', (event) => {
+      event.stopPropagation(); // the menu itself is not a setting
+      const box = $(menu.dataset.insert);
+      const id = menu.value;
+      menu.value = '';
+      if (!/^\d{5,25}$/.test(id)) return;
+      const link = '<#' + id + '>';
+      if (box.value.length + link.length > box.maxLength) return;
+      const at = box.selectionStart ?? box.value.length;
+      box.value = box.value.slice(0, at) + link + box.value.slice(box.selectionEnd ?? at);
+      box.focus();
+      box.selectionStart = box.selectionEnd = at + link.length;
+      touched({ target: box });
+    });
+  }
   $('goodbye-kind').addEventListener('click', (event) => {
     const button = event.target.closest('button[data-kind]');
     if (!button) return;

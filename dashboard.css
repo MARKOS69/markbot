@@ -219,3 +219,6 @@ button.add{margin-bottom:18px}
 .seg button.on{background:var(--blurple);color:#fff}
 #autoroles{margin-bottom:4px}
 .dbanner{display:block;width:100%;aspect-ratio:17/6;object-fit:cover;border-radius:8px;margin-bottom:12px;background:#1a1c28}
+.insert{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px}
+.insert select{width:auto;max-width:240px;padding:6px 10px;font-size:.88rem;flex:none}
+.insert span{flex:1;min-width:220px}
