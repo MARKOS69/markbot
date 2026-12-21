@@ -354,7 +354,7 @@
     const top = make('div', 'module-top');
     top.append(
       make('div', 'module-icon', extra.emoji),
-      make('span', 'chip' + (extra.state === 'off' ? ' off' : extra.state === 'setup' ? ' setup' : ''), extra.chip),
+      make('span', 'chip' + (extra.state === 'off' || extra.state === 'idle' ? ' off' : extra.state === 'setup' ? ' setup' : ''), extra.chip),
     );
     const actions = make('div', 'module-actions');
     if (extra.toggle) {
@@ -367,8 +367,6 @@
       input.addEventListener('change', () => ($(extra.toggle).checked = input.checked));
       toggle.append(input, make('i'), make('span', '', input.checked ? 'On' : 'Off'));
       actions.append(toggle);
-    } else {
-      actions.append(make('span', 'count', ''));
     }
     const open = make('button', 'ghost', 'Settings');
     open.type = 'button';
@@ -445,8 +443,8 @@
         emoji: '💿',
         label: 'Playlists',
         about: 'Queues members saved to play again · /playlist',
-        state: 'active',
-        chip: current.playlists.length + ' saved',
+        state: current.playlists.length ? 'active' : 'idle',
+        chip: current.playlists.length ? current.playlists.length + ' saved' : 'None yet',
         panel: 'playlists',
       },
     ];
