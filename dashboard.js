@@ -705,6 +705,7 @@
     if (safePicture(me.banner)) {
       const banner = make('img', 'dbanner');
       banner.alt = '';
+      banner.addEventListener('error', () => banner.remove()); // no picture: a card without a banner
       banner.src = animated(me.banner);
       card.append(banner);
     }
