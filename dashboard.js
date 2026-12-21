@@ -658,6 +658,7 @@
           drawAutoroles();
           touched();
         },
+        (role, ok) => (ok ? '' : role.assignable ? 'the limit is 5' : "above MarkBot's role"),
       ),
     );
   }
@@ -785,7 +786,7 @@
   }
 
   /** Pills for the roles picked, with a menu to add another. */
-  function rolePicker(picked, allowed, onChange) {
+  function rolePicker(picked, allowed, onChange, note = (role, ok) => (ok ? '' : 'not allowed')) {
     const box = make('div', 'pills');
     const nameOf = new Map(current.roles.map((role) => [role.id, role.name]));
     for (const id of picked) {
@@ -803,7 +804,9 @@
     for (const role of current.roles) {
       if (picked.includes(role.id)) continue;
       const ok = allowed(role);
-      add.append(option(role.id, '@' + role.name + (ok ? '' : ' (not allowed)'), { disabled: !ok }));
+      add.append(
+        option(role.id, '@' + role.name + (note(role, ok) ? ' (' + note(role, ok) + ')' : ''), { disabled: !ok }),
+      );
     }
     add.addEventListener('change', (event) => {
       event.stopPropagation(); // handled here: the form's own listener would read it too early
@@ -823,7 +826,7 @@
     const mostRoles = current.limits ? current.limits.roles : 20;
     $('roles-note').textContent = !ready
       ? 'Button roles can be set up here once the bot has been restarted with its latest update.'
-      : "Roles above MarkBot's own role, and roles with moderation or management permissions, cannot go on a button. MarkBot needs the Manage Roles permission, and so do you.";
+      : "Roles above MarkBot's own role, and roles with admin, moderation or management permissions, cannot go on a button: anyone can press one. The list says why a role is greyed out. MarkBot needs the Manage Roles permission, and so do you.";
     $('add-panel').hidden = !ready || current.panels.length >= most;
 
     current.panels.forEach((entry, index) => {
@@ -872,6 +875,17 @@
           drawPanels();
           touched();
         },
+        // say why a role cannot be picked, and warn about one that can ping everyone
+        (role, ok) =>
+          ok
+            ? role.pings
+              ? 'can ping @everyone'
+              : ''
+            : !role.assignable
+              ? "above MarkBot's role"
+              : role.self === false
+                ? 'has admin or moderation permissions'
+                : 'the panel is full',
       );
       card.append(head, channelLabel, channel, titleLabel, title, textLabel, text, rolesLabel, roles);
       box.append(card);
