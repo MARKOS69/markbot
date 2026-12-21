@@ -60,10 +60,9 @@
 <!-- 3. one server -->
 <div class="shell" id="view-settings" hidden>
   <aside class="sidebar">
-    <label class="sr" for="switch">Server</label>
-    <div class="switcher">
-      <img id="server-icon" alt="" width="36" height="36">
-      <select id="switch"></select>
+    <div class="switcher" id="switcher">
+      <button type="button" class="switch-button" id="switch" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose a server"></button>
+      <div class="switch-menu" id="switch-menu" role="listbox" hidden></div>
     </div>
     <nav class="sidenav" id="sidenav">
       <button type="button" data-panel="overview" class="on"><span>🧩</span> Modules</button>

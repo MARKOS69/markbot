@@ -80,6 +80,10 @@
   const kept = window.localStorage;
   const remembered = () => kept.getItem('mb-remember') === '1';
   let current = null; // the server whose settings are open: { id, features, off, loaded }
+  let panel = 'overview'; // the tab that is open, kept when switching to another server
+  // What the service said about each server opened since the page loaded. Switching back to one
+  // shows this straight away and checks for news behind it. Forgotten on log out and on reload.
+  const seen = new Map();
   let opening = 0; // which server was asked for last: an answer for an earlier click is dropped
   let servers = []; // the servers this visitor can open, for the switcher
   const store = {
@@ -124,6 +128,8 @@
     $('who').hidden = true;
     current = null;
     opening++; // answers still on their way are for nobody now
+    seen.clear();
+    openMenu(false);
     $('savebar').hidden = true;
     show('login');
     notice(message || '', message ? 'bad' : '');
@@ -248,7 +254,14 @@
     for (const guild of data.guilds) {
       const go = make('button', 'primary', 'Open');
       go.type = 'button';
-      go.addEventListener('click', () => showSettings(guild.id));
+      go.addEventListener('click', async () => {
+        panel = 'overview';
+        go.disabled = true;
+        go.textContent = 'Opening…';
+        await showSettings(guild.id);
+        go.disabled = false;
+        go.textContent = 'Open';
+      });
       list.append(serverCard(guild, { element: go }));
     }
     $('servers-note').textContent = data.guilds.length
@@ -295,6 +308,7 @@
   function showPanel(name) {
     for (const section of $('form').querySelectorAll('section[data-panel]'))
       section.hidden = section.dataset.panel !== name;
+    panel = name;
     for (const button of $('sidenav').querySelectorAll('button'))
       button.classList.toggle('on', button.dataset.panel === name);
     window.scrollTo(0, 0);
@@ -363,19 +377,116 @@
     $('server-summary').textContent = on + ' of ' + current.features.length + ' modules are on in this server.';
   }
 
+  /** The round picture of a server, or its first letter when it has none. */
+  function serverFace(entry, className) {
+    if (safePicture(entry.icon)) {
+      const img = make('img', className);
+      img.alt = '';
+      img.src = animated(entry.icon);
+      return img;
+    }
+    return make(
+      'span',
+      className + ' letter',
+      String(entry.name || '?')
+        .trim()
+        .slice(0, 1)
+        .toUpperCase() || '?',
+    );
+  }
+
+  /** The button that shows which server is open, and the list behind it. */
+  function drawSwitcher(shown) {
+    const button = $('switch');
+    button.replaceChildren(
+      serverFace(shown, 'face'),
+      make('span', 'switch-name', shown.name),
+      make('span', 'chev', '▾'),
+    );
+    const menu = $('switch-menu');
+    menu.replaceChildren();
+    for (const entry of servers.length ? servers : [shown]) {
+      const item = make('button', 'switch-item' + (entry.id === shown.id ? ' on' : ''));
+      item.type = 'button';
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', String(entry.id === shown.id));
+      const text = make('span', 'switch-text');
+      text.append(make('b', '', entry.name), make('small', '', entry.role || ''));
+      item.append(serverFace(entry, 'face'), text, make('span', 'tick', entry.id === shown.id ? '✓' : ''));
+      item.addEventListener('click', () => {
+        openMenu(false);
+        if (current && entry.id === current.id) return;
+        if (
+          current &&
+          Object.keys(changes()).length &&
+          !window.confirm('Leave this server without saving your changes?')
+        )
+          return;
+        showSettings(entry.id);
+      });
+      menu.append(item);
+    }
+  }
+
+  function openMenu(open) {
+    $('switch-menu').hidden = !open;
+    $('switch').setAttribute('aria-expanded', String(open));
+    if (open) {
+      const on = $('switch-menu').querySelector('.on');
+      if (on) on.focus();
+    }
+  }
+
   async function showSettings(id) {
     notice('');
     const mine = ++opening;
+    const known = seen.get(id);
+    if (known) {
+      // opened before: show it at once, and look for news behind it
+      render(known);
+    } else if (current) {
+      // coming from another server: show which one is on its way while the rest loads
+      const entry = servers.find((server) => server.id === id);
+      if (entry) {
+        drawSwitcher(entry);
+        $('server-name').textContent = entry.name;
+        setImage($('hero-icon'), entry.icon);
+      }
+      $('form').classList.add('loading');
+      $('savebar').hidden = true;
+    }
     let data;
     try {
       data = await api('/api/guild/' + encodeURIComponent(id));
     } catch (error) {
+      if (mine !== opening) return;
+      $('form').classList.remove('loading');
       if (error.message !== 'logged-out') notice(error.message, 'bad');
+      // back to the server that is really open
+      if (!known && current) {
+        const back = servers.find((server) => server.id === current.id);
+        if (back) {
+          drawSwitcher(back);
+          $('server-name').textContent = back.name;
+          setImage($('hero-icon'), back.icon);
+        }
+      }
       return;
     }
     // the visitor was logged out, or clicked something else, while this was on its way
     if (!token() || mine !== opening) return;
+    seen.set(id, data);
+    if (known) {
+      // nothing new, or the visitor has already started changing things: leave the page alone
+      if (JSON.stringify(known) === JSON.stringify(data)) return;
+      if (current && current.id === id && current.loaded && Object.keys(changes()).length) return;
+    }
+    render(data);
+  }
 
+  /** Puts one server's settings on the page. */
+  function render(data) {
+    $('form').classList.remove('loading');
     const { guild } = data;
     const settings = guild.settings || {};
     $('modules').replaceChildren(); // the switches of the server shown before
@@ -394,12 +505,8 @@
       if (Array.isArray(keptRoles[control.id])) current.voiceRoles[control.id] = [...keptRoles[control.id]];
 
     $('server-name').textContent = guild.name;
-    setImage($('server-icon'), guild.icon);
     setImage($('hero-icon'), guild.icon);
-    const switcher = $('switch');
-    switcher.replaceChildren();
-    for (const entry of servers.length ? servers : [guild]) switcher.append(option(entry.id, entry.name));
-    switcher.value = guild.id;
+    drawSwitcher(servers.find((server) => server.id === guild.id) || guild);
 
     const channels = (types, mark) =>
       guild.channels
@@ -458,7 +565,7 @@
     $('savebar').hidden = !data.waiting;
     $('save').disabled = true;
     $('discard').hidden = true;
-    showPanel('overview');
+    showPanel(panel);
     show('settings');
   }
 
@@ -620,6 +727,7 @@
       $('discard').hidden = false;
       return;
     }
+    seen.delete(id); // what was remembered about this server is out of date now
     current.loaded = read();
     current.off = current.loaded.featuresOff;
     setStatus('Saved. Waiting for the bot to apply it…');
@@ -631,6 +739,7 @@
       try {
         const data = await api('/api/guild/' + encodeURIComponent(id));
         if (!data.waiting) {
+          seen.set(id, data);
           setStatus('Saved and applied ✓', 'good');
           setTimeout(() => {
             if (current && current.id === id && $('save').disabled) $('savebar').hidden = true;
@@ -658,13 +767,22 @@
     const button = event.target.closest('button[data-panel]');
     if (button) showPanel(button.dataset.panel);
   });
-  $('switch').addEventListener('change', (event) => {
-    event.stopPropagation(); // choosing another server is not a change to this one
-    if (current && Object.keys(changes()).length && !window.confirm('Leave this server without saving your changes?')) {
-      $('switch').value = current.id;
-      return;
+  // the server menu: opens on its button, closes on Escape or a click anywhere else
+  $('switch').addEventListener('click', () => openMenu($('switch-menu').hidden));
+  document.addEventListener('click', (event) => {
+    if (!$('switcher').contains(event.target)) openMenu(false);
+  });
+  $('switcher').addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      openMenu(false);
+      $('switch').focus();
+    } else if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && !$('switch-menu').hidden) {
+      event.preventDefault();
+      const items = [...$('switch-menu').querySelectorAll('button')];
+      const at = items.indexOf(document.activeElement);
+      const next = items[(at + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length];
+      if (next) next.focus();
     }
-    showSettings($('switch').value);
   });
   $('discard').addEventListener('click', () => {
     if (current) showSettings(current.id);
