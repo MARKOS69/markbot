@@ -254,7 +254,12 @@
       /^[a-z0-9_]{6,64}$/i.test(String(data.user.avatar)) && /^\d{5,25}$/.test(String(data.user.id))
         ? 'https://cdn.discordapp.com/avatars/' + data.user.id + '/' + data.user.avatar + '.png?size=128'
         : null;
-    me = { name: String(data.user.name || 'New member'), avatar };
+    // the profile banner, which the real cards show across the top (members without one get none)
+    const banner =
+      /^[a-z0-9_]{6,64}$/i.test(String(data.user.banner)) && /^\d{5,25}$/.test(String(data.user.id))
+        ? 'https://cdn.discordapp.com/banners/' + data.user.id + '/' + data.user.banner + '.png?size=600'
+        : null;
+    me = { name: String(data.user.name || 'New member'), avatar, banner };
     setImage($('who-avatar'), avatar);
     setImage($('me-avatar'), avatar);
     if ($('me-hello')) $('me-hello').textContent = 'Welcome back, ' + data.user.name;
@@ -697,6 +702,12 @@
     text.append(make('h4', '', title));
     for (const entry of lines) text.append(richText(entry).firstChild);
     head.append(text, serverFace({ icon: me.avatar, name: me.name }, 'face'));
+    if (safePicture(me.banner)) {
+      const banner = make('img', 'dbanner');
+      banner.alt = '';
+      banner.src = animated(me.banner);
+      card.append(banner);
+    }
     card.append(head, make('hr'), body, make('small', '', 'MarkBot 2.0 · ' + new Date().getFullYear()));
     return card;
   }
@@ -744,7 +755,7 @@
     const detailsOff = read().featuresOff.includes('departures');
     $('goodbye-preview-note').textContent =
       goodbyeKind === 'left'
-        ? 'The member count and names are examples. Your text is used when someone leaves by themselves.'
+        ? 'The member count and names are examples, with you as the member. The picture across the top is the member's own profile banner; members without one get a card without it. Your text is used when someone leaves by themselves.'
         : detailsOff
           ? 'The "Kick and ban details" module is off in this server, so kicked and banned members get the normal goodbye card instead.'
           : 'Kicks and bans get this fixed text instead of yours. MarkBot needs the View Audit Log permission to tell them apart from leaving; switch it off with the "Kick and ban details" module.';

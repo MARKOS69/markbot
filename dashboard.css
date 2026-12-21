@@ -218,3 +218,4 @@ button.add{margin-bottom:18px}
 .seg button{background:transparent;color:var(--dim);padding:6px 14px;font-size:.88rem;border-radius:8px}
 .seg button.on{background:var(--blurple);color:#fff}
 #autoroles{margin-bottom:4px}
+.dbanner{display:block;width:100%;aspect-ratio:17/6;object-fit:cover;border-radius:8px;margin-bottom:12px;background:#1a1c28}
