@@ -21,7 +21,9 @@
   const API = 'https://markbot-dashboard.markos-thera-business.workers.dev';
   const REDIRECT = location.origin + location.pathname;
   const INVITE =
-    'https://discord.com/api/oauth2/authorize?client_id=' + CLIENT_ID + '&permissions=8&scope=applications.commands%20bot';
+    'https://discord.com/api/oauth2/authorize?client_id=' +
+    CLIENT_ID +
+    '&permissions=8&scope=applications.commands%20bot';
   const TEXT = [0, 5];
   const VOICE = [2, 13];
 
@@ -31,7 +33,7 @@
     { title: 'Music and voice', ids: ['music', 'voice'] },
     { title: 'Commands', ids: null }, // everything else
   ];
-  const SETTINGS_OF = { welcome: 'welcome', goodbye: 'welcome', autorole: 'members', music: 'music' };
+  const SETTINGS_OF = { welcome: 'welcome', goodbye: 'goodbye', autorole: 'members', music: 'music', voice: 'voice' };
 
   const $ = (id) => document.getElementById(id);
   const make = (tag, className, text) => {
@@ -54,7 +56,9 @@
   const safePicture = (url) => typeof url === 'string' && url.startsWith('https://cdn.discordapp.com/');
   /** Animated avatars and icons (their name starts with a_) are shown moving, as a GIF. */
   const animated = (url) =>
-    safePicture(url) && /\/a_[a-z0-9]+\.(png|webp)(\?|$)/i.test(url) ? url.replace(/\.(png|webp)(\?|$)/i, '.gif$2') : url;
+    safePicture(url) && /\/a_[a-z0-9]+\.(png|webp)(\?|$)/i.test(url)
+      ? url.replace(/\.(png|webp)(\?|$)/i, '.gif$2')
+      : url;
   function setImage(img, url) {
     if (!img) return; // an older copy of the page that the browser kept
     url = animated(url);
@@ -237,7 +241,8 @@
     setImage($('me-avatar'), avatar);
     if ($('me-hello')) $('me-hello').textContent = 'Welcome back, ' + data.user.name;
     // the bot's own picture, if it was changed since this page was made
-    if (data.bot && safePicture(data.bot.avatar) && $('brand-avatar')) $('brand-avatar').src = animated(data.bot.avatar);
+    if (data.bot && safePicture(data.bot.avatar) && $('brand-avatar'))
+      $('brand-avatar').src = animated(data.bot.avatar);
 
     servers = data.guilds;
     for (const guild of data.guilds) {
@@ -288,8 +293,10 @@
   }
 
   function showPanel(name) {
-    for (const section of $('form').querySelectorAll('section[data-panel]')) section.hidden = section.dataset.panel !== name;
-    for (const button of $('sidenav').querySelectorAll('button')) button.classList.toggle('on', button.dataset.panel === name);
+    for (const section of $('form').querySelectorAll('section[data-panel]'))
+      section.hidden = section.dataset.panel !== name;
+    for (const button of $('sidenav').querySelectorAll('button'))
+      button.classList.toggle('on', button.dataset.panel === name);
     window.scrollTo(0, 0);
   }
 
@@ -320,7 +327,8 @@
           ((feature.id === 'welcome' && !now.welcomeChannel) ||
             (feature.id === 'goodbye' &&
               (now.goodbyeChannel === 'off' || (!now.goodbyeChannel && !now.welcomeChannel))) ||
-            (feature.id === 'autorole' && !now.autorole));
+            (feature.id === 'autorole' && !now.autorole) ||
+            (feature.id === 'voice' && !now.voiceHub));
 
         const card = make('div', 'module' + (enabled ? '' : ' off'));
         const top = make('div', 'module-top');
@@ -375,7 +383,15 @@
       id: guild.id,
       features: data.features || [],
       off: Array.isArray(settings.featuresOff) ? settings.featuresOff : [],
+      // voice rooms: the controls the bot knows, which are off, and the roles that keep them
+      controls: Array.isArray(data.voiceControls) ? data.voiceControls : [],
+      voiceOff: new Set(Array.isArray(settings.voiceDisabled) ? settings.voiceDisabled : []),
+      voiceRoles: {},
+      roles: guild.roles,
     };
+    const keptRoles = settings.voiceRoles && typeof settings.voiceRoles === 'object' ? settings.voiceRoles : {};
+    for (const control of current.controls)
+      if (Array.isArray(keptRoles[control.id])) current.voiceRoles[control.id] = [...keptRoles[control.id]];
 
     $('server-name').textContent = guild.name;
     setImage($('server-icon'), guild.icon);
@@ -397,7 +413,13 @@
       }));
     const PRIVATE = 'A private channel (kept as it is)';
 
-    fill($('welcomeChannel'), [['', 'Not set: no welcome cards']], channels(TEXT, '#'), settings.welcomeChannel, PRIVATE);
+    fill(
+      $('welcomeChannel'),
+      [['', 'Not set: no welcome cards']],
+      channels(TEXT, '#'),
+      settings.welcomeChannel,
+      PRIVATE,
+    );
     fill(
       $('goodbyeChannel'),
       [
@@ -413,6 +435,20 @@
     fill($('djRole'), [['', 'None']], roles(false), settings.djRole, 'A role that no longer exists');
     $('welcomeText').value = settings.welcomeText || '';
     $('goodbyeText').value = settings.goodbyeText || '';
+    fill(
+      $('voiceHub'),
+      [['', 'Off: no join-to-create rooms']],
+      channels([2], '🔊'),
+      settings.voiceHub,
+      'A private channel (kept as it is)',
+    );
+    $('voiceName').value = settings.voiceName || '';
+    $('voiceName').placeholder = data.voiceName || "{name}'s Room";
+    $('voiceBlocked').value = (Array.isArray(settings.voiceBlocked) ? settings.voiceBlocked : []).join(', ');
+    drawControls();
+    $('voice-note').textContent = current.controls.length
+      ? 'Switch a control off to take it away from room owners. Roles you add to a switched-off control keep it. Members with Manage Channels can always do all of it.'
+      : 'The room controls show up here once the bot has been restarted with its latest update.';
     $('djOnly').checked = Boolean(settings.djOnly);
     $('autoplay').checked = Boolean(settings.autoplay);
 
@@ -424,6 +460,77 @@
     $('discard').hidden = true;
     showPanel('overview');
     show('settings');
+  }
+
+  /** The roles that keep a room control, without empty lists and in a fixed order. */
+  function voiceRolesNow() {
+    const out = {};
+    if (!current) return out;
+    for (const control of current.controls) {
+      const list = (current.voiceRoles[control.id] || []).slice().sort();
+      if (list.length) out[control.id] = list;
+    }
+    return out;
+  }
+
+  /** Draws the list of room controls: a switch each, and for a switched-off one the roles that keep it. */
+  function drawControls() {
+    const box = $('voice-controls');
+    box.replaceChildren();
+    if (!current) return;
+    const nameOf = new Map(current.roles.map((role) => [role.id, role.name]));
+    for (const control of current.controls) {
+      const on = !current.voiceOff.has(control.id);
+      const row = make('div', 'control');
+      const text = make('div');
+      text.append(make('h3', '', control.label), make('p', '', control.about || ''));
+      const toggle = make('label', 'switch');
+      const input = make('input');
+      input.type = 'checkbox';
+      input.checked = on;
+      input.setAttribute('aria-label', control.label + ' for every room owner');
+      input.addEventListener('change', () => {
+        if (input.checked) current.voiceOff.delete(control.id);
+        else current.voiceOff.add(control.id);
+        drawControls();
+      });
+      toggle.append(input, make('i'), make('span', '', on ? 'Everyone' : 'Off'));
+      row.append(make('div', 'module-icon', control.emoji || '🎛️'), text, toggle);
+
+      if (!on) {
+        const roles = make('div', 'roles');
+        const list = current.voiceRoles[control.id] || [];
+        roles.append(make('span', '', list.length ? 'Only these roles:' : 'Nobody. Roles that keep it:'));
+        for (const id of list) {
+          const pill = make('span', 'pill', '@' + (nameOf.get(id) || 'a role that no longer exists'));
+          const remove = make('button', '', '×');
+          remove.type = 'button';
+          remove.setAttribute('aria-label', 'Remove this role');
+          remove.addEventListener('click', () => {
+            current.voiceRoles[control.id] = list.filter((entry) => entry !== id);
+            drawControls();
+            touched();
+          });
+          pill.append(remove);
+          roles.append(pill);
+        }
+        if (list.length < 20) {
+          const add = make('select');
+          add.setAttribute('aria-label', 'Add a role that keeps ' + control.label);
+          add.append(option('', '+ Add a role'));
+          for (const role of current.roles) if (!list.includes(role.id)) add.append(option(role.id, '@' + role.name));
+          add.addEventListener('change', (event) => {
+            event.stopPropagation(); // handled here: the form's own listener would read it too early
+            if (add.value) current.voiceRoles[control.id] = [...list, add.value];
+            drawControls();
+            touched();
+          });
+          roles.append(add);
+        }
+        row.append(roles);
+      }
+      box.append(row);
+    }
   }
 
   /** The form as it stands, in the shape the service expects. */
@@ -441,6 +548,20 @@
       goodbyeText: $('goodbyeText').value.trim() || null,
       djOnly: $('djOnly').checked,
       autoplay: $('autoplay').checked,
+      voiceHub: pick('voiceHub'),
+      voiceName: $('voiceName').value.replace(/\s+/g, ' ').trim() || null,
+      voiceBlocked: [
+        ...new Set(
+          $('voiceBlocked')
+            .value.split(',')
+            .map((word) => word.toLowerCase().trim().slice(0, 40))
+            .filter(Boolean),
+        ),
+      ].slice(0, 50),
+      voiceDisabled: current
+        ? current.controls.map((control) => control.id).filter((id) => current.voiceOff.has(id))
+        : [],
+      voiceRoles: voiceRolesNow(),
       featuresOff: switches.length
         ? switches.filter((input) => !input.checked).map((input) => input.dataset.feature)
         : [...(current ? current.off : [])],
@@ -453,10 +574,9 @@
     const changed = {};
     for (const key of Object.keys(now)) {
       const before = current.loaded[key];
-      const same =
-        key === 'featuresOff'
-          ? JSON.stringify([...now[key]].sort()) === JSON.stringify([...before].sort())
-          : JSON.stringify(now[key]) === JSON.stringify(before);
+      const same = Array.isArray(now[key])
+        ? JSON.stringify([...now[key]].sort()) === JSON.stringify([...before].sort())
+        : JSON.stringify(now[key]) === JSON.stringify(before);
       if (!same) changed[key] = now[key];
     }
     return changed;
@@ -468,6 +588,9 @@
     status.className = kind || '';
   }
 
+  const typing = (element) =>
+    element.tagName === 'TEXTAREA' || (element.tagName === 'INPUT' && element.type === 'text');
+
   /** Called whenever something on the form changes. */
   function touched(event) {
     if (!current || !current.loaded) return;
@@ -477,7 +600,7 @@
     $('savebar').hidden = !dirty;
     if (dirty) setStatus('You have unsaved changes.');
     // the cards show what the form holds: redraw them, except while someone is typing a text
-    if (!event || event.target.tagName !== 'TEXTAREA') drawModules();
+    if (!event || !typing(event.target)) drawModules();
   }
 
   async function save(event) {
@@ -549,7 +672,7 @@
   $('form').addEventListener('submit', save);
   $('form').addEventListener('change', touched);
   $('form').addEventListener('input', (event) => {
-    if (event.target.tagName === 'TEXTAREA') touched(event);
+    if (typing(event.target)) touched(event);
   });
   window.addEventListener('beforeunload', (event) => {
     if (current && current.loaded && Object.keys(changes()).length) event.preventDefault();

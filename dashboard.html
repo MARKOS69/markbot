@@ -67,9 +67,11 @@
     </div>
     <nav class="sidenav" id="sidenav">
       <button type="button" data-panel="overview" class="on"><span>🧩</span> Modules</button>
-      <button type="button" data-panel="welcome"><span>👋</span> Welcome &amp; goodbye</button>
-      <button type="button" data-panel="members"><span>🏷️</span> New members</button>
+      <button type="button" data-panel="welcome"><span>👋</span> Welcome cards</button>
+      <button type="button" data-panel="goodbye"><span>🚪</span> Goodbye cards</button>
+      <button type="button" data-panel="members"><span>🏷️</span> Auto role</button>
       <button type="button" data-panel="music"><span>🎶</span> Music</button>
+      <button type="button" data-panel="voice"><span>🔊</span> Voice rooms</button>
     </nav>
     <button type="button" class="ghost back" id="back">← All servers</button>
   </aside>
@@ -90,14 +92,21 @@
 
     <!-- welcome and goodbye -->
     <section data-panel="welcome" hidden>
-      <h1>👋 Welcome &amp; goodbye</h1>
-      <p class="lead">A card is posted when someone joins or leaves the server.</p>
+      <h1>👋 Welcome cards</h1>
+      <p class="lead">A card is posted when someone joins the server.</p>
       <div class="card fields">
         <label for="welcomeChannel">Welcome cards go to</label>
         <select id="welcomeChannel"></select>
         <label for="welcomeText">Welcome text <span class="hint">leave empty for the default</span></label>
         <textarea id="welcomeText" rows="3" maxlength="1000" placeholder="Welcome to **{server}**, {user}! We are happy to have you here."></textarea>
       </div>
+      <p class="small">You can use <code>{user}</code> (mentions the member), <code>{name}</code>, <code>{server}</code> and <code>{count}</code> (the member count).</p>
+    </section>
+
+    <!-- goodbye -->
+    <section data-panel="goodbye" hidden>
+      <h1>🚪 Goodbye cards</h1>
+      <p class="lead">A card is posted when someone leaves the server.</p>
       <div class="card fields">
         <label for="goodbyeChannel">Goodbye cards go to</label>
         <select id="goodbyeChannel"></select>
@@ -109,7 +118,7 @@
 
     <!-- new members -->
     <section data-panel="members" hidden>
-      <h1>🏷️ New members</h1>
+      <h1>🏷️ Auto role</h1>
       <p class="lead">Give everyone who joins a role automatically.</p>
       <div class="card fields">
         <label for="autorole">Role given to everyone who joins</label>
@@ -130,6 +139,25 @@
         <label class="check"><input type="checkbox" id="djOnly"> Only DJs and moderators can play and control music</label>
         <label class="check"><input type="checkbox" id="autoplay"> Autoplay: keep playing similar songs when the queue runs out</label>
       </div>
+    </section>
+
+    <!-- voice rooms -->
+    <section data-panel="voice" hidden>
+      <h1>🔊 Voice rooms</h1>
+      <p class="lead">Whoever joins the hub channel gets a voice room of their own with a control panel. The room is deleted when everyone has left.</p>
+      <div class="card fields">
+        <label for="voiceHub">Join-to-create channel (the hub)</label>
+        <select id="voiceHub"></select>
+        <p class="small">Rooms are created in the same category as the hub. To have MarkBot make a new hub channel for you, use <code>/voice action:setup</code> in Discord.</p>
+        <label for="voiceName">Default room name <span class="hint">{name} is the member's name; leave empty for the default</span></label>
+        <input type="text" id="voiceName" maxlength="80" autocomplete="off">
+        <label for="voiceBlocked">Your own blocked words in room names <span class="hint">separate them with commas</span></label>
+        <input type="text" id="voiceBlocked" maxlength="2100" autocomplete="off" placeholder="word one, word two">
+        <p class="small">A built-in list of slurs and swear words is always blocked as well.</p>
+      </div>
+      <h2 class="group-title">What room owners may do</h2>
+      <p class="small" id="voice-note">Switch a control off to take it away from room owners. Roles you add to a switched-off control keep it. Members with Manage Channels can always do all of it.</p>
+      <div id="voice-controls"></div>
     </section>
 
     <div class="savebar" id="savebar" hidden>

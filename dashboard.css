@@ -137,3 +137,16 @@ a.button:hover{background:#2d3148}
 .hero img[hidden]{display:none}
 .who img{object-fit:cover}
 .hello{color:#cfd3ea;font-weight:600;font-size:1.05rem}
+
+/* voice rooms */
+input[type=text]{width:100%;font:inherit;color:var(--text);background:#141521;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.control{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:6px 14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.control .module-icon{width:42px;height:42px;font-size:1.2rem}
+.control h3{margin:0;font-size:1rem;color:#fff}
+.control p{margin:0;color:var(--dim);font-size:.86rem}
+.control .roles{grid-column:2/4;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:8px;border-top:1px dashed var(--line);margin-top:4px}
+.control .roles>span{color:var(--dim);font-size:.85rem}
+.control .roles select{width:auto;max-width:220px;padding:6px 10px;font-size:.88rem}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 6px 3px 12px;font-size:.85rem;color:#fff}
+.pill button{background:transparent;color:var(--dim);padding:0 6px;border-radius:50%;font-size:1rem;line-height:1.2}
+.pill button:hover{color:#fff;background:#3a3e58}
