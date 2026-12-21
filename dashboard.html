@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Dashboard – MarkBot 2.0</title>
 <link rel="icon" type="image/png" href="markbot-icon.png">
-<link rel="stylesheet" href="dashboard.css?v=20261221184835">
+<link rel="stylesheet" href="dashboard.css?v=20261221185307">
 </head>
 <body>
 
@@ -186,7 +186,12 @@
       <div class="card fields">
         <label for="voiceHub">Join-to-create channel (the hub)</label>
         <select id="voiceHub"></select>
-        <p class="small">Rooms are created in the same category as the hub. To have MarkBot make a new hub channel for you, use <code>/voice action:setup</code> in Discord.</p>
+        <div id="voiceHubNew" hidden>
+          <label for="voiceHubWhere">Create the new channel in</label>
+          <select id="voiceHubWhere"></select>
+          <p class="small">MarkBot makes a voice channel called "➕ Join to create" there when you save. You and MarkBot both need the Manage Channels permission.</p>
+        </div>
+        <p class="small">Rooms are created in the same category as the hub. Pick "Create a new channel for me" and MarkBot makes the hub itself.</p>
         <label for="voiceName">Default room name <span class="hint">{name} is the member's name; leave empty for the default</span></label>
         <input type="text" id="voiceName" maxlength="80" autocomplete="off">
         <label for="voiceBlocked">Your own blocked words in room names <span class="hint">separate them with commas</span></label>
@@ -280,6 +285,6 @@
 
 <noscript><div class="card narrow">The dashboard needs JavaScript to work.</div></noscript>
 <footer class="foot">© 2026 MarkBot 2.0</footer>
-<script src="dashboard.js?v=20261221184835"></script>
+<script src="dashboard.js?v=20261221185307"></script>
 </body>
 </html>

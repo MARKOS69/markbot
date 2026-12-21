@@ -728,11 +728,30 @@
     $('goodbyeText').value = settings.goodbyeText || '';
     fill(
       $('voiceHub'),
-      [['', 'Off: no join-to-create rooms']],
+      [
+        ['', 'Off: no join-to-create rooms'],
+        ['new', '➕ Create a new channel for me'],
+      ],
       channels([2], '🔊'),
       settings.voiceHub,
       'A private channel (kept as it is)',
     );
+    // where a new hub can go: no category, or any category that has a channel this person can see
+    const places = new Map();
+    for (const channel of guild.channels)
+      if (typeof channel.category === 'string' && channel.category && !places.has(channel.category))
+        places.set(channel.category, channel.id);
+    $('voiceHubWhere').replaceChildren(
+      option('top', 'No category (top of the channel list)'),
+      ...[...places].map(([name, id]) => option(id, '📁 ' + name.toUpperCase())),
+    );
+    current.hub = settings.voiceHub || null;
+    if (settings.voiceHubCreate) {
+      // asked for and not made yet
+      $('voiceHub').value = 'new';
+      $('voiceHubWhere').value = String(settings.voiceHubCreate);
+    }
+    $('voiceHubNew').hidden = $('voiceHub').value !== 'new';
     $('voiceName').value = settings.voiceName || '';
     $('voiceName').placeholder = data.voiceName || "{name}'s Room";
     $('voiceBlocked').value = (Array.isArray(settings.voiceBlocked) ? settings.voiceBlocked : []).join(', ');
@@ -1348,7 +1367,9 @@
       goodbyeText: $('goodbyeText').value.trim() || null,
       djOnly: $('djOnly').checked,
       autoplay: $('autoplay').checked,
-      voiceHub: pick('voiceHub'),
+      // "create a new channel": the hub stays what it is until the bot has made the new one
+      voiceHub: $('voiceHub').value === 'new' ? (current ? current.hub : null) : pick('voiceHub'),
+      voiceHubCreate: $('voiceHub').value === 'new' ? $('voiceHubWhere').value || 'top' : null,
       voiceName: $('voiceName').value.replace(/\s+/g, ' ').trim() || null,
       voiceBlocked: [
         ...new Set(
@@ -1536,6 +1557,7 @@
   $('discard').addEventListener('click', () => {
     if (current) showSettings(current.id);
   });
+  $('voiceHub').addEventListener('change', () => ($('voiceHubNew').hidden = $('voiceHub').value !== 'new'));
   $('form').addEventListener('submit', save);
   $('form').addEventListener('change', touched);
   $('form').addEventListener('input', (event) => {
