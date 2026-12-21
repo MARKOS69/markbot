@@ -52,7 +52,12 @@
 
   /** Only pictures from Discord's own image server are ever shown. */
   const safePicture = (url) => typeof url === 'string' && url.startsWith('https://cdn.discordapp.com/');
+  /** Animated avatars and icons (their name starts with a_) are shown moving, as a GIF. */
+  const animated = (url) =>
+    safePicture(url) && /\/a_[a-z0-9]+\.(png|webp)(\?|$)/i.test(url) ? url.replace(/\.(png|webp)(\?|$)/i, '.gif$2') : url;
   function setImage(img, url) {
+    if (!img) return; // an older copy of the page that the browser kept
+    url = animated(url);
     if (safePicture(url)) {
       img.src = url;
       img.hidden = false;
@@ -188,10 +193,10 @@
     if (safePicture(guild.icon)) {
       const blur = make('img', 'blur');
       blur.alt = '';
-      blur.src = guild.icon;
+      blur.src = guild.icon; // the still picture: a blurred banner does not need to move
       const icon = make('img', 'icon');
       icon.alt = '';
-      icon.src = guild.icon;
+      icon.src = animated(guild.icon);
       banner.append(blur, icon);
     } else {
       banner.append(make('span', 'icon', String(guild.name).trim().slice(0, 1).toUpperCase() || '?'));
@@ -224,16 +229,15 @@
 
     $('who').hidden = false;
     $('who-name').textContent = data.user.name;
-    setImage(
-      $('who-avatar'),
+    const avatar =
       /^[a-z0-9_]{6,64}$/i.test(String(data.user.avatar)) && /^\d{5,25}$/.test(String(data.user.id))
-        ? 'https://cdn.discordapp.com/avatars/' + data.user.id + '/' + data.user.avatar + '.png?size=64'
-        : null,
-    );
-    if (data.bot && safePicture(data.bot.avatar)) {
-      setImage($('brand-avatar'), data.bot.avatar);
-      $('brand-mark').hidden = true;
-    }
+        ? 'https://cdn.discordapp.com/avatars/' + data.user.id + '/' + data.user.avatar + '.png?size=128'
+        : null;
+    setImage($('who-avatar'), avatar);
+    setImage($('me-avatar'), avatar);
+    if ($('me-hello')) $('me-hello').textContent = 'Welcome back, ' + data.user.name;
+    // the bot's own picture, if it was changed since this page was made
+    if (data.bot && safePicture(data.bot.avatar) && $('brand-avatar')) $('brand-avatar').src = animated(data.bot.avatar);
 
     servers = data.guilds;
     for (const guild of data.guilds) {
@@ -375,6 +379,7 @@
 
     $('server-name').textContent = guild.name;
     setImage($('server-icon'), guild.icon);
+    setImage($('hero-icon'), guild.icon);
     const switcher = $('switch');
     switcher.replaceChildren();
     for (const entry of servers.length ? servers : [guild]) switcher.append(option(entry.id, entry.name));

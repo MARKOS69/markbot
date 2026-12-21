@@ -7,14 +7,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://cdn.discordapp.com; connect-src https://markbot-dashboard.markos-thera-business.workers.dev; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Dashboard – MarkBot 2.0</title>
+<link rel="icon" type="image/png" href="markbot-icon.png">
 <link rel="stylesheet" href="dashboard.css">
 </head>
 <body>
 
 <header class="topbar">
   <a class="brand" href="index.html">
-    <img id="brand-avatar" alt="" width="36" height="36" hidden>
-    <span class="brand-mark" id="brand-mark">M</span>
+    <img id="brand-avatar" src="markbot-icon.png" alt="" width="36" height="36">
     <span>MarkBot <b>2.0</b></span>
   </a>
   <nav class="toplinks">
@@ -34,6 +34,7 @@
 <!-- 1. logging in -->
 <main class="narrow" id="view-login" hidden>
   <div class="login card">
+    <img class="login-icon" src="markbot-icon.png" alt="MarkBot 2.0" width="96" height="96">
     <h1>Log in to continue</h1>
     <p>Log in with Discord to see the servers where you have <strong>Manage Server</strong> and MarkBot is a member.</p>
     <button type="button" class="primary big" id="login">Log in with Discord</button>
@@ -45,6 +46,10 @@
 
 <!-- 2. choosing a server -->
 <main class="wide" id="view-servers" hidden>
+  <div class="welcome">
+    <img id="me-avatar" alt="" width="88" height="88" hidden>
+    <div class="hello" id="me-hello"></div>
+  </div>
   <h1 class="center-title">Select a server</h1>
   <p class="small center-title" id="servers-note"></p>
   <div class="server-grid" id="servers"></div>
@@ -73,6 +78,7 @@
     <!-- modules -->
     <section data-panel="overview">
       <div class="hero">
+        <img id="hero-icon" alt="" width="84" height="84" hidden>
         <div>
           <div class="eyebrow">Server dashboard</div>
           <h1 id="server-name"></h1>
