@@ -803,6 +803,7 @@
     add.append(option('', '+ Add a role'));
     for (const role of current.roles) {
       if (picked.includes(role.id)) continue;
+      if (!role.assignable) continue; // above MarkBot's own role: it could never give it, so it is not listed
       const ok = allowed(role);
       add.append(
         option(role.id, '@' + role.name + (note(role, ok) ? ' (' + note(role, ok) + ')' : ''), { disabled: !ok }),
@@ -826,7 +827,7 @@
     const mostRoles = current.limits ? current.limits.roles : 20;
     $('roles-note').textContent = !ready
       ? 'Button roles can be set up here once the bot has been restarted with its latest update.'
-      : "Roles above MarkBot's own role, and roles with admin, moderation or management permissions, cannot go on a button: anyone can press one. The list says why a role is greyed out. MarkBot needs the Manage Roles permission, and so do you.";
+      : "Roles above MarkBot's own role, and roles with admin, moderation or management permissions, cannot go on a button: anyone can press one. Roles above MarkBot's role are not listed at all; the list says why any other role is greyed out. MarkBot needs the Manage Roles permission, and so do you.";
     $('add-panel').hidden = !ready || current.panels.length >= most;
 
     current.panels.forEach((entry, index) => {
