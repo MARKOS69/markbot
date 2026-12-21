@@ -175,3 +175,12 @@ select,textarea,input[type=text]{transition:border-color .15s,box-shadow .15s}
 select:hover,textarea:hover,input[type=text]:hover{border-color:#454a6b}
 select:focus,textarea:focus,input[type=text]:focus{outline:0;border-color:var(--blurple);box-shadow:0 0 0 3px rgba(88,101,242,.25)}
 input[type=text]::placeholder,textarea::placeholder{color:#6d7390}
+
+/* scroll bars: thin and in the page's colours */
+*{scrollbar-width:thin;scrollbar-color:#3d4260 transparent}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#3d4260;border-radius:999px}
+::-webkit-scrollbar-thumb:hover{background:var(--blurple)}
+::-webkit-scrollbar-button{display:none}
+.switch-menu{scrollbar-gutter:stable;overscroll-behavior:contain}
