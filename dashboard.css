@@ -251,3 +251,12 @@ input[type=file]{width:100%;font:inherit;color:var(--dim);background:#141521;bor
 input[type=file]::file-selector-button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:7px 14px;margin-right:12px;color:#fff;background:var(--panel2)}
 .seg.nitro{margin-right:8px}
 .fields label.check{margin-top:12px}
+.fields label.switch{display:flex;margin-top:14px;font-size:.95rem;color:var(--text)}
+.reward{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.reward span{color:var(--dim);font-size:.92rem}
+.reward input[type=number]{width:90px;font:inherit;color:var(--text);background:#141521;border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.reward select{flex:1;min-width:180px;width:auto}
+input[type=color]{width:64px;height:40px;padding:3px;margin-top:10px;background:#141521;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+input[type=color]:disabled{opacity:.4;cursor:not-allowed}
+.shuffle{margin:0 0 12px 8px}
+.shuffle[hidden]{display:none}

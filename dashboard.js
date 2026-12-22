@@ -374,7 +374,11 @@
     const top = make('div', 'module-top');
     top.append(
       make('div', 'module-icon', extra.emoji),
-      make('span', 'chip' + (extra.state === 'off' || extra.state === 'idle' ? ' off' : extra.state === 'setup' ? ' setup' : ''), extra.chip),
+      make(
+        'span',
+        'chip' + (extra.state === 'off' || extra.state === 'idle' ? ' off' : extra.state === 'setup' ? ' setup' : ''),
+        extra.chip,
+      ),
     );
     const actions = make('div', 'module-actions');
     if (extra.toggle) {
@@ -789,6 +793,37 @@
     $('voiceName').placeholder = data.voiceName || "{name}'s Room";
     $('voiceBlocked').value = (Array.isArray(settings.voiceBlocked) ? settings.voiceBlocked : []).join(', ');
     $('levels').checked = settings.levels === true;
+    // more about levels: the level-up text, the speed, quiet channels, reward roles and the card's look
+    $('levelText').value = settings.levelText || '';
+    $('levelRate').value = String([0.5, 1, 1.5, 2, 3].includes(settings.levelRate) ? settings.levelRate : 1);
+    $('levelReplace').checked = settings.levelReplace === true;
+    $('levelColorOn').checked = /^#[0-9a-f]{6}$/i.test(String(settings.levelColor));
+    $('levelColor').value = $('levelColorOn').checked ? settings.levelColor.toLowerCase() : '#5865f2';
+    $('levelColor').disabled = !$('levelColorOn').checked;
+    current.rewards = (Array.isArray(settings.levelRoles) ? settings.levelRoles : []).map((entry) => ({
+      level: Number(entry.level) || 1,
+      role: String(entry.role),
+    }));
+    current.quiet = (Array.isArray(settings.levelNoXp) ? settings.levelNoXp : []).map(String);
+    const levelPicture = typeof settings.levelImage === 'string' ? settings.levelImage : null;
+    $('levelBanner').value = levelPicture ? 'own' : 'member';
+    $('levelFile').value = '';
+    if (!levelPicture) pictures.level = null;
+    else if (!pictures.level || pictures.level.token !== levelPicture) {
+      pictures.level = { token: levelPicture, url: null };
+      loadPicture(guild.id, 'level', levelPicture);
+    }
+    showUpload('level');
+    drawRewards();
+    drawQuiet();
+    // the random lines the bot uses when a server wrote no text of its own; one of each is shown
+    const lines = data.cardTexts && typeof data.cardTexts === 'object' ? data.cardTexts : {};
+    current.cardTexts = {
+      welcome: Array.isArray(lines.welcome) ? lines.welcome.map(String) : [],
+      goodbye: Array.isArray(lines.goodbye) ? lines.goodbye.map(String) : [],
+    };
+    if (!current.sample) current.sample = {};
+    for (const kind of ['welcome', 'goodbye']) if (!current.sample[kind]) shuffle(kind);
     fill(
       $('levelChannel'),
       [
@@ -1009,7 +1044,11 @@
     const head = make('div', 'dhead');
     const text = make('div');
     // the server's own title, with its placeholders filled in like the bot does
-    const own = fixedTitle ? '' : $(kind + 'Title').value.replace(/\s+/g, ' ').trim();
+    const own = fixedTitle
+      ? ''
+      : $(kind + 'Title')
+          .value.replace(/\s+/g, ' ')
+          .trim();
     text.append(
       make(
         'h4',
@@ -1055,7 +1094,7 @@
           '🎉 Member **#1,234** of **' + server + '**',
           '📨 Invited by {user} (invite abc123)',
         ],
-        richText($('welcomeText').value.trim() || $('welcomeText').placeholder),
+        richText($('welcomeText').value.trim() || (current.sample || {}).welcome || $('welcomeText').placeholder),
         'welcome',
       ),
     );
@@ -1069,7 +1108,11 @@
       ),
     );
     const kinds = {
-      left: ['red', '👋 Goodbye, ' + me.name, $('goodbyeText').value.trim() || $('goodbyeText').placeholder],
+      left: [
+        'red',
+        '👋 Goodbye, ' + me.name,
+        $('goodbyeText').value.trim() || (current.sample || {}).goodbye || $('goodbyeText').placeholder,
+      ],
       kicked: [
         'orange',
         '👢 ' + me.name + ' was kicked',
@@ -1092,6 +1135,12 @@
         goodbyeKind !== 'left', // kicks and bans keep their own title, like their own text
       ),
     );
+    // "another random line" only makes sense while the server has no text of its own
+    for (const button of document.querySelectorAll('button[data-shuffle]'))
+      button.hidden =
+        Boolean($(button.dataset.shuffle + 'Text').value.trim()) ||
+        (button.dataset.shuffle === 'goodbye' && goodbyeKind !== 'left') ||
+        !(current.cardTexts && current.cardTexts[button.dataset.shuffle].length);
     for (const button of document.querySelectorAll('.seg.nitro button'))
       button.classList.toggle('on', (button.dataset.nitro === 'yes') === nitro);
     for (const button of $('goodbye-kind').querySelectorAll('button'))
@@ -1195,6 +1244,95 @@
         }),
       );
     }
+  }
+
+  /** Picks another of the bot's random lines for a preview. */
+  function shuffle(kind) {
+    const list = (current.cardTexts && current.cardTexts[kind]) || [];
+    const others = list.filter((line) => line !== current.sample[kind]);
+    current.sample[kind] = others.length ? others[Math.floor(Math.random() * others.length)] : list[0] || '';
+  }
+
+  /** The reward roles on the Levels tab: a level and a role each. */
+  function drawRewards() {
+    const box = $('levelRoles');
+    box.replaceChildren();
+    if (!current.rewards.length) box.append(make('p', 'small', 'No reward roles yet.'));
+    current.rewards.forEach((entry, index) => {
+      const row = make('div', 'reward');
+      const level = make('input');
+      level.type = 'number';
+      level.min = '1';
+      level.max = '500';
+      level.value = String(entry.level);
+      level.setAttribute('aria-label', 'Level of reward ' + (index + 1));
+      level.addEventListener('input', () => (entry.level = Math.round(Number(level.value)) || 0));
+      const role = make('select');
+      role.setAttribute('aria-label', 'Role of reward ' + (index + 1));
+      role.append(option('', 'Choose a role'));
+      let listed = false;
+      for (const item of current.roles) {
+        if (!item.assignable && item.id !== entry.role) continue; // above MarkBot's own role
+        const fine = item.assignable && item.self;
+        role.append(
+          option(item.id, '@' + item.name + (fine ? '' : ' (has moderation permissions, or is above MarkBot)'), {
+            disabled: !fine && item.id !== entry.role,
+          }),
+        );
+        if (item.id === entry.role) listed = true;
+      }
+      if (entry.role && !listed) role.append(option(entry.role, 'A role that no longer exists'));
+      role.value = entry.role;
+      role.addEventListener('change', () => (entry.role = role.value));
+      const remove = make('button', 'danger', 'Remove');
+      remove.type = 'button';
+      remove.addEventListener('click', () => {
+        current.rewards.splice(index, 1);
+        drawRewards();
+        touched();
+      });
+      row.append(make('span', '', 'At level'), level, make('span', '', 'give'), role, remove);
+      box.append(row);
+    });
+    $('add-reward').hidden = current.rewards.length >= 20;
+  }
+
+  /** The channels without XP: pills, with a menu to add another. */
+  function drawQuiet() {
+    const box = make('div', 'pills');
+    const nameOf = new Map(current.textChannels.map((channel) => [channel.id, channel.label]));
+    for (const id of current.quiet) {
+      const pill = make('span', 'pill', nameOf.get(id) || 'A channel that is private or gone');
+      const remove = make('button', '', '×');
+      remove.type = 'button';
+      remove.setAttribute('aria-label', 'Remove this channel');
+      remove.addEventListener('click', () => {
+        current.quiet = current.quiet.filter((entry) => entry !== id);
+        drawQuiet();
+        touched();
+      });
+      pill.append(remove);
+      box.append(pill);
+    }
+    if (current.quiet.length < 25) {
+      const add = make('select');
+      add.setAttribute('aria-label', 'Add a channel without XP');
+      fill(
+        add,
+        [['', '+ Add a channel']],
+        current.textChannels.filter((channel) => !current.quiet.includes(channel.id)),
+        '',
+        '',
+      );
+      add.addEventListener('change', (event) => {
+        event.stopPropagation(); // handled here: the form's own listener would read it too early
+        if (add.value) current.quiet.push(add.value);
+        drawQuiet();
+        touched();
+      });
+      box.append(add);
+    }
+    $('levelNoXp').replaceChildren(box);
   }
 
   /** Pills for the roles picked, with a menu to add another. */
@@ -1516,6 +1654,20 @@
       voiceRoles: voiceRolesNow(),
       levels: $('levels').checked,
       levelChannel: pick('levelChannel'),
+      levelText: $('levelText').value.replace(/\s+/g, ' ').trim() || null,
+      levelRate: Number($('levelRate').value) || 1,
+      levelReplace: $('levelReplace').checked,
+      levelNoXp: current && current.quiet ? [...current.quiet] : [],
+      // rows that are not filled in yet are left out
+      levelRoles:
+        current && current.rewards
+          ? current.rewards
+              .filter((entry) => entry.role && entry.level >= 1 && entry.level <= 500)
+              .map((entry) => ({ level: entry.level, role: entry.role }))
+              .sort((a, b) => a.level - b.level)
+          : [],
+      levelColor: $('levelColorOn').checked ? $('levelColor').value.toLowerCase() : null,
+      levelImage: $('levelBanner').value === 'own' && pictures.level ? pictures.level.token : null,
       warnLimit: Number($('warnLimit').value) || null,
       warnAction: $('warnAction').value,
       warnTimeout: Number($('warnTimeout').value),
@@ -1545,7 +1697,7 @@
     for (const key of Object.keys(now)) {
       const before = current.loaded[key];
       const same =
-        key === 'rolePanels'
+        key === 'rolePanels' || key === 'levelRoles'
           ? JSON.stringify(now[key]) === JSON.stringify(before)
           : Array.isArray(now[key])
             ? JSON.stringify([...now[key]].sort()) === JSON.stringify([...before].sort())
@@ -1696,6 +1848,24 @@
       choosePicture(kind);
     });
   }
+  $('levelBanner').addEventListener('change', () => showUpload('level'));
+  $('levelFile').addEventListener('change', (event) => {
+    event.stopPropagation();
+    choosePicture('level');
+  });
+  $('levelColorOn').addEventListener('change', () => ($('levelColor').disabled = !$('levelColorOn').checked));
+  $('add-reward').addEventListener('click', () => {
+    if (!current) return;
+    const top = current.rewards.reduce((most, entry) => Math.max(most, entry.level), 0);
+    current.rewards.push({ level: Math.min(500, top + 5), role: '' });
+    drawRewards();
+  });
+  for (const button of document.querySelectorAll('button[data-shuffle]'))
+    button.addEventListener('click', () => {
+      if (!current) return;
+      shuffle(button.dataset.shuffle);
+      drawPreviews();
+    });
   for (const seg of document.querySelectorAll('.seg.nitro'))
     seg.addEventListener('click', (event) => {
       const button = event.target.closest('button[data-nitro]');
