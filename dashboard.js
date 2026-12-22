@@ -357,7 +357,18 @@
     panel = name;
     for (const button of $('sidenav').querySelectorAll('button'))
       button.classList.toggle('on', button.dataset.panel === name);
+    // on a phone the menu is a drawer: its button names the page that is open
+    const current = $('sidenav').querySelector('button.on');
+    $('menu-label').textContent = current ? current.textContent.trim() : 'Menu';
+    setMenu(false);
     window.scrollTo(0, 0);
+  }
+
+  /** Opens or closes the phone menu (the side menu as a drawer). */
+  function setMenu(open) {
+    $('view-settings').classList.toggle('menu-open', open);
+    $('menu-toggle').setAttribute('aria-expanded', String(open));
+    $('scrim').hidden = !open;
   }
 
   /** What is still missing on a module that is on but cannot do anything yet. */
@@ -2038,6 +2049,11 @@ ame, or the emoji. */
     opening++;
     $('savebar').hidden = true;
     showServers();
+  });
+  $('menu-toggle').addEventListener('click', () => setMenu(!$('view-settings').classList.contains('menu-open')));
+  $('scrim').addEventListener('click', () => setMenu(false));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') setMenu(false);
   });
   $('sidenav').addEventListener('click', (event) => {
     const button = event.target.closest('button[data-panel]');

@@ -296,3 +296,112 @@ input[type=text],select,textarea{border-radius:11px}
 .module{border-radius:18px}
 .seg{vertical-align:middle}
 .savebar{box-shadow:0 -12px 30px rgba(0,0,0,.35)}
+
+/* ---- organised settings pages: titled cards, and the preview beside the fields on wide screens ---- */
+.card-title{margin:0 0 16px;font-size:1.08rem;color:#fff;letter-spacing:-.01em}
+.fields>.card-title+label,.fields>.card-title+label.switch{margin-top:0}
+.split-side .group-title{margin-top:30px}
+.mobilebar,.scrim,.side-links{display:none}
+.foot{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center}
+.foot nav{display:flex;gap:18px}
+.foot a{color:var(--dim);text-decoration:none}
+.foot a:hover{color:#fff}
+@media (min-width:1240px){
+  .content>section[data-panel="welcome"],.content>section[data-panel="goodbye"],.content>section[data-panel="boost"]{max-width:1280px}
+  .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,440px);gap:28px;align-items:start}
+  .split-side{position:sticky;top:85px;max-height:calc(100vh - 170px);overflow:auto;padding-right:4px}
+  .split-side .group-title{margin-top:0}
+  .split-side .shuffle{margin-left:0}
+}
+
+/* ---- phones and narrow windows ---- */
+@media (max-width:860px){
+  html{-webkit-text-size-adjust:100%}
+  .topbar{flex-wrap:nowrap;height:54px;padding:0 14px;gap:10px}
+  .toplinks{display:none}
+  .brand span{font-size:1rem}
+  .who{margin-left:auto;gap:8px}
+  #who-name{display:none}
+  .who .ghost{padding:8px 12px}
+  main{padding:24px 14px 40px}
+  .notice{margin:12px 14px 0}
+  .login{padding:28px 18px;margin-top:6px}
+
+  /* choosing a server: one compact row each */
+  .server-grid{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:18px}
+  .server-card{flex-direction:row;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .server-card .banner{width:48px;height:48px;flex:none;border:0;border-radius:50%;background:none}
+  .server-card .banner .blur{display:none}
+  .server-card .banner .icon{width:48px;height:48px;border:0;font-size:1.1rem}
+  .server-row{flex:1;min-width:0}
+  .server-row button,.server-row a.button{min-height:42px}
+
+  /* the side menu becomes a drawer, opened from a bar that names the open page */
+  .shell{display:block}
+  .mobilebar{display:block;position:sticky;top:54px;z-index:18;padding:8px 14px;background:#13141d;border-bottom:1px solid var(--line)}
+  #menu-toggle{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:8px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:#fff;font-weight:700;font-size:1rem;text-align:left}
+  .burger{width:18px;height:2px;border-radius:2px;background:#fff;box-shadow:0 -6px 0 #fff,0 6px 0 #fff;flex:none}
+  #menu-toggle::after{content:"";margin-left:auto;width:16px;height:16px;background:url(icons/chevron.svg) center/16px no-repeat}
+  .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(8,9,14,.62)}
+  .scrim[hidden]{display:none}
+  .sidebar{position:fixed;top:0;bottom:0;left:0;z-index:40;width:min(86vw,330px);height:auto;border-right:1px solid var(--line);border-bottom:0;padding:18px 14px calc(18px + env(safe-area-inset-bottom));transform:translateX(-102%);visibility:hidden;transition:transform .2s ease,visibility 0s .2s}
+  .menu-open .sidebar{transform:none;visibility:visible;transition:transform .2s ease;box-shadow:0 0 60px rgba(0,0,0,.6)}
+  .sidenav{flex-direction:column;flex-wrap:nowrap}
+  .sidenav button{width:100%;min-height:44px}
+  .nav-title{flex-basis:auto;padding:14px 12px 4px}
+  .back{margin-top:8px;min-height:44px}
+  .side-links{display:flex;flex-wrap:wrap;gap:6px 18px;padding:4px 12px}
+  .side-links a{color:var(--dim);text-decoration:none;font-size:.9rem;padding:6px 0}
+
+  /* pages */
+  .content{padding:18px 14px calc(150px + env(safe-area-inset-bottom))}
+  .hero{padding:20px 18px;gap:14px;margin-bottom:18px;border-radius:16px}
+  .hero img{width:56px;height:56px;border-radius:16px}
+  .hero h1{font-size:1.5rem;overflow-wrap:anywhere}
+  .page-title{font-size:1.5rem;gap:12px}
+  .page-title img{width:36px;height:36px;border-radius:10px}
+  .lead{font-size:1rem;margin-bottom:18px}
+  .content .card.fields{padding:18px 16px}
+  .group-title{margin-top:30px;font-size:1.15rem}
+  /* 16px text keeps phones from zooming in on a field, and everything is big enough to tap */
+  select,textarea,input[type=text],input[type=number],input[type=file]{font-size:16px;min-height:46px}
+  textarea{min-height:100px}
+  .content button{min-height:42px}
+  .pill button{min-height:0;padding:4px 8px}
+  .insert{flex-direction:column;align-items:stretch}
+  .insert select{max-width:none;width:100%}
+  .insert span{min-width:0}
+  .seg{display:flex;width:100%;overflow-x:auto}
+  .seg button{flex:1;white-space:nowrap}
+  .seg.nitro{margin-right:0}
+  .shuffle{margin:0 0 12px;width:100%}
+  .dcard{max-width:none}
+  .dhead img,.dhead .face{width:56px;height:56px}
+  .dhead h4{font-size:1.12rem}
+  .reward select{min-width:0;flex-basis:100%}
+  .control{grid-template-columns:42px minmax(0,1fr) auto;padding:12px 14px}
+  .control .roles{grid-column:1/-1}
+  .control .roles select,.pills select{max-width:100%}
+  .list-row,.warn-row{padding:12px 14px;gap:4px 12px}
+
+  /* modules: a short row each instead of a tall card */
+  .modules{grid-template-columns:minmax(0,1fr);gap:10px}
+  .module{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:14px;border-radius:16px}
+  .module:hover{transform:none}
+  .module-top{display:contents}
+  .module-top>.module-icon{grid-column:1;grid-row:1/3;width:44px;height:44px;align-self:start}
+  .module-top>.chip{grid-column:3;grid-row:1}
+  .module h3{grid-column:2;grid-row:1;font-size:1rem}
+  .module p{grid-column:2/4;grid-row:2;font-size:.86rem}
+  .module .todo{grid-column:2/4}
+  .module .count{grid-column:2/4}
+  .module-actions{grid-column:1/-1;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+
+  /* saving: the message on its own line, two wide buttons */
+  .savebar{left:0;flex-wrap:wrap;gap:8px 10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+  #status{flex-basis:100%;margin:0;font-size:.88rem}
+  #status:empty{display:none}
+  .savebar button{flex:1;min-height:46px}
+  .foot{padding:16px 14px}
+}
+@media (prefers-reduced-motion:reduce){.sidebar{transition:none!important}}

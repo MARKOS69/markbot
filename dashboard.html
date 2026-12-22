@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Dashboard – MarkBot 2.0</title>
 <link rel="icon" type="image/png" href="markbot-icon.png">
-<link rel="stylesheet" href="dashboard.css?v=20261222220509">
+<link rel="stylesheet" href="dashboard.css?v=20261222221252">
 </head>
 <body>
 
@@ -60,7 +60,11 @@
 
 <!-- 3. one server -->
 <div class="shell" id="view-settings" hidden>
-  <aside class="sidebar">
+  <div class="mobilebar">
+    <button type="button" id="menu-toggle" aria-controls="sidebar" aria-expanded="false"><span class="burger" aria-hidden="true"></span><span id="menu-label">Modules</span></button>
+  </div>
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="sidebar" id="sidebar">
     <div class="switcher" id="switcher">
       <button type="button" class="switch-button" id="switch" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose a server"></button>
       <div class="switch-menu" id="switch-menu" role="listbox" hidden></div>
@@ -84,6 +88,7 @@
       <button type="button" data-panel="playlists"><img src="icons/playlists.png" alt="" width="24" height="24"> Playlists</button>
     </nav>
     <button type="button" class="ghost back" id="back">← All servers</button>
+    <nav class="side-links"><a href="home">Home</a><a href="terms">Terms</a><a href="privacy">Privacy</a><a href="https://top.gg/bot/788825559755915284/vote" target="_blank" rel="noopener">⭐ Vote</a></nav>
   </aside>
 
   <form class="content" id="form" novalidate>
@@ -104,15 +109,24 @@
     <section data-panel="welcome" hidden>
       <h1 class="page-title"><img src="icons/welcome.png" alt="" width="44" height="44">Welcome cards</h1>
       <p class="lead">A card is posted when someone joins the server.</p>
+      <div class="split">
+      <div class="split-main">
       <div class="card fields">
+        <h2 class="card-title">Where it is posted</h2>
         <label for="welcomeChannel">Welcome cards go to</label>
         <select id="welcomeChannel"></select>
+      </div>
+      <div class="card fields">
+        <h2 class="card-title">Message</h2>
         <label for="welcomeText">Your own welcome text <span class="hint">optional: it is added under the random line</span></label>
         <p class="small">Every card starts with a random line, a different one for each member. Press "Another random line" above the preview to see the ones MarkBot has.</p>
         <textarea id="welcomeText" rows="3" maxlength="1000" placeholder="For example: Please read #rules and pick your roles."></textarea>
         <div class="insert"><select data-insert="welcomeText" aria-label="Insert into the welcome text"></select><span class="small">💡 Pick something here to put it into the text where your cursor is: the member's name or mention, bold and other formatting, a clickable #channel, a role or one of MarkBot's commands. Select words first to make just those bold or italic.</span></div>
         <label for="welcomeTitle">Title <span class="hint">leave empty for the default; {name}, {server} and {count} work here too</span></label>
         <input type="text" id="welcomeTitle" maxlength="100" autocomplete="off" placeholder="👋 Welcome, {name}!">
+      </div>
+      <div class="card fields">
+        <h2 class="card-title">Look</h2>
         <label for="welcomeBanner">Picture across the top</label>
         <select id="welcomeBanner">
           <option value="member">The member's own profile banner (only members with Nitro have one)</option>
@@ -126,27 +140,40 @@
         <label class="switch"><input type="checkbox" id="welcomeAvatar"><i></i><span>Show the member's avatar</span></label>
         <label class="switch"><input type="checkbox" id="welcomeInfo"><i></i><span>Show the small lines under the title</span></label>
       </div>
+      </div>
+      <aside class="split-side">
       <h2 class="group-title">Preview</h2>
       <div class="seg nitro"><button type="button" data-nitro="yes" class="on">Member with a banner</button><button type="button" data-nitro="no">Member without Nitro</button></div>
       <button type="button" class="ghost shuffle" data-shuffle="welcome">🎲 Another random line</button>
       <div id="welcome-preview"></div>
       <p class="small">You are the example member here. Switch to "Member without Nitro" to see the card for someone who has no profile banner.</p>
       <p class="small">You can use <code>{user}</code> (mentions the member), <code>{name}</code>, <code>{server}</code> and <code>{count}</code> (the member count).</p>
+      </aside>
+      </div>
     </section>
 
     <!-- goodbye -->
     <section data-panel="goodbye" hidden>
       <h1 class="page-title"><img src="icons/goodbye.png" alt="" width="44" height="44">Goodbye cards</h1>
       <p class="lead">A card is posted when someone leaves the server.</p>
+      <div class="split">
+      <div class="split-main">
       <div class="card fields">
+        <h2 class="card-title">Where it is posted</h2>
         <label for="goodbyeChannel">Goodbye cards go to</label>
         <select id="goodbyeChannel"></select>
+      </div>
+      <div class="card fields">
+        <h2 class="card-title">Message</h2>
         <label for="goodbyeText">Your own goodbye text <span class="hint">optional: it is added under the random line</span></label>
         <p class="small">Every card starts with a random line, a different one for each member. Press "Another random line" above the preview to see the ones MarkBot has.</p>
         <textarea id="goodbyeText" rows="3" maxlength="1000" placeholder="For example: Thanks for being part of {server}."></textarea>
         <div class="insert"><select data-insert="goodbyeText" aria-label="Insert into the goodbye text"></select><span class="small">💡 Pick something here to put it into the text where your cursor is: the member's name or mention, bold and other formatting, a clickable #channel, a role or one of MarkBot's commands. Select words first to make just those bold or italic.</span></div>
         <label for="goodbyeTitle">Title <span class="hint">leave empty for the default; {name}, {server} and {count} work here too</span></label>
         <input type="text" id="goodbyeTitle" maxlength="100" autocomplete="off" placeholder="👋 Goodbye, {name}">
+      </div>
+      <div class="card fields">
+        <h2 class="card-title">Look</h2>
         <label for="goodbyeBanner">Picture across the top</label>
         <select id="goodbyeBanner">
           <option value="member">The member's own profile banner (only members with Nitro have one)</option>
@@ -160,6 +187,8 @@
         <label class="switch"><input type="checkbox" id="goodbyeAvatar"><i></i><span>Show the member's avatar</span></label>
         <label class="switch"><input type="checkbox" id="goodbyeInfo"><i></i><span>Show the small lines under the title</span></label>
       </div>
+      </div>
+      <aside class="split-side">
       <h2 class="group-title">Preview</h2>
       <div class="seg" id="goodbye-kind">
         <button type="button" data-kind="left" class="on">Left</button>
@@ -171,20 +200,31 @@
       <div id="goodbye-preview"></div>
       <p class="small" id="goodbye-preview-note"></p>
       <p class="small">You can use <code>{user}</code> (mentions the member), <code>{name}</code>, <code>{server}</code> and <code>{count}</code> (the member count).</p>
+      </aside>
+      </div>
     </section>
 
     <!-- boost cards -->
     <section data-panel="boost" hidden>
       <h1 class="page-title"><img src="icons/boost.png" alt="" width="44" height="44">Boost cards</h1>
       <p class="lead">A thank-you card is posted when someone boosts the server.</p>
+      <div class="split">
+      <div class="split-main">
       <div class="card fields">
+        <h2 class="card-title">Where it is posted</h2>
         <label for="boostChannel">Boost cards go to</label>
         <select id="boostChannel"></select>
+      </div>
+      <div class="card fields">
+        <h2 class="card-title">Message</h2>
         <label for="boostText">Text <span class="hint">leave empty for the default</span></label>
         <textarea id="boostText" rows="3" maxlength="1000" placeholder="Thank you for boosting **{server}**, {user}! 💜"></textarea>
         <div class="insert"><select data-insert="boostText" aria-label="Insert into the boost text"></select><span class="small">💡 Pick something here to put it into the text where your cursor is. <code>{boosts}</code> is the number of boosts the server has.</span></div>
         <label for="boostTitle">Title <span class="hint">leave empty for the default; {name}, {server} and {count} work here too</span></label>
         <input type="text" id="boostTitle" maxlength="100" autocomplete="off" placeholder="💎 {name} boosted the server!">
+      </div>
+      <div class="card fields">
+        <h2 class="card-title">Look</h2>
         <label for="boostBanner">Picture across the top</label>
         <select id="boostBanner">
           <option value="member">The member's own profile banner (only members with Nitro have one)</option>
@@ -198,10 +238,14 @@
         <label class="switch"><input type="checkbox" id="boostAvatar"><i></i><span>Show the member's avatar</span></label>
         <label class="switch"><input type="checkbox" id="boostInfo"><i></i><span>Show the small lines under the title</span></label>
       </div>
+      </div>
+      <aside class="split-side">
       <h2 class="group-title">Preview</h2>
       <div class="seg nitro"><button type="button" data-nitro="yes" class="on">Member with a banner</button><button type="button" data-nitro="no">Member without Nitro</button></div>
       <div id="boost-preview"></div>
       <p class="small">You are the example member here, and the numbers are examples. See the real card in Discord with <code>/boostcard action:test</code>. MarkBot notices a boost when Discord tells it the member started boosting, or from Discord's own "just boosted" message in the server's system channel.</p>
+      </aside>
+      </div>
     </section>
 
     <!-- new members -->
@@ -234,6 +278,7 @@
       <h1 class="page-title"><img src="icons/voice.png" alt="" width="44" height="44">Voice rooms</h1>
       <p class="lead">Whoever joins the hub channel gets a voice room of their own with a control panel. The room is deleted when everyone has left.</p>
       <div class="card fields">
+        <h2 class="card-title">Hub channel</h2>
         <label for="voiceHub">Join-to-create channel (the hub)</label>
         <select id="voiceHub"></select>
         <div id="voiceHubNew" hidden>
@@ -242,6 +287,9 @@
           <p class="small">MarkBot makes a voice channel called "➕ Join to create" there when you save. You and MarkBot both need the Manage Channels permission.</p>
         </div>
         <p class="small">Rooms are created in the same category as the hub. Pick "Create a new channel for me" and MarkBot makes the hub itself.</p>
+      </div>
+      <div class="card fields">
+        <h2 class="card-title">Room names</h2>
         <label for="voiceName">Default room name <span class="hint">{name} is the member's name; leave empty for the default</span></label>
         <input type="text" id="voiceName" maxlength="80" autocomplete="off">
         <label for="voiceBlocked">Your own blocked words in room names <span class="hint">separate them with commas</span></label>
@@ -267,11 +315,15 @@
       <h1 class="page-title"><img src="icons/levels.png" alt="" width="44" height="44">Levels</h1>
       <p class="lead">Members earn XP for chatting and level up. XP counts for this server only. A member who <a href="https://top.gg/bot/788825559755915284/vote" target="_blank" rel="noopener">votes for MarkBot</a> earns 2x XP in every server; it goes away after 12 hours (<code>/vote</code>).</p>
       <div class="card fields">
+        <h2 class="card-title">Basics</h2>
         <label class="switch"><input type="checkbox" id="levels"><i></i><span>Levels and XP are on in this server</span></label>
         <label for="levelChannel">Level-up messages</label>
         <select id="levelChannel"></select>
         <label for="levelText">Level-up text <span class="hint">leave empty for the default; {user}, {name}, {level} and {server} work here</span></label>
         <input type="text" id="levelText" maxlength="300" autocomplete="off" placeholder="{user} reached **level {level}**.">
+      </div>
+      <div class="card fields">
+        <h2 class="card-title">Earning XP</h2>
         <label for="levelRate">How fast members level</label>
         <select id="levelRate">
           <option value="0.5">Slow: half the XP</option>
@@ -363,8 +415,8 @@
 </div>
 
 <noscript><div class="card narrow">The dashboard needs JavaScript to work.</div></noscript>
-<footer class="foot">© 2026 MarkBot 2.0</footer>
+<footer class="foot"><span>© 2026 MarkBot 2.0</span><nav><a href="home">Home</a><a href="terms">Terms</a><a href="privacy">Privacy</a></nav></footer>
 <script src="clean.js"></script>
-<script src="dashboard.js?v=20261222220509"></script>
+<script src="dashboard.js?v=20261222221252"></script>
 </body>
 </html>
