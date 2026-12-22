@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="MarkBot 2.0 is a free Discord bot with music, join-to-create voice rooms, welcome cards, moderation, button roles, levels and 90+ slash commands, with a web dashboard for every server.">
+<link rel="icon" type="image/png" href="markbot-icon.png">
+<title>MarkBot 2.0 – a free Discord bot</title>
+<link rel="stylesheet" href="home.css?v=4">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="home"><img src="markbot-icon.png" alt="" width="36" height="36"><span>MarkBot <b>2.0</b></span></a>
+  <nav>
+    <a href="#features">Features</a>
+    <a href="dashboard">Dashboard</a>
+    <a href="terms">Terms</a>
+    <a href="privacy">Privacy</a>
+    <a href="https://top.gg/bot/788825559755915284/vote" target="_blank" rel="noopener">Vote</a>
+  </nav>
+  <a class="button primary small" href="https://discord.com/api/oauth2/authorize?client_id=788825559755915284&amp;permissions=8&amp;scope=applications.commands%20bot" target="_blank" rel="noopener">Add to Discord</a>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="pitch">
+      <h1>One bot that greets, plays music, hands out levels and keeps order.</h1>
+      <p class="lead">MarkBot 2.0 welcomes new members with a card, plays music, gives everyone their own voice room, runs levels and roles, and keeps a mod log. You set it up in Discord or on the web dashboard.</p>
+      <div class="actions">
+        <a class="button primary" href="https://discord.com/api/oauth2/authorize?client_id=788825559755915284&amp;permissions=8&amp;scope=applications.commands%20bot" target="_blank" rel="noopener">Add to Discord</a>
+        <a class="button" href="dashboard">Open the dashboard</a>
+      </div>
+      <p class="promise">Free, with no paid tier. It cannot read your messages.</p>
+    </div>
+
+    <!-- what the bot posts, drawn the way Discord shows it -->
+    <div class="chat" role="img" aria-label="MarkBot in a Discord channel: a welcome card, a level card and a goodbye card">
+      <div class="chat-head"><span>#</span> welcome</div>
+      <div class="msg">
+        <img src="markbot-icon.png" alt="" width="40" height="40">
+        <div>
+          <p class="who">MarkBot 2.0 <i>APP</i> <time>Today at 18:02</time></p>
+          <div class="post join">
+            <div class="post-top">
+              <div>
+                <h3>👋 Welcome, Mika!</h3>
+                <p><span class="at">@Mika</span> <b>mika</b></p>
+                <p>🎉 Member <b>#1,234</b> of <b>Your server</b></p>
+              </div>
+              <span class="face">M</span>
+            </div>
+            <p class="say">New player <span class="at">@Mika</span> has entered the lobby. Ready up!</p>
+          </div>
+        </div>
+      </div>
+      <div class="msg">
+        <img src="markbot-icon.png" alt="" width="40" height="40">
+        <div>
+          <p class="who">MarkBot 2.0 <i>APP</i> <time>Today at 18:40</time></p>
+          <img class="level" src="level-card.webp" alt="" width="934" height="282">
+        </div>
+      </div>
+      <div class="msg">
+        <img src="markbot-icon.png" alt="" width="40" height="40">
+        <div>
+          <p class="who">MarkBot 2.0 <i>APP</i> <time>Today at 21:15</time></p>
+          <div class="post leave">
+            <h3>👋 Goodbye, Rin</h3>
+            <p class="say"><b>Rin</b> has disconnected. Press F to pay respects.</p>
+          </div>
+          <span class="react"><img src="icons/f.png" alt="F" width="18" height="18"> 7</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <h2>What it does</h2>
+    <ul class="features">
+      <li><img src="icons/welcome.png" alt="" width="48" height="48"><div><h3>Welcome and goodbye cards</h3><p>A card for everyone who joins or leaves, with a random line, your own text and picture, the invite they used and automatic roles.</p><code>/welcome</code></div></li>
+      <li><img src="icons/music.png" alt="" width="48" height="48"><div><h3>Music</h3><p>Songs, playlists and live streams from a search or a link, with a player card, filters, autoplay, lyrics and a DJ role.</p><code>/play</code></div></li>
+      <li><img src="icons/voice.png" alt="" width="48" height="48"><div><h3>Voice rooms</h3><p>Members join one channel and get a room of their own to rename, lock, hide or limit. It is deleted when everyone leaves.</p><code>/voice</code></div></li>
+      <li><img src="icons/levels.png" alt="" width="48" height="48"><div><h3>Levels and reward roles</h3><p>Members earn XP for chatting, with a level card, a leaderboard and roles at the levels you choose. Each server has its own, and it stays off until you turn it on.</p><code>/level</code></div></li>
+      <li><img src="icons/mod.png" alt="" width="48" height="48"><div><h3>Moderation</h3><p>Ban, kick, warn, clear and slowmode, with a mod log channel that notes who did what and why.</p><code>/modlog</code></div></li>
+      <li><img src="icons/buttonroles.png" alt="" width="48" height="48"><div><h3>Button roles</h3><p>Post a message with buttons and let members pick their own roles. One press gives a role, another takes it away.</p><code>/buttonroles</code></div></li>
+      <li><img src="icons/boost.png" alt="" width="48" height="48"><div><h3>Boost cards</h3><p>A thank-you card when someone boosts the server, in the channel you choose.</p><code>/boostcard</code></div></li>
+      <li><img src="icons/fun.png" alt="" width="48" height="48"><div><h3>Fun and tools</h3><p>Memes, games, image makers, polls, weather, a calculator and text tools, 90+ slash commands in all.</p><code>/help</code></div></li>
+    </ul>
+  </section>
+
+  <section class="dash">
+    <div>
+      <h2>Set it up on the web</h2>
+      <p>Log in with Discord and open any server you manage. Every card has a live preview, so you see the result before you save, and changes reach the bot within seconds.</p>
+      <ul>
+        <li>Write the texts and titles, upload a picture, hide the parts you do not want</li>
+        <li>Choose reward roles, XP speed and the colour of the level card</li>
+        <li>Build button-role messages and pick the mod log channel</li>
+        <li>Switch whole parts of the bot on or off for your server</li>
+      </ul>
+      <a class="button" href="dashboard">Open the dashboard</a>
+    </div>
+    <img src="icons/dash.png" alt="" width="160" height="160">
+  </section>
+
+  <section>
+    <h2>Up and running in a minute</h2>
+    <ol class="steps">
+      <li><h3>Add MarkBot</h3><p>Pick your server and approve it in Discord.</p></li>
+      <li><h3>Run <code>/quicksetup</code></h3><p>Choose the welcome channel, roles, music and voice rooms from one panel.</p></li>
+      <li><h3>Fine-tune it</h3><p>Switch features on or off with <code>/features</code>, or do it all on the dashboard.</p></li>
+    </ol>
+  </section>
+
+  <section class="closing">
+    <h2>Ready to try it?</h2>
+    <p>Already using it? A vote on top.gg is free, helps other servers find MarkBot, and gives you 2x XP in every server for 12 hours. Run <code>/vote</code> afterwards to start it.</p>
+    <div class="actions">
+      <a class="button primary" href="https://discord.com/api/oauth2/authorize?client_id=788825559755915284&amp;permissions=8&amp;scope=applications.commands%20bot" target="_blank" rel="noopener">Add to Discord</a>
+      <a class="button" href="https://top.gg/bot/788825559755915284/vote" target="_blank" rel="noopener">Vote on top.gg</a>
+      <a class="button" href="https://discord.gg/GuB7Crp" target="_blank" rel="noopener">Support server</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>© 2026 MarkBot 2.0, made by _markos</span>
+  <nav><a href="dashboard">Dashboard</a><a href="terms">Terms of Service</a><a href="privacy">Privacy Policy</a></nav>
+</footer>
+<script src="clean.js"></script>
+</body>
+</html>
