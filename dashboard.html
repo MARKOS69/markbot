@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Only this site's own script and styles may run; data from Discord is always shown as plain text. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://cdn.discordapp.com; connect-src https://markbot-dashboard.markos-thera-business.workers.dev; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: https://cdn.discordapp.com; connect-src https://markbot-dashboard.markos-thera-business.workers.dev; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Dashboard – MarkBot 2.0</title>
 <link rel="icon" type="image/png" href="markbot-icon.png">
-<link rel="stylesheet" href="dashboard.css?v=20261222083542">
+<link rel="stylesheet" href="dashboard.css?v=20261222094244">
 </head>
 <body>
 
@@ -110,10 +110,25 @@
         <label for="welcomeText">Welcome text <span class="hint">leave empty for the default</span></label>
         <textarea id="welcomeText" rows="3" maxlength="1000" placeholder="Welcome to **{server}**, {user}! We are happy to have you here."></textarea>
         <div class="insert"><select data-insert="welcomeText" aria-label="Insert into the welcome text"></select><span class="small">💡 Pick something here to put it into the text where your cursor is: the member's name or mention, bold and other formatting, a clickable #channel, a role or one of MarkBot's commands. Select words first to make just those bold or italic.</span></div>
+        <label for="welcomeTitle">Title <span class="hint">leave empty for the default; {name}, {server} and {count} work here too</span></label>
+        <input type="text" id="welcomeTitle" maxlength="100" autocomplete="off" placeholder="👋 Welcome, {name}!">
+        <label for="welcomeBanner">Picture across the top</label>
+        <select id="welcomeBanner">
+          <option value="member">The member's own profile banner (only members with Nitro have one)</option>
+          <option value="own">Your own picture, the same for everyone</option>
+          <option value="none">No picture</option>
+        </select>
+        <div id="welcomeUpload" hidden>
+          <input type="file" id="welcomeFile" accept="image/png,image/jpeg,image/gif,image/webp">
+          <p class="small" id="welcomeFileNote">PNG, JPEG, GIF or WebP, up to 1 MB. A wide picture (about 3 to 1) fits best.</p>
+        </div>
+        <label class="check"><input type="checkbox" id="welcomeAvatar"> Show the member's avatar</label>
+        <label class="check"><input type="checkbox" id="welcomeInfo"> Show the small lines under the title</label>
       </div>
       <h2 class="group-title">Preview</h2>
+      <div class="seg nitro"><button type="button" data-nitro="yes" class="on">Member with a banner</button><button type="button" data-nitro="no">Member without Nitro</button></div>
       <div id="welcome-preview"></div>
-      <p class="small">You are the example member here. The picture across the top is the member's own profile banner; members without one get a card without it.</p>
+      <p class="small">You are the example member here. Switch to "Member without Nitro" to see the card for someone who has no profile banner.</p>
       <p class="small">You can use <code>{user}</code> (mentions the member), <code>{name}</code>, <code>{server}</code> and <code>{count}</code> (the member count).</p>
     </section>
 
@@ -127,6 +142,20 @@
         <label for="goodbyeText">Goodbye text <span class="hint">leave empty for the default</span></label>
         <textarea id="goodbyeText" rows="3" maxlength="1000" placeholder="**{name}** left the server. We hope to see you again!"></textarea>
         <div class="insert"><select data-insert="goodbyeText" aria-label="Insert into the goodbye text"></select><span class="small">💡 Pick something here to put it into the text where your cursor is: the member's name or mention, bold and other formatting, a clickable #channel, a role or one of MarkBot's commands. Select words first to make just those bold or italic.</span></div>
+        <label for="goodbyeTitle">Title <span class="hint">leave empty for the default; {name}, {server} and {count} work here too</span></label>
+        <input type="text" id="goodbyeTitle" maxlength="100" autocomplete="off" placeholder="👋 Goodbye, {name}">
+        <label for="goodbyeBanner">Picture across the top</label>
+        <select id="goodbyeBanner">
+          <option value="member">The member's own profile banner (only members with Nitro have one)</option>
+          <option value="own">Your own picture, the same for everyone</option>
+          <option value="none">No picture</option>
+        </select>
+        <div id="goodbyeUpload" hidden>
+          <input type="file" id="goodbyeFile" accept="image/png,image/jpeg,image/gif,image/webp">
+          <p class="small" id="goodbyeFileNote">PNG, JPEG, GIF or WebP, up to 1 MB. A wide picture (about 3 to 1) fits best.</p>
+        </div>
+        <label class="check"><input type="checkbox" id="goodbyeAvatar"> Show the member's avatar</label>
+        <label class="check"><input type="checkbox" id="goodbyeInfo"> Show the small lines under the title</label>
       </div>
       <h2 class="group-title">Preview</h2>
       <div class="seg" id="goodbye-kind">
@@ -134,6 +163,7 @@
         <button type="button" data-kind="kicked">Kicked</button>
         <button type="button" data-kind="banned">Banned</button>
       </div>
+      <div class="seg nitro"><button type="button" data-nitro="yes" class="on">Member with a banner</button><button type="button" data-nitro="no">Member without Nitro</button></div>
       <div id="goodbye-preview"></div>
       <p class="small" id="goodbye-preview-note"></p>
       <p class="small">You can use <code>{user}</code> (mentions the member), <code>{name}</code>, <code>{server}</code> and <code>{count}</code> (the member count).</p>
@@ -149,8 +179,23 @@
         <label for="boostText">Text <span class="hint">leave empty for the default</span></label>
         <textarea id="boostText" rows="3" maxlength="1000" placeholder="Thank you for boosting **{server}**, {user}! 💜"></textarea>
         <div class="insert"><select data-insert="boostText" aria-label="Insert into the boost text"></select><span class="small">💡 Pick something here to put it into the text where your cursor is. <code>{boosts}</code> is the number of boosts the server has.</span></div>
+        <label for="boostTitle">Title <span class="hint">leave empty for the default; {name}, {server} and {count} work here too</span></label>
+        <input type="text" id="boostTitle" maxlength="100" autocomplete="off" placeholder="💎 {name} boosted the server!">
+        <label for="boostBanner">Picture across the top</label>
+        <select id="boostBanner">
+          <option value="member">The member's own profile banner (only members with Nitro have one)</option>
+          <option value="own">Your own picture, the same for everyone</option>
+          <option value="none">No picture</option>
+        </select>
+        <div id="boostUpload" hidden>
+          <input type="file" id="boostFile" accept="image/png,image/jpeg,image/gif,image/webp">
+          <p class="small" id="boostFileNote">PNG, JPEG, GIF or WebP, up to 1 MB. A wide picture (about 3 to 1) fits best.</p>
+        </div>
+        <label class="check"><input type="checkbox" id="boostAvatar"> Show the member's avatar</label>
+        <label class="check"><input type="checkbox" id="boostInfo"> Show the small lines under the title</label>
       </div>
       <h2 class="group-title">Preview</h2>
+      <div class="seg nitro"><button type="button" data-nitro="yes" class="on">Member with a banner</button><button type="button" data-nitro="no">Member without Nitro</button></div>
       <div id="boost-preview"></div>
       <p class="small">You are the example member here, and the numbers are examples. See the real card in Discord with <code>/boostcard action:test</code>. MarkBot notices a boost when Discord tells it the member started boosting, or from Discord's own "just boosted" message in the server's system channel.</p>
     </section>
@@ -286,6 +331,6 @@
 
 <noscript><div class="card narrow">The dashboard needs JavaScript to work.</div></noscript>
 <footer class="foot">© 2026 MarkBot 2.0</footer>
-<script src="dashboard.js?v=20261222083542"></script>
+<script src="dashboard.js?v=20261222094244"></script>
 </body>
 </html>

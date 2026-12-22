@@ -97,6 +97,17 @@
   const seen = new Map();
   let me = { name: 'New member', avatar: null }; // the visitor, used as the example member in previews
   let goodbyeKind = 'left'; // which goodbye card the preview shows
+  let nitro = true; // whether the example member in the previews has a profile banner
+  const CARD_KINDS = ['welcome', 'goodbye', 'boost'];
+  const CARD_PARTS = ['banner', 'avatar', 'info'];
+  const MAX_IMAGE = 1024 * 1024;
+  // A server's own pictures for its cards: kind -> { token, url } (url is a picture held in this
+  // tab only). Kept apart from "current" so that a picture just uploaded survives a redraw.
+  let pictures = {};
+  function dropPictures() {
+    for (const picture of Object.values(pictures)) if (picture && picture.url) URL.revokeObjectURL(picture.url);
+    pictures = {};
+  }
   let opening = 0; // which server was asked for last: an answer for an earlier click is dropped
   let servers = []; // the servers this visitor can open, for the switcher
   const store = {
@@ -142,6 +153,7 @@
     current = null;
     opening++; // answers still on their way are for nobody now
     seen.clear();
+    dropPictures();
     openMenu(false);
     $('savebar').hidden = true;
     show('login');
@@ -724,6 +736,27 @@
     fill($('djRole'), [['', 'None']], roles(false), settings.djRole, 'A role that no longer exists');
     $('welcomeText').value = settings.welcomeText || '';
     $('boostText').value = settings.boostText || '';
+    // how the cards are dressed
+    const hidden = Array.isArray(settings.cardHide) ? settings.cardHide : [];
+    if (pictures.guild !== guild.id) {
+      dropPictures();
+      pictures.guild = guild.id;
+    }
+    for (const kind of CARD_KINDS) {
+      const saved = typeof settings[kind + 'Image'] === 'string' ? settings[kind + 'Image'] : null;
+      $(kind + 'Title').value = settings[kind + 'Title'] || '';
+      $(kind + 'Banner').value = hidden.includes(kind + ':banner') ? 'none' : saved ? 'own' : 'member';
+      $(kind + 'Avatar').checked = !hidden.includes(kind + ':avatar');
+      $(kind + 'Info').checked = !hidden.includes(kind + ':info');
+      $(kind + 'File').value = '';
+      // the picture the server has now: fetched once, to show it in the preview
+      if (!saved) pictures[kind] = null;
+      else if (!pictures[kind] || pictures[kind].token !== saved) {
+        pictures[kind] = { token: saved, url: null };
+        loadPicture(guild.id, kind, saved);
+      }
+      showUpload(kind);
+    }
     fill($('boostChannel'), [['', 'Off: no boost cards']], channels(TEXT, '#'), settings.boostChannel, PRIVATE);
     $('goodbyeText').value = settings.goodbyeText || '';
     fill(
@@ -971,18 +1004,38 @@
   }
 
   /** One card as the bot posts it. `lines` are the small lines under the title. */
-  function previewCard(colour, title, lines, body) {
+  function previewCard(colour, title, lines, body, kind, fixedTitle) {
     const card = make('div', 'dcard' + (colour ? ' ' + colour : ''));
     const head = make('div', 'dhead');
     const text = make('div');
-    text.append(make('h4', '', title));
-    for (const entry of lines) text.append(richText(entry).firstChild);
-    head.append(text, serverFace({ icon: me.avatar, name: me.name }, 'face'));
-    if (safePicture(me.banner)) {
+    // the server's own title, with its placeholders filled in like the bot does
+    const own = fixedTitle ? '' : $(kind + 'Title').value.replace(/\s+/g, ' ').trim();
+    text.append(
+      make(
+        'h4',
+        '',
+        own
+          ? own
+              .replace(/\{user\}/gi, '@' + me.name)
+              .replace(/\{(name|username)\}/gi, me.name)
+              .replace(/\{server\}/gi, current.name)
+              .replace(/\{(count|members)\}/gi, '1,234')
+              .replace(/\{boosts\}/gi, '7')
+          : title,
+      ),
+    );
+    if ($(kind + 'Info').checked) for (const entry of lines) text.append(richText(entry).firstChild);
+    head.append(text);
+    if ($(kind + 'Avatar').checked) head.append(serverFace({ icon: me.avatar, name: me.name }, 'face'));
+    // across the top: the server's own picture, the member's profile banner (if they have one), or nothing
+    const mode = $(kind + 'Banner').value;
+    const mine = mode === 'own' && pictures[kind] && pictures[kind].url;
+    const source = mine || (mode === 'none' || !nitro || !safePicture(me.banner) ? null : animated(me.banner));
+    if (source) {
       const banner = make('img', 'dbanner');
       banner.alt = '';
       banner.addEventListener('error', () => banner.remove()); // no picture: a card without a banner
-      banner.src = animated(me.banner);
+      banner.src = source;
       card.append(banner);
     }
     card.append(head, make('hr'), body, make('small', '', 'MarkBot 2.0 · ' + new Date().getFullYear()));
@@ -1003,6 +1056,7 @@
           '📨 Invited by {user} (invite abc123)',
         ],
         richText($('welcomeText').value.trim() || $('welcomeText').placeholder),
+        'welcome',
       ),
     );
     $('boost-preview').replaceChildren(
@@ -1011,6 +1065,7 @@
         '💎 ' + me.name + ' boosted the server!',
         ['{user} · **' + me.name + '**', '🚀 **' + server + '** now has **7** boosts · level **2**'],
         richText($('boostText').value.trim() || $('boostText').placeholder),
+        'boost',
       ),
     );
     const kinds = {
@@ -1033,8 +1088,12 @@
         title,
         ['**' + me.name + '**', '👥 **1,233** members left in **' + server + '**'],
         richText(body),
+        'goodbye',
+        goodbyeKind !== 'left', // kicks and bans keep their own title, like their own text
       ),
     );
+    for (const button of document.querySelectorAll('.seg.nitro button'))
+      button.classList.toggle('on', (button.dataset.nitro === 'yes') === nitro);
     for (const button of $('goodbye-kind').querySelectorAll('button'))
       button.classList.toggle('on', button.dataset.kind === goodbyeKind);
     const detailsOff = read().featuresOff.includes('departures');
@@ -1044,6 +1103,63 @@
         : detailsOff
           ? 'The "Kick and ban details" module is off in this server, so kicked and banned members get the normal goodbye card instead.'
           : 'Kicks and bans get this fixed text instead of yours. MarkBot needs the View Audit Log permission to tell them apart from leaving; switch it off with the "Kick and ban details" module.';
+  }
+
+  /** Shows or hides a card's upload box, and says what picture it has. */
+  function showUpload(kind) {
+    const own = $(kind + 'Banner').value === 'own';
+    $(kind + 'Upload').hidden = !own;
+    if (!own) return;
+    $(kind + 'FileNote').textContent =
+      (pictures[kind] ? 'This card has its own picture. Choose another file to replace it. ' : 'Choose a picture. ') +
+      'PNG, JPEG, GIF or WebP, up to 1 MB. A wide picture (about 3 to 1) fits best. Only the managers of this server can see it here.';
+  }
+
+  /** Fetches a server's own picture for a card, to show it in the preview. */
+  async function loadPicture(guildId, kind, token) {
+    try {
+      const data = await api('/api/guild/' + encodeURIComponent(guildId) + '/image/' + kind);
+      if (!pictures[kind] || pictures[kind].token !== token || data.token !== token) return;
+      if (!/^image\/(png|jpeg|gif|webp)$/.test(String(data.type))) return;
+      const bytes = Uint8Array.from(atob(String(data.data)), (char) => char.charCodeAt(0));
+      pictures[kind].url = URL.createObjectURL(new Blob([bytes], { type: data.type }));
+      drawPreviews();
+    } catch {
+      // the preview goes without it
+    }
+  }
+
+  /** A picture was chosen for a card: it is uploaded straight away, and used once the form is saved. */
+  async function choosePicture(kind) {
+    const input = $(kind + 'File');
+    const file = input.files && input.files[0];
+    if (!file || !current) return;
+    const guildId = current.id;
+    const note = (text) => ($(kind + 'FileNote').textContent = text);
+    if (!/^image\/(png|jpeg|gif|webp)$/.test(file.type)) {
+      input.value = '';
+      return note('That file is not a PNG, JPEG, GIF or WebP picture.');
+    }
+    if (file.size > MAX_IMAGE) {
+      input.value = '';
+      return note('That picture is ' + (file.size / 1048576).toFixed(1) + ' MB. It can be up to 1 MB.');
+    }
+    note('Uploading…');
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      let binary = '';
+      for (let at = 0; at < bytes.length; at += 8192) binary += String.fromCharCode(...bytes.subarray(at, at + 8192));
+      const answer = await api('/api/guild/' + encodeURIComponent(guildId) + '/image/' + kind, { data: btoa(binary) });
+      if (!current || current.id !== guildId) return;
+      if (pictures[kind] && pictures[kind].url) URL.revokeObjectURL(pictures[kind].url);
+      pictures[kind] = { token: String(answer.token), url: URL.createObjectURL(file) };
+      showUpload(kind);
+      note('Uploaded. Press "Save changes" to use it on the card.');
+      touched();
+    } catch (error) {
+      input.value = '';
+      if (error.message !== 'logged-out') note(error.message);
+    }
   }
 
   /** A row with a picture, a title, a line of text and a switch. */
@@ -1364,6 +1480,21 @@
       welcomeText: $('welcomeText').value.trim() || null,
       boostChannel: pick('boostChannel'),
       boostText: $('boostText').value.trim() || null,
+      welcomeTitle: $('welcomeTitle').value.replace(/\s+/g, ' ').trim() || null,
+      goodbyeTitle: $('goodbyeTitle').value.replace(/\s+/g, ' ').trim() || null,
+      boostTitle: $('boostTitle').value.replace(/\s+/g, ' ').trim() || null,
+      // the parts of the cards that are switched off, like "welcome:avatar"
+      cardHide: CARD_KINDS.flatMap((kind) =>
+        CARD_PARTS.filter((part) =>
+          part === 'banner'
+            ? $(kind + 'Banner').value === 'none'
+            : !$(kind + (part === 'avatar' ? 'Avatar' : 'Info')).checked,
+        ).map((part) => kind + ':' + part),
+      ),
+      // a card's own picture: the one uploaded, while "your own picture" is chosen
+      welcomeImage: $('welcomeBanner').value === 'own' && pictures.welcome ? pictures.welcome.token : null,
+      goodbyeImage: $('goodbyeBanner').value === 'own' && pictures.goodbye ? pictures.goodbye.token : null,
+      boostImage: $('boostBanner').value === 'own' && pictures.boost ? pictures.boost.token : null,
       goodbyeText: $('goodbyeText').value.trim() || null,
       djOnly: $('djOnly').checked,
       autoplay: $('autoplay').checked,
@@ -1558,6 +1689,20 @@
     if (current) showSettings(current.id);
   });
   $('voiceHub').addEventListener('change', () => ($('voiceHubNew').hidden = $('voiceHub').value !== 'new'));
+  for (const kind of CARD_KINDS) {
+    $(kind + 'Banner').addEventListener('change', () => showUpload(kind));
+    $(kind + 'File').addEventListener('change', (event) => {
+      event.stopPropagation(); // not a setting by itself: it becomes one when the upload is done
+      choosePicture(kind);
+    });
+  }
+  for (const seg of document.querySelectorAll('.seg.nitro'))
+    seg.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-nitro]');
+      if (!button) return;
+      nitro = button.dataset.nitro === 'yes';
+      drawPreviews();
+    });
   $('form').addEventListener('submit', save);
   $('form').addEventListener('change', touched);
   $('form').addEventListener('input', (event) => {

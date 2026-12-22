@@ -245,3 +245,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .module .count{font-size:.8rem;color:var(--dim)}
 select:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 .dcard.boost{border-left-color:#f47fff}
+
+/* card dressing */
+input[type=file]{width:100%;font:inherit;color:var(--dim);background:#141521;border:1px dashed var(--line);border-radius:10px;padding:10px 12px}
+input[type=file]::file-selector-button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:7px 14px;margin-right:12px;color:#fff;background:var(--panel2)}
+.seg.nitro{margin-right:8px}
+.fields label.check{margin-top:12px}
