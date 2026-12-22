@@ -19,9 +19,9 @@
 
   const CLIENT_ID = '788825559755915284';
   const API = 'https://markbot-dashboard.markos-thera-business.workers.dev';
-  // Discord only sends people back to the address registered for the bot, which ends in .html;
-  // the page also opens without it (…/dashboard)
-  const REDIRECT = location.origin + location.pathname.replace(/\/dashboard\/?$/, '/dashboard.html');
+  // Discord only sends people back to the exact address registered for the bot (…/dashboard),
+  // so the same one is sent whether the page was opened with or without .html
+  const REDIRECT = location.origin + location.pathname.replace(/\/dashboard(\.html)?\/?$/, '/dashboard');
   const INVITE =
     'https://discord.com/api/oauth2/authorize?client_id=' +
     CLIENT_ID +
