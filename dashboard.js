@@ -25,7 +25,7 @@
   const INVITE =
     'https://discord.com/api/oauth2/authorize?client_id=' +
     CLIENT_ID +
-    '&permissions=8&scope=applications.commands%20bot';
+    '&permissions=1379073912566&scope=applications.commands%20bot';
   const TEXT = [0, 5];
   const VOICE = [2, 13];
 
