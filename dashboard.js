@@ -736,6 +736,7 @@ ame, or the emoji. */
       playlists: Array.isArray(guild.playlists) ? guild.playlists : [],
       // members with warnings, and the ones whose warnings were removed here (until saved)
       warned: Array.isArray(guild.warnings) ? guild.warnings : [],
+        warnedHidden: guild.warningsHidden === true,
       cleared: new Set(Array.isArray(settings.warnClear) ? settings.warnClear.map(String) : []),
       edits: {
         ...(settings.playlistEdits && typeof settings.playlistEdits === 'object' ? settings.playlistEdits : {}),
@@ -1716,7 +1717,9 @@ ame, or the emoji. */
     $('warnTimeout').disabled = !limit || $('warnAction').value !== 'timeout';
     $('warnings-note').textContent = current.warned.length
       ? 'The 50 members warned most recently, with their newest reasons. Removing warnings takes the Moderate Members permission.'
-      : 'Nobody has warnings in this server.';
+      : current.warnedHidden
+        ? 'You need the Moderate Members permission in Discord to see who was warned.'
+        : 'Nobody has warnings in this server.';
     for (const entry of current.warned) {
       const id = String(entry.id);
       const gone = current.cleared.has(id);
