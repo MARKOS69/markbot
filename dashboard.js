@@ -805,15 +805,7 @@
       role: String(entry.role),
     }));
     current.quiet = (Array.isArray(settings.levelNoXp) ? settings.levelNoXp : []).map(String);
-    const levelPicture = typeof settings.levelImage === 'string' ? settings.levelImage : null;
-    $('levelBanner').value = levelPicture ? 'own' : 'member';
-    $('levelFile').value = '';
-    if (!levelPicture) pictures.level = null;
-    else if (!pictures.level || pictures.level.token !== levelPicture) {
-      pictures.level = { token: levelPicture, url: null };
-      loadPicture(guild.id, 'level', levelPicture);
-    }
-    showUpload('level');
+
     drawRewards();
     drawQuiet();
     // the random lines the bot uses when a server wrote no text of its own; one of each is shown
@@ -1161,7 +1153,7 @@
     if (!own) return;
     $(kind + 'FileNote').textContent =
       (pictures[kind] ? 'This card has its own picture. Choose another file to replace it. ' : 'Choose a picture. ') +
-      'PNG, JPEG, GIF or WebP, up to 1 MB. A wide picture (about 3 to 1) fits best. Only the managers of this server can see it here.';
+      'PNG, JPEG, GIF or WebP, up to 1 MB. A wide picture (about 3 to 1) fits best. It is kept at the dashboard service, and Discord shows it from there on each card.';
   }
 
   /** Fetches a server's own picture for a card, to show it in the preview. */
@@ -1667,7 +1659,6 @@
               .sort((a, b) => a.level - b.level)
           : [],
       levelColor: $('levelColorOn').checked ? $('levelColor').value.toLowerCase() : null,
-      levelImage: $('levelBanner').value === 'own' && pictures.level ? pictures.level.token : null,
       warnLimit: Number($('warnLimit').value) || null,
       warnAction: $('warnAction').value,
       warnTimeout: Number($('warnTimeout').value),
@@ -1848,11 +1839,7 @@
       choosePicture(kind);
     });
   }
-  $('levelBanner').addEventListener('change', () => showUpload('level'));
-  $('levelFile').addEventListener('change', (event) => {
-    event.stopPropagation();
-    choosePicture('level');
-  });
+
   $('levelColorOn').addEventListener('change', () => ($('levelColor').disabled = !$('levelColorOn').checked));
   $('add-reward').addEventListener('click', () => {
     if (!current) return;
