@@ -1,16 +1,33 @@
-:root{color-scheme:dark}
+/* Terms of Service and Privacy Policy: long texts, set for reading. Same colours as the rest of
+   the site. */
+:root{color-scheme:dark;--bg:#12131c;--panel:#1b1d2a;--panel2:#232638;--line:#2f3348;--text:#dfe2ee;--dim:#a3a9c2;--blurple:#5865f2;--pink:#eb459e}
 *{box-sizing:border-box}
-body{margin:0;background:#12131c;color:#dbdee8;font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background-image:radial-gradient(900px 500px at 85% -10%,rgba(88,101,242,.2),transparent 60%);background-repeat:no-repeat}
-main{max-width:780px;margin:0 auto;padding:40px 22px 64px}
-h1{color:#fff;font-size:2rem;margin:0 0 4px}
-h2{color:#fff;font-size:1.15rem;margin:32px 0 8px}
-.meta{color:#9aa0b8;font-size:.9rem;margin-bottom:28px}
-a{color:#8ea1ff}
-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:34px;font-size:.93rem}
-nav a{color:#c3c8de;text-decoration:none;background:#1b1d2a;border:1px solid #2f3348;border-radius:999px;padding:6px 14px}
-nav a:hover{color:#fff;border-color:#5865f2}
-nav a:first-child{color:#fff;font-weight:700;background:linear-gradient(90deg,#5865f2,#eb459e);border-color:transparent}
-ul{padding-left:20px}
-code{background:#232638;border-radius:5px;padding:1px 6px;font-size:.9em}
-.card{background:#1b1d2a;border:1px solid #2f3348;border-radius:12px;padding:18px 20px;margin:16px 0}
-footer{margin-top:48px;color:#9aa0b8;font-size:.85rem}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--text);font:17px/1.7 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg) radial-gradient(1000px 520px at 88% -120px,rgba(88,101,242,.24),transparent 62%) no-repeat}
+main{max-width:46rem;margin:0 auto;padding:0 24px 80px}
+a{color:#9db0ff}
+a:focus-visible{outline:2px solid #9db0ff;outline-offset:3px}
+
+/* the links at the top: the site's name first, then the other pages */
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:18px 0;margin-bottom:54px;border-bottom:1px solid var(--line);font-size:.95rem}
+nav a{color:var(--dim);text-decoration:none}
+nav a:hover{color:#fff}
+nav a:first-child{color:#fff;font-weight:700;font-size:1.12rem;margin-right:auto;display:inline-flex;align-items:center;gap:10px}
+nav a:first-child::before{content:"";width:36px;height:36px;border-radius:50%;background:url(markbot-icon.png) center/cover}
+
+h1,h2{color:#fff;font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;line-height:1.15}
+h1{font-size:clamp(2.1rem,5vw,3rem);letter-spacing:-.02em;margin:0 0 8px}
+.meta{color:var(--dim);font-size:.95rem;margin-bottom:36px}
+h2{font-size:1.45rem;letter-spacing:-.01em;margin:58px 0 16px;padding-top:26px;border-top:1px solid var(--line)}
+p{margin:0 0 16px}
+
+/* each point starts with its subject on a line of its own, so the list can be scanned */
+ul{list-style:none;margin:0;padding:0}
+li{margin:0 0 20px;padding-left:18px;border-left:2px solid var(--line)}
+li>strong:first-child{display:block;color:#fff;font-size:1.02rem;margin-bottom:2px}
+li li{margin-bottom:8px}
+strong{color:#f1f2f8}
+code{background:var(--panel2);border-radius:6px;padding:2px 7px;font:.85em/1.4 Consolas,"Cascadia Mono",monospace;color:#c9cdfb;white-space:nowrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:18px 0}
+footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--line);color:var(--dim);font-size:.9rem}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Dashboard – MarkBot 2.0</title>
 <link rel="icon" type="image/png" href="markbot-icon.png">
-<link rel="stylesheet" href="dashboard.css?v=20261222104053">
+<link rel="stylesheet" href="dashboard.css?v=20261222113825">
 </head>
 <body>
 
@@ -67,21 +67,21 @@
     </div>
     <nav class="sidenav" id="sidenav">
       <div class="nav-title">Overview</div>
-      <button type="button" data-panel="overview" class="on"><span>🧩</span> Modules</button>
+      <button type="button" data-panel="overview" class="on"><img src="icons/modules.png" alt="" width="24" height="24"> Modules</button>
       <div class="nav-title">Members</div>
-      <button type="button" data-panel="welcome"><span>👋</span> Welcome cards</button>
-      <button type="button" data-panel="goodbye"><span>🚪</span> Goodbye cards</button>
-      <button type="button" data-panel="boost"><span>💎</span> Boost cards</button>
-      <button type="button" data-panel="members"><span>🏷️</span> Auto role</button>
-      <button type="button" data-panel="roles"><span>🔘</span> Button roles</button>
-      <button type="button" data-panel="levels"><span>⭐</span> Levels</button>
+      <button type="button" data-panel="welcome"><img src="icons/welcome.png" alt="" width="24" height="24"> Welcome cards</button>
+      <button type="button" data-panel="goodbye"><img src="icons/goodbye.png" alt="" width="24" height="24"> Goodbye cards</button>
+      <button type="button" data-panel="boost"><img src="icons/boost.png" alt="" width="24" height="24"> Boost cards</button>
+      <button type="button" data-panel="members"><img src="icons/autorole.png" alt="" width="24" height="24"> Auto role</button>
+      <button type="button" data-panel="roles"><img src="icons/buttonroles.png" alt="" width="24" height="24"> Button roles</button>
+      <button type="button" data-panel="levels"><img src="icons/levels.png" alt="" width="24" height="24"> Levels</button>
       <div class="nav-title">Moderation</div>
-      <button type="button" data-panel="modlog"><span>📋</span> Mod log</button>
-      <button type="button" data-panel="warnings"><span>⚠️</span> Warnings</button>
+      <button type="button" data-panel="modlog"><img src="icons/modlog.png" alt="" width="24" height="24"> Mod log</button>
+      <button type="button" data-panel="warnings"><img src="icons/warnings.png" alt="" width="24" height="24"> Warnings</button>
       <div class="nav-title">Music and voice</div>
-      <button type="button" data-panel="music"><span>🎶</span> Music</button>
-      <button type="button" data-panel="voice"><span>🔊</span> Voice rooms</button>
-      <button type="button" data-panel="playlists"><span>💿</span> Playlists</button>
+      <button type="button" data-panel="music"><img src="icons/music.png" alt="" width="24" height="24"> Music</button>
+      <button type="button" data-panel="voice"><img src="icons/voice.png" alt="" width="24" height="24"> Voice rooms</button>
+      <button type="button" data-panel="playlists"><img src="icons/playlists.png" alt="" width="24" height="24"> Playlists</button>
     </nav>
     <button type="button" class="ghost back" id="back">← All servers</button>
   </aside>
@@ -102,7 +102,7 @@
 
     <!-- welcome and goodbye -->
     <section data-panel="welcome" hidden>
-      <h1>👋 Welcome cards</h1>
+      <h1 class="page-title"><img src="icons/welcome.png" alt="" width="44" height="44">Welcome cards</h1>
       <p class="lead">A card is posted when someone joins the server.</p>
       <div class="card fields">
         <label for="welcomeChannel">Welcome cards go to</label>
@@ -136,7 +136,7 @@
 
     <!-- goodbye -->
     <section data-panel="goodbye" hidden>
-      <h1>🚪 Goodbye cards</h1>
+      <h1 class="page-title"><img src="icons/goodbye.png" alt="" width="44" height="44">Goodbye cards</h1>
       <p class="lead">A card is posted when someone leaves the server.</p>
       <div class="card fields">
         <label for="goodbyeChannel">Goodbye cards go to</label>
@@ -175,7 +175,7 @@
 
     <!-- boost cards -->
     <section data-panel="boost" hidden>
-      <h1>💎 Boost cards</h1>
+      <h1 class="page-title"><img src="icons/boost.png" alt="" width="44" height="44">Boost cards</h1>
       <p class="lead">A thank-you card is posted when someone boosts the server.</p>
       <div class="card fields">
         <label for="boostChannel">Boost cards go to</label>
@@ -206,7 +206,7 @@
 
     <!-- new members -->
     <section data-panel="members" hidden>
-      <h1>🏷️ Auto role</h1>
+      <h1 class="page-title"><img src="icons/autorole.png" alt="" width="44" height="44">Auto role</h1>
       <p class="lead">Give everyone who joins one or more roles automatically.</p>
       <div class="card fields">
         <label>Roles given to everyone who joins <span class="hint">up to 5</span></label>
@@ -217,21 +217,21 @@
 
     <!-- music -->
     <section data-panel="music" hidden>
-      <h1>🎶 Music</h1>
+      <h1 class="page-title"><img src="icons/music.png" alt="" width="44" height="44">Music</h1>
       <p class="lead">Where music may be played and who controls it.</p>
       <div class="card fields">
         <label for="musicChannel">Voice channel for music</label>
         <select id="musicChannel"></select>
         <label for="djRole">DJ role</label>
         <select id="djRole"></select>
-        <label class="check"><input type="checkbox" id="djOnly"> Only DJs and moderators can play and control music</label>
-        <label class="check"><input type="checkbox" id="autoplay"> Autoplay: keep playing similar songs when the queue runs out</label>
+        <label class="switch"><input type="checkbox" id="djOnly"><i></i><span>Only DJs and moderators can play and control music</span></label>
+        <label class="switch"><input type="checkbox" id="autoplay"><i></i><span>Autoplay: keep playing similar songs when the queue runs out</span></label>
       </div>
     </section>
 
     <!-- voice rooms -->
     <section data-panel="voice" hidden>
-      <h1>🔊 Voice rooms</h1>
+      <h1 class="page-title"><img src="icons/voice.png" alt="" width="44" height="44">Voice rooms</h1>
       <p class="lead">Whoever joins the hub channel gets a voice room of their own with a control panel. The room is deleted when everyone has left.</p>
       <div class="card fields">
         <label for="voiceHub">Join-to-create channel (the hub)</label>
@@ -255,7 +255,7 @@
 
     <!-- button roles -->
     <section data-panel="roles" hidden>
-      <h1>🔘 Button roles</h1>
+      <h1 class="page-title"><img src="icons/buttonroles.png" alt="" width="44" height="44">Button roles</h1>
       <p class="lead">Messages with buttons that let members give themselves a role. Pressing a button again takes the role away.</p>
       <p class="small" id="roles-note"></p>
       <div id="panels"></div>
@@ -264,10 +264,10 @@
 
     <!-- levels -->
     <section data-panel="levels" hidden>
-      <h1>⭐ Levels</h1>
+      <h1 class="page-title"><img src="icons/levels.png" alt="" width="44" height="44">Levels</h1>
       <p class="lead">Members earn XP for chatting and level up. XP counts for this server only. A member who <a href="https://top.gg/bot/788825559755915284/vote" target="_blank" rel="noopener">votes for MarkBot</a> earns 2x XP in every server; it goes away after 12 hours (<code>/vote</code>).</p>
       <div class="card fields">
-        <label class="check"><input type="checkbox" id="levels"> Levels and XP are on in this server</label>
+        <label class="switch"><input type="checkbox" id="levels"><i></i><span>Levels and XP are on in this server</span></label>
         <label for="levelChannel">Level-up messages</label>
         <select id="levelChannel"></select>
         <label for="levelText">Level-up text <span class="hint">leave empty for the default; {user}, {name}, {level} and {server} work here</span></label>
@@ -306,7 +306,7 @@
 
     <!-- mod log -->
     <section data-panel="modlog" hidden>
-      <h1>📋 Mod log</h1>
+      <h1 class="page-title"><img src="icons/modlog.png" alt="" width="44" height="44">Mod log</h1>
       <p class="lead">MarkBot notes what moderators do, in a channel of your choice.</p>
       <div class="card fields">
         <label for="modLog">Mod log channel</label>
@@ -320,7 +320,7 @@
 
     <!-- warnings -->
     <section data-panel="warnings" hidden>
-      <h1>⚠️ Warnings</h1>
+      <h1 class="page-title"><img src="icons/warnings.png" alt="" width="44" height="44">Warnings</h1>
       <p class="lead">Moderators warn a member with <code>/warn</code>. The member is told in a private message and the warning is kept on record.</p>
       <div class="card fields">
         <label for="warnLimit">When a member reaches</label>
@@ -348,7 +348,7 @@
 
     <!-- playlists -->
     <section data-panel="playlists" hidden>
-      <h1>💿 Playlists</h1>
+      <h1 class="page-title"><img src="icons/playlists.png" alt="" width="44" height="44">Playlists</h1>
       <p class="lead">Playlists members saved with <code>/playlist</code>. Type a new name to rename one, or delete it.</p>
       <p class="small" id="playlists-note"></p>
       <div id="playlists"></div>
@@ -364,6 +364,6 @@
 
 <noscript><div class="card narrow">The dashboard needs JavaScript to work.</div></noscript>
 <footer class="foot">© 2026 MarkBot 2.0</footer>
-<script src="dashboard.js?v=20261222104053"></script>
+<script src="dashboard.js?v=20261222113825"></script>
 </body>
 </html>

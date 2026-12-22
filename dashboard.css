@@ -264,3 +264,35 @@ input[type=color]:disabled{opacity:.4;cursor:not-allowed}
 .preview-title{margin:18px 0 6px;font-size:.95rem;color:#fff}
 .reaction{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:4px 10px;border-radius:10px;background:rgba(88,101,242,.18);border:1px solid var(--blurple);font-size:.9rem;color:#dbdee1}
 .reaction b{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:#232538;color:#c9a4ff;font-weight:900}
+
+/* ---- a tidier look, shared with the home page ---- */
+body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+h1,h2,h3{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
+:root{--dim:#a3a9c2}
+/* the bot's own icon tiles, in the side menu, on the page titles and on the cards */
+.sidenav button{gap:12px;padding:8px 12px;border-radius:10px}
+.sidenav img{width:24px;height:24px;border-radius:7px;flex:none}
+.sidenav button.on{box-shadow:none;background:var(--panel2)}
+.page-title{display:flex;align-items:center;gap:14px;font-size:2rem;letter-spacing:-.02em;margin-bottom:10px}
+.page-title img{width:44px;height:44px;border-radius:12px;flex:none}
+.module-icon.tile{background:none;padding:0}
+.module-icon.tile img{display:block;width:100%;height:100%;border-radius:12px}
+/* settings pages: one readable column */
+.content>section:not([data-panel="overview"]){max-width:900px}
+.lead{color:#c3c8dc;font-size:1.04rem;max-width:46em;margin-bottom:26px}
+.content .card.fields{padding:26px 28px}
+.fields>label{margin-top:22px}
+.fields>label:first-child,.fields>label.switch:first-child{margin-top:0}
+.fields .small{margin:8px 0 0;line-height:1.55}
+.group-title{display:block;border-bottom:0;padding:0;margin:44px 0 6px;font-size:1.3rem;letter-spacing:-.01em}
+.group-title+.lead{margin-bottom:16px}
+h2.group-title+.card,h2.group-title+div{margin-top:14px}
+/* menus get one arrow of our own instead of each browser's */
+select{appearance:none;-webkit-appearance:none;padding-right:38px;background-image:url(icons/chevron.svg);background-repeat:no-repeat;background-position:right 12px center;background-size:16px}
+select:disabled{background-image:none}
+input[type=text],select,textarea{border-radius:11px}
+.hero h1{letter-spacing:-.02em}
+.module h3{font-size:1.06rem}
+.module{border-radius:18px}
+.seg{vertical-align:middle}
+.savebar{box-shadow:0 -12px 30px rgba(0,0,0,.35)}

@@ -368,12 +368,54 @@
     voice: 'No join channel picked yet',
   };
 
+  // The bot's own icon tiles (the icons folder), by what they stand for. Anything without one
+  // keeps its ordinary emoji.
+  const TILES = {
+    welcome: 'welcome',
+    goodbye: 'goodbye',
+    departures: 'mod',
+    autorole: 'autorole',
+    voice: 'voice',
+    music: 'music',
+    moderation: 'mod',
+    fun: 'fun',
+    image: 'image',
+    anime: 'anime',
+    text: 'text',
+    'animated-text': 'animated',
+    files: 'files',
+    math: 'math',
+    info: 'info',
+    util: 'util',
+    nsfw: 'nsfw',
+    manager: 'features',
+    buttonroles: 'buttonroles',
+    boost: 'boost',
+    levels: 'levels',
+    modlog: 'modlog',
+    warnings: 'warnings',
+    playlists: 'playlists',
+  };
+  /** The square icon of a card or a row: the tile for 
+ame, or the emoji. */
+  function tileIcon(name, emoji) {
+    const box = make('div', 'module-icon');
+    if (Object.hasOwn(TILES, name)) {
+      const picture = make('img');
+      picture.alt = '';
+      picture.src = 'icons/' + TILES[name] + '.png';
+      box.classList.add('tile');
+      box.append(picture);
+    } else box.textContent = emoji;
+    return box;
+  }
+
   /** A card on the overview for something that has a settings tab but no on/off module switch. */
   function extraCard(extra) {
     const card = make('div', 'module' + (extra.state === 'off' ? ' off' : ''));
     const top = make('div', 'module-top');
     top.append(
-      make('div', 'module-icon', extra.emoji),
+      tileIcon(extra.tile, extra.emoji),
       make(
         'span',
         'chip' + (extra.state === 'off' || extra.state === 'idle' ? ' off' : extra.state === 'setup' ? ' setup' : ''),
@@ -421,6 +463,7 @@
         group: 'Members',
         emoji: '🔘',
         label: 'Button roles',
+        tile: 'buttonroles',
         about: 'Messages with buttons that let members pick their own roles · /buttonroles',
         state: panelCount ? 'active' : 'setup',
         todo: 'No panel made yet',
@@ -431,6 +474,7 @@
         group: 'Members',
         emoji: '💎',
         label: 'Boost cards',
+        tile: 'boost',
         about: 'A thank-you card when someone boosts the server · /boostcard',
         state: now.boostChannel ? 'active' : 'setup',
         todo: 'No channel picked yet',
@@ -441,6 +485,7 @@
         group: 'Members',
         emoji: '⭐',
         label: 'Levels and XP',
+        tile: 'levels',
         about: 'XP for chatting, level cards and a leaderboard · /level, /leaderboard, /levels',
         state: now.levels ? 'active' : 'off',
         chip: now.levels ? 'Active' : 'Off',
@@ -451,6 +496,7 @@
         group: 'Moderation and tools',
         emoji: '📋',
         label: 'Mod log',
+        tile: 'modlog',
         about: 'Notes bans, kicks, timeouts, warnings, cleared messages and slowmode in a channel · /modlog',
         state: now.modLog ? 'active' : 'setup',
         todo: 'No channel picked yet',
@@ -461,6 +507,7 @@
         group: 'Moderation and tools',
         emoji: '⚠️',
         label: 'Warnings',
+        tile: 'warnings',
         about:
           'Warn members by private message and keep a record · /warn, /warnings, /clearwarnings' +
           (now.warnLimit ? ' · automatic ' + now.warnAction + ' at ' + now.warnLimit : ''),
@@ -472,6 +519,7 @@
         group: 'Music and voice',
         emoji: '💿',
         label: 'Playlists',
+        tile: 'playlists',
         about: 'Queues members saved to play again · /playlist',
         state: current.playlists.length ? 'active' : 'idle',
         chip: current.playlists.length ? current.playlists.length + ' saved' : 'None yet',
@@ -501,7 +549,7 @@
         const card = make('div', 'module' + (enabled ? '' : ' off'));
         const top = make('div', 'module-top');
         top.append(
-          make('div', 'module-icon', feature.emoji || '🧩'),
+          tileIcon(feature.id, feature.emoji || '🧩'),
           make(
             'span',
             'chip' + (!enabled ? ' off' : needsSetup ? ' setup' : ''),
@@ -1730,7 +1778,7 @@
         drawPlaylists();
         touched();
       });
-      row.append(make('div', 'module-icon', '💿'), name, button, about);
+      row.append(tileIcon('playlists', '💿'), name, button, about);
       box.append(row);
     }
   }
