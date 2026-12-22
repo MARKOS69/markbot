@@ -260,3 +260,7 @@ input[type=color]{width:64px;height:40px;padding:3px;margin-top:10px;background:
 input[type=color]:disabled{opacity:.4;cursor:not-allowed}
 .shuffle{margin:0 0 12px 8px}
 .shuffle[hidden]{display:none}
+#level-preview{display:block;width:100%;max-width:700px;height:auto;border-radius:16px;margin-top:6px}
+.preview-title{margin:18px 0 6px;font-size:.95rem;color:#fff}
+.reaction{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:4px 10px;border-radius:10px;background:rgba(88,101,242,.18);border:1px solid var(--blurple);font-size:.9rem;color:#dbdee1}
+.reaction b{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:#232538;color:#c9a4ff;font-weight:900}

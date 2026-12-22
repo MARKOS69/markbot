@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Dashboard – MarkBot 2.0</title>
 <link rel="icon" type="image/png" href="markbot-icon.png">
-<link rel="stylesheet" href="dashboard.css?v=20261222100646">
+<link rel="stylesheet" href="dashboard.css?v=20261222104053">
 </head>
 <body>
 
@@ -107,8 +107,9 @@
       <div class="card fields">
         <label for="welcomeChannel">Welcome cards go to</label>
         <select id="welcomeChannel"></select>
-        <label for="welcomeText">Welcome text <span class="hint">leave empty and each member gets a random line</span></label>
-        <textarea id="welcomeText" rows="3" maxlength="1000" placeholder="Welcome to **{server}**, {user}! We are happy to have you here."></textarea>
+        <label for="welcomeText">Your own welcome text <span class="hint">optional: it is added under the random line</span></label>
+        <p class="small">Every card starts with a random line, a different one for each member. Press "Another random line" above the preview to see the ones MarkBot has.</p>
+        <textarea id="welcomeText" rows="3" maxlength="1000" placeholder="For example: Please read #rules and pick your roles."></textarea>
         <div class="insert"><select data-insert="welcomeText" aria-label="Insert into the welcome text"></select><span class="small">💡 Pick something here to put it into the text where your cursor is: the member's name or mention, bold and other formatting, a clickable #channel, a role or one of MarkBot's commands. Select words first to make just those bold or italic.</span></div>
         <label for="welcomeTitle">Title <span class="hint">leave empty for the default; {name}, {server} and {count} work here too</span></label>
         <input type="text" id="welcomeTitle" maxlength="100" autocomplete="off" placeholder="👋 Welcome, {name}!">
@@ -120,7 +121,7 @@
         </select>
         <div id="welcomeUpload" hidden>
           <input type="file" id="welcomeFile" accept="image/png,image/jpeg,image/gif,image/webp">
-          <p class="small" id="welcomeFileNote">PNG, JPEG, GIF or WebP, up to 1 MB. A wide picture (about 3 to 1) fits best.</p>
+          <p class="small" id="welcomeFileNote">PNG, JPEG, GIF (animated ones work) or WebP, up to 8 MB. A wide picture (about 3 to 1) fits best.</p>
         </div>
         <label class="switch"><input type="checkbox" id="welcomeAvatar"><i></i><span>Show the member's avatar</span></label>
         <label class="switch"><input type="checkbox" id="welcomeInfo"><i></i><span>Show the small lines under the title</span></label>
@@ -140,8 +141,9 @@
       <div class="card fields">
         <label for="goodbyeChannel">Goodbye cards go to</label>
         <select id="goodbyeChannel"></select>
-        <label for="goodbyeText">Goodbye text <span class="hint">leave empty and each member gets a random line</span></label>
-        <textarea id="goodbyeText" rows="3" maxlength="1000" placeholder="**{name}** left the server. We hope to see you again!"></textarea>
+        <label for="goodbyeText">Your own goodbye text <span class="hint">optional: it is added under the random line</span></label>
+        <p class="small">Every card starts with a random line, a different one for each member. Press "Another random line" above the preview to see the ones MarkBot has.</p>
+        <textarea id="goodbyeText" rows="3" maxlength="1000" placeholder="For example: Thanks for being part of {server}."></textarea>
         <div class="insert"><select data-insert="goodbyeText" aria-label="Insert into the goodbye text"></select><span class="small">💡 Pick something here to put it into the text where your cursor is: the member's name or mention, bold and other formatting, a clickable #channel, a role or one of MarkBot's commands. Select words first to make just those bold or italic.</span></div>
         <label for="goodbyeTitle">Title <span class="hint">leave empty for the default; {name}, {server} and {count} work here too</span></label>
         <input type="text" id="goodbyeTitle" maxlength="100" autocomplete="off" placeholder="👋 Goodbye, {name}">
@@ -153,7 +155,7 @@
         </select>
         <div id="goodbyeUpload" hidden>
           <input type="file" id="goodbyeFile" accept="image/png,image/jpeg,image/gif,image/webp">
-          <p class="small" id="goodbyeFileNote">PNG, JPEG, GIF or WebP, up to 1 MB. A wide picture (about 3 to 1) fits best.</p>
+          <p class="small" id="goodbyeFileNote">PNG, JPEG, GIF (animated ones work) or WebP, up to 8 MB. A wide picture (about 3 to 1) fits best.</p>
         </div>
         <label class="switch"><input type="checkbox" id="goodbyeAvatar"><i></i><span>Show the member's avatar</span></label>
         <label class="switch"><input type="checkbox" id="goodbyeInfo"><i></i><span>Show the small lines under the title</span></label>
@@ -191,7 +193,7 @@
         </select>
         <div id="boostUpload" hidden>
           <input type="file" id="boostFile" accept="image/png,image/jpeg,image/gif,image/webp">
-          <p class="small" id="boostFileNote">PNG, JPEG, GIF or WebP, up to 1 MB. A wide picture (about 3 to 1) fits best.</p>
+          <p class="small" id="boostFileNote">PNG, JPEG, GIF (animated ones work) or WebP, up to 8 MB. A wide picture (about 3 to 1) fits best.</p>
         </div>
         <label class="switch"><input type="checkbox" id="boostAvatar"><i></i><span>Show the member's avatar</span></label>
         <label class="switch"><input type="checkbox" id="boostInfo"><i></i><span>Show the small lines under the title</span></label>
@@ -296,7 +298,9 @@
       <div class="card fields">
         <label class="switch"><input type="checkbox" id="levelColorOn"><i></i><span>Use our own colour for the ring, the bar and the level</span></label>
         <input type="color" id="levelColor" value="#5865f2" aria-label="Colour of the level card">
-        <p class="small">See the result in Discord with <code>/level</code>.</p>
+        <h3 class="preview-title">Preview</h3>
+        <canvas id="level-preview" width="934" height="282" role="img" aria-label="Preview of the level card"></canvas>
+        <p class="small">You are the example member, and the numbers are examples. See the real card in Discord with <code>/level</code>.</p>
       </div>
     </section>
 
@@ -360,6 +364,6 @@
 
 <noscript><div class="card narrow">The dashboard needs JavaScript to work.</div></noscript>
 <footer class="foot">© 2026 MarkBot 2.0</footer>
-<script src="dashboard.js?v=20261222100646"></script>
+<script src="dashboard.js?v=20261222104053"></script>
 </body>
 </html>

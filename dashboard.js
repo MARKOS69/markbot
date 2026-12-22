@@ -100,7 +100,7 @@
   let nitro = true; // whether the example member in the previews has a profile banner
   const CARD_KINDS = ['welcome', 'goodbye', 'boost'];
   const CARD_PARTS = ['banner', 'avatar', 'info'];
-  const MAX_IMAGE = 1024 * 1024;
+  const MAX_IMAGE = 8 * 1024 * 1024;
   // A server's own pictures for its cards: kind -> { token, url } (url is a picture held in this
   // tab only). Kept apart from "current" so that a picture just uploaded survives a redraw.
   let pictures = {};
@@ -808,6 +808,7 @@
 
     drawRewards();
     drawQuiet();
+    drawLevelCard();
     // the random lines the bot uses when a server wrote no text of its own; one of each is shown
     const lines = data.cardTexts && typeof data.cardTexts === 'object' ? data.cardTexts : {};
     current.cardTexts = {
@@ -1086,7 +1087,7 @@
           '🎉 Member **#1,234** of **' + server + '**',
           '📨 Invited by {user} (invite abc123)',
         ],
-        richText($('welcomeText').value.trim() || (current.sample || {}).welcome || $('welcomeText').placeholder),
+        richText(ownUnder((current.sample || {}).welcome, $('welcomeText').value.trim())),
         'welcome',
       ),
     );
@@ -1100,11 +1101,7 @@
       ),
     );
     const kinds = {
-      left: [
-        'red',
-        '👋 Goodbye, ' + me.name,
-        $('goodbyeText').value.trim() || (current.sample || {}).goodbye || $('goodbyeText').placeholder,
-      ],
+      left: ['red', '👋 Goodbye, ' + me.name, ownUnder((current.sample || {}).goodbye, $('goodbyeText').value.trim())],
       kicked: [
         'orange',
         '👢 ' + me.name + ' was kicked',
@@ -1127,20 +1124,26 @@
         goodbyeKind !== 'left', // kicks and bans keep their own title, like their own text
       ),
     );
-    // "another random line" only makes sense while the server has no text of its own
+    // "another random line" shows the next of the lines the bot has
     for (const button of document.querySelectorAll('button[data-shuffle]'))
       button.hidden =
-        Boolean($(button.dataset.shuffle + 'Text').value.trim()) ||
         (button.dataset.shuffle === 'goodbye' && goodbyeKind !== 'left') ||
         !(current.cardTexts && current.cardTexts[button.dataset.shuffle].length);
     for (const button of document.querySelectorAll('.seg.nitro button'))
       button.classList.toggle('on', (button.dataset.nitro === 'yes') === nitro);
+    // "Press F to pay respects": the bot adds the F under the card itself
+    if (goodbyeKind === 'left' && /Press F to pay respects/.test((current.sample || {}).goodbye || '')) {
+      const chip = make('div', 'reaction');
+      chip.append(make('b', '', 'F'), make('span', '', '1'));
+      chip.title = 'MarkBot adds this reaction for members to press';
+      $('goodbye-preview').append(chip);
+    }
     for (const button of $('goodbye-kind').querySelectorAll('button'))
       button.classList.toggle('on', button.dataset.kind === goodbyeKind);
     const detailsOff = read().featuresOff.includes('departures');
     $('goodbye-preview-note').textContent =
       goodbyeKind === 'left'
-        ? 'The member count and names are examples, with you as the member. The picture across the top is their own profile banner; members without one get a card without it. Your text is used when someone leaves by themselves.'
+        ? 'The member count and names are examples, with you as the member. The first line is a random one, and your own text goes under it when someone leaves by themselves. On the "Press F to pay respects" line MarkBot adds an F reaction for members to press.'
         : detailsOff
           ? 'The "Kick and ban details" module is off in this server, so kicked and banned members get the normal goodbye card instead.'
           : 'Kicks and bans get this fixed text instead of yours. MarkBot needs the View Audit Log permission to tell them apart from leaving; switch it off with the "Kick and ban details" module.';
@@ -1153,17 +1156,47 @@
     if (!own) return;
     $(kind + 'FileNote').textContent =
       (pictures[kind] ? 'This card has its own picture. Choose another file to replace it. ' : 'Choose a picture. ') +
-      'PNG, JPEG, GIF or WebP, up to 1 MB. A wide picture (about 3 to 1) fits best. It is kept at the dashboard service, and Discord shows it from there on each card.';
+      'PNG, JPEG, GIF (animated ones work) or WebP, up to 8 MB. A wide picture (about 3 to 1) fits best. It is kept at the dashboard service, and Discord shows it from there on each card.';
+  }
+
+  /** Asks the service for a card's picture, or (with a file) sends it one. Returns the raw answer. */
+  async function picture(path, file) {
+    const login = token();
+    if (!login) {
+      logout();
+      throw new Error('logged-out');
+    }
+    let response;
+    try {
+      response = await fetch(API + path, {
+        method: file ? 'POST' : 'GET',
+        headers: file
+          ? { Authorization: 'Bearer ' + login, 'Content-Type': file.type }
+          : { Authorization: 'Bearer ' + login },
+        body: file || undefined,
+        cache: 'no-store',
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+      });
+    } catch {
+      throw new Error('I could not reach the dashboard service. Check your connection and try again.');
+    }
+    if (response.status === 401) {
+      logout('Your Discord login ran out. Log in again.');
+      throw new Error('logged-out');
+    }
+    return response;
   }
 
   /** Fetches a server's own picture for a card, to show it in the preview. */
   async function loadPicture(guildId, kind, token) {
     try {
-      const data = await api('/api/guild/' + encodeURIComponent(guildId) + '/image/' + kind);
-      if (!pictures[kind] || pictures[kind].token !== token || data.token !== token) return;
-      if (!/^image\/(png|jpeg|gif|webp)$/.test(String(data.type))) return;
-      const bytes = Uint8Array.from(atob(String(data.data)), (char) => char.charCodeAt(0));
-      pictures[kind].url = URL.createObjectURL(new Blob([bytes], { type: data.type }));
+      const response = await picture('/api/guild/' + encodeURIComponent(guildId) + '/image/' + kind);
+      const type = String(response.headers.get('Content-Type') || '').split(';')[0];
+      if (!response.ok || !/^image\/(png|jpeg|gif|webp)$/.test(type)) return;
+      const blob = await response.blob();
+      if (!pictures[kind] || pictures[kind].token !== token) return; // replaced in the meantime
+      pictures[kind].url = URL.createObjectURL(new Blob([blob], { type }));
       drawPreviews();
     } catch {
       // the preview goes without it
@@ -1183,14 +1216,14 @@
     }
     if (file.size > MAX_IMAGE) {
       input.value = '';
-      return note('That picture is ' + (file.size / 1048576).toFixed(1) + ' MB. It can be up to 1 MB.');
+      return note('That picture is ' + (file.size / 1048576).toFixed(1) + ' MB. It can be up to 8 MB.');
     }
     note('Uploading…');
     try {
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      let binary = '';
-      for (let at = 0; at < bytes.length; at += 8192) binary += String.fromCharCode(...bytes.subarray(at, at + 8192));
-      const answer = await api('/api/guild/' + encodeURIComponent(guildId) + '/image/' + kind, { data: btoa(binary) });
+      const response = await picture('/api/guild/' + encodeURIComponent(guildId) + '/image/' + kind, file);
+      const answer = await response.json().catch(() => ({}));
+      if (!response.ok)
+        throw new Error(typeof answer.error === 'string' ? answer.error : 'The upload did not work. Try again.');
       if (!current || current.id !== guildId) return;
       if (pictures[kind] && pictures[kind].url) URL.revokeObjectURL(pictures[kind].url);
       pictures[kind] = { token: String(answer.token), url: URL.createObjectURL(file) };
@@ -1237,6 +1270,184 @@
       );
     }
   }
+
+  /**
+   * The level card as the bot draws it (utils/rankcard.js in the bot), with you as the member and
+   * example numbers. Drawn again whenever the colour changes.
+   */
+  let levelFace = null; // your avatar, once it has loaded: { src, image }
+  function drawLevelCard() {
+    const canvas = $('level-preview');
+    const ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
+    if (!ctx || !current) return;
+    const W = 934;
+    const H = 282;
+    const FONT = '"Segoe UI", "Segoe UI Emoji", "Yu Gothic UI", "Malgun Gothic", Arial, sans-serif';
+    const lighter = (hex) =>
+      '#' +
+      [1, 3, 5]
+        .map((at) => {
+          const value = parseInt(hex.slice(at, at + 2), 16);
+          return Math.round(value + (255 - value) * 0.45)
+            .toString(16)
+            .padStart(2, '0');
+        })
+        .join('');
+    const rgb = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(',');
+    const own =
+      $('levelColorOn').checked && /^#[0-9a-f]{6}$/i.test($('levelColor').value) ? $('levelColor').value : null;
+    const first = own || '#5865f2';
+    const second = own ? lighter(own) : '#eb459e';
+    const card = { name: me.name, server: current.name, rank: 3, level: 12, into: 420, need: 1420, total: 15230 };
+    const box = (x, y, w, h, r) => {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    };
+    const glow = (x, y, radius, colour) => {
+      const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      gradient.addColorStop(0, colour);
+      gradient.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, W, H);
+    };
+    const fit = (text, weight, size, min, maxWidth) => {
+      let px = size;
+      ctx.font = weight + ' ' + px + 'px ' + FONT;
+      while (px > min && ctx.measureText(text).width > maxWidth) {
+        px -= 2;
+        ctx.font = weight + ' ' + px + 'px ' + FONT;
+      }
+      let shown = text;
+      while (shown.length > 1 && ctx.measureText(shown).width > maxWidth) shown = shown.slice(0, -2) + '…';
+      return shown;
+    };
+
+    ctx.save();
+    ctx.clearRect(0, 0, W, H);
+    box(0, 0, W, H, 28);
+    ctx.clip();
+    ctx.fillStyle = '#14151f';
+    ctx.fillRect(0, 0, W, H);
+    glow(W - 90, -20, 420, 'rgba(' + rgb(first) + ',0.55)');
+    glow(60, H + 40, 360, 'rgba(' + rgb(second) + ',0.35)');
+    box(18, 18, W - 36, H - 36, 20);
+    ctx.fillStyle = 'rgba(12,13,20,0.55)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // avatar in a ring
+    const cx = 141;
+    const cy = H / 2;
+    const radius = 84;
+    const ring = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
+    ring.addColorStop(0, first);
+    ring.addColorStop(1, second);
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius + 7, 0, Math.PI * 2);
+    ctx.fillStyle = ring;
+    ctx.fill();
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = '#232638';
+    ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+    if (levelFace && levelFace.image && levelFace.src === me.avatar) {
+      ctx.drawImage(levelFace.image, cx - radius, cy - radius, radius * 2, radius * 2);
+    } else {
+      ctx.fillStyle = '#fff';
+      ctx.font = '800 84px ' + FONT;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText((card.name || '?').trim().slice(0, 1).toUpperCase(), cx, cy + 4);
+    }
+    ctx.restore();
+
+    const left = 262;
+    const right = W - 52;
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'right';
+    const levelText = String(card.level);
+    ctx.font = '800 62px ' + FONT;
+    const levelWidth = ctx.measureText(levelText).width;
+    const accent = ctx.createLinearGradient(right - levelWidth, 0, right, 0);
+    accent.addColorStop(0, own ? lighter(own) : '#8ea1ff');
+    accent.addColorStop(1, own ? lighter(lighter(own)) : '#eb459e');
+    ctx.fillStyle = accent;
+    ctx.fillText(levelText, right, 104);
+    ctx.font = '700 24px ' + FONT;
+    ctx.fillStyle = '#b9c0ff';
+    ctx.fillText('LEVEL', right - levelWidth - 12, 104);
+    const levelBlock = levelWidth + 12 + ctx.measureText('LEVEL').width;
+    const rankText = '#' + card.rank;
+    ctx.font = '800 62px ' + FONT;
+    const rankWidth = ctx.measureText(rankText).width;
+    const rankRight = right - levelBlock - 34;
+    ctx.fillStyle = '#fff';
+    ctx.fillText(rankText, rankRight, 104);
+    ctx.font = '700 24px ' + FONT;
+    ctx.fillStyle = '#9aa0b8';
+    ctx.fillText('RANK', rankRight - rankWidth - 12, 104);
+    const headRight = rankRight - rankWidth - 12 - ctx.measureText('RANK').width - 24;
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#9aa0b8';
+    ctx.fillText(fit(String(card.server).toUpperCase(), 700, 20, 16, Math.max(120, headRight - left)), left, 78);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(fit(card.name || 'Member', 800, 44, 26, right - left - 250), left, 164);
+
+    ctx.textAlign = 'right';
+    ctx.font = '600 24px ' + FONT;
+    const needText = ' / ' + card.need.toLocaleString('en-US') + ' XP';
+    ctx.fillStyle = '#9aa0b8';
+    ctx.fillText(needText, right, 164);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(String(card.into), right - ctx.measureText(needText).width, 164);
+
+    const barY = 186;
+    const barH = 34;
+    const barW = right - left;
+    box(left, barY, barW, barH, barH / 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.10)';
+    ctx.fill();
+    const fraction = card.into / card.need;
+    const bar = ctx.createLinearGradient(left, 0, left + barW, 0);
+    bar.addColorStop(0, first);
+    bar.addColorStop(1, second);
+    box(left, barY, Math.max(barH, barW * fraction), barH, barH / 2);
+    ctx.fillStyle = bar;
+    ctx.fill();
+
+    ctx.textAlign = 'left';
+    ctx.font = '500 19px ' + FONT;
+    ctx.fillStyle = '#9aa0b8';
+    ctx.fillText(card.total.toLocaleString('en-US') + ' XP in total', left, 250);
+    ctx.textAlign = 'right';
+    ctx.fillText(Math.round(fraction * 100) + '% to level ' + (card.level + 1), right, 250);
+    ctx.restore();
+
+    // your avatar is fetched once, and the card drawn again when it has arrived
+    if (safePicture(me.avatar) && (!levelFace || levelFace.src !== me.avatar)) {
+      const face = { src: me.avatar, image: null };
+      levelFace = face;
+      const picture = new Image();
+      picture.addEventListener('load', () => {
+        face.image = picture;
+        drawLevelCard();
+      });
+      picture.src = me.avatar;
+    }
+  }
+
+  /** A random line with the server's own text under it, like the bot builds the card. */
+  const ownUnder = (line, own) => (line && own ? line + '\n\n' + own : line || own || '');
 
   /** Picks another of the bot's random lines for a preview. */
   function shuffle(kind) {
@@ -1840,7 +2051,11 @@
     });
   }
 
-  $('levelColorOn').addEventListener('change', () => ($('levelColor').disabled = !$('levelColorOn').checked));
+  $('levelColorOn').addEventListener('change', () => {
+    $('levelColor').disabled = !$('levelColorOn').checked;
+    drawLevelCard();
+  });
+  $('levelColor').addEventListener('input', drawLevelCard);
   $('add-reward').addEventListener('click', () => {
     if (!current) return;
     const top = current.rewards.reduce((most, entry) => Math.max(most, entry.level), 0);
