@@ -422,3 +422,18 @@ input[type=text],select,textarea{border-radius:11px}
 .dbutton{background:#3a3d4a;color:#fff;border-radius:8px;padding:6px 14px;font-size:.9rem;font-weight:600}
 .dbutton.empty{background:none;border:1px dashed #3a3d52;color:#8f96b3;font-weight:400}
 .panel-card .switch{margin-top:20px}
+
+/* rules and announcements */
+.content>section[data-panel="rulespost"],.content>section[data-panel="announcepost"]{max-width:900px}
+@media (min-width:1240px){.content>section[data-panel="rulespost"],.content>section[data-panel="announcepost"]{max-width:1280px}}
+.post-preview .dcard{margin-bottom:10px;max-width:none}
+.dcard.green{border-left-color:var(--good)}
+.picture-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dbanner.small-picture{width:calc(50% - 4px);aspect-ratio:16/10;margin-bottom:0;font-size:.8rem}
+.dbuttons.outside{border-top:0;padding-top:0;margin-top:0}
+.dbutton.yes{background:#248046}
+.ping-line{margin:0 0 8px}
+.ping-line .mention{background:rgba(88,101,242,.3);color:#c9cdfb;border-radius:4px;padding:1px 4px;font-weight:500}
+.bad-text{color:#ff9c9e}
+.panel-head .pills button{padding:6px 12px;font-size:.88rem}
+.panel-preview h4+.dbody,.panel-preview .dbody+h4{margin-top:4px}

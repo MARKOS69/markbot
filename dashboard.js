@@ -98,6 +98,7 @@
   let me = { name: 'New member', avatar: null }; // the visitor, used as the example member in previews
   let goodbyeKind = 'left'; // which goodbye card the preview shows
   let nitro = true; // whether the example member in the previews has a profile banner
+  let lastTarget = null; // the channel and ping picked for posting rules and announcements, per open server
   const CARD_KINDS = ['welcome', 'goodbye', 'boost'];
   const CARD_PARTS = ['banner', 'avatar', 'info'];
   const MAX_IMAGE = 8 * 1024 * 1024;
@@ -906,6 +907,13 @@ ame, or the emoji. */
     fill($('modLog'), [['', 'Off: nothing is logged']], channels(TEXT, '#'), settings.modLog, PRIVATE);
     drawEvents();
     drawPanels();
+    const keptTarget = lastTarget && lastTarget.id === guild.id ? lastTarget.target : null;
+    current.posts = { rules: postState(settings.rulesPost), announce: postState(settings.announcePost) };
+    current.postTarget = keptTarget || { rules: { channel: '', ping: 'none' }, announce: { channel: '', ping: 'none' } };
+    lastTarget = { id: guild.id, target: current.postTarget };
+    current.postSend = null;
+    current.postResult = guild.postResult || null;
+    for (const kind of POST_KINDS) drawPost(kind);
     drawPlaylists();
     drawPreviews();
     drawControls();
@@ -2056,6 +2064,9 @@ ame, or the emoji. */
           }))
         : [],
       playlistEdits: current ? { ...current.edits } : {},
+      rulesPost: postValue('rules'),
+      announcePost: postValue('announce'),
+      postSend: current && current.postSend ? current.postSend : null,
       featuresOff: switches.length
         ? switches.filter((input) => !input.checked).map((input) => input.dataset.feature)
         : [...(current ? current.off : [])],
@@ -2109,6 +2120,16 @@ ame, or the emoji. */
     if (!current) return;
     const changed = changes();
     if (!Object.keys(changed).length) return;
+    for (const kind of POST_KINDS) {
+      const wrong = changed[kind + 'Post'] ? postProblem(kind) : '';
+      if (wrong) {
+        if (current.postSend) current.postSend = null;
+        setStatus((kind === 'rules' ? 'Rules: ' : 'Announcement: ') + wrong, 'bad');
+        return;
+      }
+    }
+    const posting = changed.postSend || null;
+    current.postSend = null; // asked once: it is not sent again with the next save
     $('save').disabled = true;
     $('discard').hidden = true;
     setStatus('Saving…');
@@ -2155,6 +2176,14 @@ ame, or the emoji. */
             render(data);
             $('savebar').hidden = false;
           }
+          if (posting) {
+            // the bot says how the post went
+            const result = data.guild.postResult;
+            const fresh = result && result.what === posting.what && (!current.postResult || result.at !== current.postResult.at);
+            if (current) current.postResult = result || null;
+            setStatus(fresh ? result.text : 'Saved. MarkBot has not said whether it posted; look in the channel.', fresh && result.ok ? 'good' : 'bad');
+            return;
+          }
           if (refused) {
             setStatus(
               'Saved, but MarkBot could not apply a change to a role panel. It needs View Channel and Send Messages in the chosen channel, and Manage Roles. The page shows what is in Discord now.',
@@ -2173,6 +2202,368 @@ ame, or the emoji. */
       }
     }
     setStatus('Saved. The bot seems to be offline right now; it will apply this when it is back.');
+  }
+
+  // ---- rules and announcements ------------------------------------------------------------------
+  // A post: a banner, sections (heading, text, pictures) and pictures for the end. The page keeps
+  // picture links as text, one per line; the bot gets them as lists.
+
+  const POST_KINDS = ['rules', 'announce'];
+  const POST_MOST = { sections: 8, title: 100, text: 3500, images: 4, extra: 6, total: 8000 };
+  const linesOf = (text) =>
+    String(text || '')
+      .split(/\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+
+  /** A saved post as the page edits it. */
+  function postState(saved) {
+    const from = saved && typeof saved === 'object' ? saved : {};
+    const sections = (Array.isArray(from.sections) ? from.sections : []).map((part) => ({
+      title: String(part.title || ''),
+      text: String(part.text || ''),
+      images: (Array.isArray(part.images) ? part.images : []).join('\n'),
+    }));
+    return {
+      banner: typeof from.banner === 'string' ? from.banner : '',
+      sections: sections.length ? sections : [{ title: '', text: '', images: '' }],
+      extra: (Array.isArray(from.extra) ? from.extra : []).join('\n'),
+      imagesAt: from.imagesAt === 'bottom' ? 'bottom' : 'under',
+      layout: from.layout === 'split' ? 'split' : 'one',
+      notify: typeof from.notify === 'string' ? from.notify : '',
+    };
+  }
+
+  /** What is saved for a post: the same shape the service and the bot store, or null when it is empty. */
+  function postValue(kind) {
+    if (!current || !current.posts) return null;
+    const post = current.posts[kind];
+    const sections = post.sections
+      .map((part) => ({
+        title: part.title.replace(/\s+/g, ' ').trim(),
+        text: part.text.trim(),
+        images: linesOf(part.images),
+      }))
+      .filter((part) => part.title || part.text || part.images.length);
+    const extra = linesOf(post.extra);
+    if (!sections.length) return null;
+    return {
+      banner: post.banner.trim(),
+      sections,
+      extra,
+      imagesAt: post.imagesAt,
+      layout: post.layout,
+      notify: post.notify,
+    };
+  }
+
+  /** Why a post cannot be saved as it is, or '' when it can. */
+  function postProblem(kind) {
+    const post = current.posts[kind];
+    const link = (value) => /^https:\/\/[^\s]+\.[^\s]+$/.test(value);
+    if (post.banner.trim() && !link(post.banner.trim())) return 'The banner has to be a link that starts with https://';
+    let total = 0;
+    for (const [index, part] of post.sections.entries()) {
+      const images = linesOf(part.images);
+      total += part.title.trim().length + part.text.trim().length;
+      if (part.text.trim().length > POST_MOST.text)
+        return 'Section ' + (index + 1) + ' is too long: up to ' + POST_MOST.text + ' characters each. Split it in two.';
+      if (images.length > POST_MOST.images) return 'Section ' + (index + 1) + ' can have up to ' + POST_MOST.images + ' pictures.';
+      if (images.some((value) => !link(value))) return 'Every picture in section ' + (index + 1) + ' has to be a link that starts with https://';
+    }
+    const extra = linesOf(post.extra);
+    if (extra.length > POST_MOST.extra) return 'Up to ' + POST_MOST.extra + ' pictures at the end.';
+    if (extra.some((value) => !link(value))) return 'Every picture at the end has to be a link that starts with https://';
+    if (total > POST_MOST.total) return 'That is ' + total + ' characters; a post can have up to ' + POST_MOST.total + '.';
+    return '';
+  }
+
+  /** The editor and the preview of the rules or the announcement. */
+  function drawPost(kind) {
+    const box = $('post-' + kind);
+    box.replaceChildren();
+    if (!current || !current.posts) return;
+    const post = current.posts[kind];
+    const target = current.postTarget[kind];
+    const main = make('div', 'split-main');
+    const side = make('aside', 'split-side');
+    const split = make('div', 'split');
+    split.append(main, side);
+
+    const field = (label, hint) => {
+      const element = make('label', '', label);
+      if (hint) element.append(make('span', 'hint', hint));
+      return element;
+    };
+    const input = (value, most, placeholder, name, onInput) => {
+      const element = make('input');
+      element.type = 'text';
+      element.maxLength = most;
+      element.value = value;
+      element.placeholder = placeholder;
+      element.autocomplete = 'off';
+      element.setAttribute('aria-label', name);
+      element.addEventListener('input', () => onInput(element.value));
+      return element;
+    };
+    const area = (value, rows, most, placeholder, name, onInput) => {
+      const element = make('textarea');
+      element.rows = rows;
+      element.maxLength = most;
+      element.value = value;
+      element.placeholder = placeholder;
+      element.setAttribute('aria-label', name);
+      element.addEventListener('input', () => onInput(element.value));
+      return element;
+    };
+
+    // ---- the sections
+    post.sections.forEach((part, index) => {
+      const card = make('div', 'card fields panel-card');
+      const head = make('div', 'panel-head');
+      const tools = make('div', 'pills');
+      const tool = (label, name, run, off) => {
+        const button = make('button', label === 'Delete' ? 'danger' : 'ghost', label);
+        button.type = 'button';
+        button.disabled = off;
+        button.setAttribute('aria-label', name + ' section ' + (index + 1));
+        button.addEventListener('click', () => {
+          run();
+          drawPost(kind);
+          touched();
+        });
+        return button;
+      };
+      tools.append(
+        tool('↑', 'Move up', () => post.sections.splice(index - 1, 0, post.sections.splice(index, 1)[0]), index === 0),
+        tool(
+          '↓',
+          'Move down',
+          () => post.sections.splice(index + 1, 0, post.sections.splice(index, 1)[0]),
+          index === post.sections.length - 1,
+        ),
+        tool('Delete', 'Delete', () => post.sections.splice(index, 1), post.sections.length === 1),
+      );
+      head.append(make('h3', '', 'Section ' + (index + 1)), tools);
+      const count = make('p', 'small');
+      const counted = () => (count.textContent = part.text.trim().length + ' of ' + POST_MOST.text + ' characters');
+      counted();
+      card.append(
+        head,
+        field('Heading', 'optional'),
+        input(part.title, POST_MOST.title, kind === 'rules' ? 'General rules' : 'What is new', 'Heading of section ' + (index + 1), (value) => {
+          part.title = value;
+          drawPreview();
+        }),
+        field('Text', 'Discord formatting works: **bold**, *italic*, lists with - or 1.'),
+        area(part.text, 6, POST_MOST.text, kind === 'rules' ? '1. Be kind to each other.\n2. No spam.' : 'Write the news here.', 'Text of section ' + (index + 1), (value) => {
+          part.text = value;
+          counted();
+          drawPreview();
+        }),
+        count,
+        field('Pictures', 'optional: one link per line, up to ' + POST_MOST.images),
+        area(part.images, 2, 1700, 'https://…', 'Picture links of section ' + (index + 1), (value) => {
+          part.images = value;
+          drawPreview();
+        }),
+      );
+      main.append(card);
+    });
+    const add = make('button', 'ghost add', '+ Add a section');
+    add.type = 'button';
+    add.hidden = post.sections.length >= POST_MOST.sections;
+    add.addEventListener('click', () => {
+      post.sections.push({ title: '', text: '', images: '' });
+      drawPost(kind);
+    });
+    main.append(add);
+
+    // ---- pictures and layout
+    const look = make('div', 'card fields');
+    const where = make('select');
+    where.setAttribute('aria-label', 'Where the pictures of a section go');
+    where.append(option('under', 'Right under the text of their section'), option('bottom', 'All together at the end of the post'));
+    where.value = post.imagesAt;
+    where.addEventListener('change', () => {
+      post.imagesAt = where.value;
+      drawPreview();
+    });
+    const layout = make('select');
+    layout.setAttribute('aria-label', 'One message or one per section');
+    layout.append(option('one', 'One long message with all sections'), option('split', 'A message of its own for every section'));
+    layout.value = post.layout;
+    layout.addEventListener('change', () => {
+      post.layout = layout.value;
+      drawPreview();
+    });
+    look.append(
+      make('h2', 'card-title', 'Pictures and layout'),
+      field('Banner picture', 'optional: a link, shown once at the very top'),
+      input(post.banner, 400, 'https://…', 'Banner picture link', (value) => {
+        post.banner = value;
+        drawPreview();
+      }),
+      make('p', 'small', BANNER_HINT),
+      field('Pictures of a section go'),
+      where,
+      field('More pictures at the end', 'optional: one link per line, up to ' + POST_MOST.extra),
+      area(post.extra, 2, 2500, 'https://…', 'Picture links for the end', (value) => {
+        post.extra = value;
+        drawPreview();
+      }),
+      make(
+        'p',
+        'small',
+        'Pictures are links: upload the picture somewhere it stays online (for example in a Discord channel, then copy its link) and paste the link here. MarkBot does not download them; Discord shows them.',
+      ),
+      field('Messages'),
+      layout,
+      make('p', 'small', 'Discord allows about 4000 characters in one message. A longer post continues in the next message by itself, in order; the banner is only on the first one.'),
+    );
+    main.append(look);
+
+    // ---- ping buttons
+    const pingCard = make('div', 'card fields');
+    const notify = make('select');
+    notify.setAttribute('aria-label', 'Role for the Ping me buttons');
+    notify.append(option('', 'No buttons'));
+    for (const role of current.roles)
+      notify.append(option(role.id, '@' + role.name, { disabled: role.self !== true && role.id !== post.notify }));
+    notify.value = post.notify;
+    notify.addEventListener('change', () => {
+      post.notify = notify.value;
+      if (!post.notify && target.ping === 'role') target.ping = 'none';
+      drawPost(kind);
+    });
+    pingCard.append(
+      make('h2', 'card-title', '"Ping me" buttons'),
+      field('Role the buttons give and take'),
+      notify,
+      make(
+        'p',
+        'small',
+        'With a role picked, the post ends with two buttons: "Ping me!" gives the member that role and "Leave me alone" takes it away. Roles with moderation permissions, and roles above MarkBot\'s own, cannot be picked: anyone can press a button.',
+      ),
+    );
+    main.append(pingCard);
+
+    // ---- posting
+    const sendCard = make('div', 'card fields');
+    const channel = make('select');
+    channel.setAttribute('aria-label', 'Channel to post in');
+    fill(
+      channel,
+      [['', 'Pick a channel']],
+      current.textChannels.map((item) => (item.post ? item : { ...item, label: item.label + ' (MarkBot cannot post here)', disabled: true })),
+      target.channel,
+      'A channel that is private or gone',
+    );
+    channel.addEventListener('change', (event) => {
+      event.stopPropagation(); // where to post is not a setting
+      target.channel = channel.value;
+    });
+    const ping = make('select');
+    ping.setAttribute('aria-label', 'Who to ping');
+    ping.append(option('none', 'Nobody'), option('everyone', '@everyone'), option('here', '@here (members who are online)'));
+    if (post.notify) ping.append(option('role', 'The "Ping me" role'));
+    ping.value = target.ping;
+    ping.addEventListener('change', (event) => {
+      event.stopPropagation();
+      target.ping = ping.value;
+      drawPreview();
+    });
+    const go = make('button', 'primary', kind === 'rules' ? 'Save and post the rules' : 'Save and post the announcement');
+    go.type = 'button';
+    const note = make('p', 'small');
+    note.setAttribute('role', 'status');
+    go.addEventListener('click', () => {
+      const wrong = !postValue(kind) ? 'Write something first.' : postProblem(kind) || (!target.channel ? 'Pick the channel to post in.' : '');
+      note.textContent = wrong;
+      note.className = wrong ? 'small bad-text' : 'small';
+      if (wrong) return;
+      current.postSend = { what: kind, channel: target.channel, ping: target.ping };
+      $('save').disabled = false;
+      $('form').requestSubmit();
+    });
+    sendCard.append(
+      make('h2', 'card-title', 'Post it'),
+      field('Channel'),
+      channel,
+      field('Ping'),
+      ping,
+      make(
+        'p',
+        'small',
+        kind === 'rules'
+          ? 'Pinging @everyone takes the Mention Everyone permission, for you and for MarkBot. Posting the rules again removes the rules MarkBot posted before, so the channel has one set.'
+          : 'Pinging @everyone takes the Mention Everyone permission, for you and for MarkBot. The post ends with "Posted by" and your name.',
+      ),
+      go,
+      note,
+    );
+    main.append(sendCard);
+
+    // ---- the preview
+    const preview = make('div', 'post-preview');
+    const picture = (label) => make('div', 'dbanner placeholder small-picture', label);
+    function drawPreview() {
+      preview.replaceChildren();
+      const wrong = postProblem(kind);
+      if (wrong) preview.append(make('p', 'small bad-text', wrong));
+      const value = postValue(kind);
+      if (!value) {
+        preview.append(make('p', 'small', 'Write a heading or a text and the preview shows up here.'));
+        return;
+      }
+      if (target.ping !== 'none') {
+        const role = current.roles.find((item) => item.id === value.notify);
+        const who = make('p', 'ping-line');
+        who.append(make('span', 'mention', target.ping === 'role' ? '@' + (role ? role.name : 'role') : '@' + target.ping));
+        preview.append(who);
+      }
+      let card = null;
+      const open = () => {
+        card = make('div', 'dcard panel-preview' + (kind === 'announce' ? ' green' : ''));
+        preview.append(card);
+      };
+      open();
+      if (value.banner) card.append(make('div', 'dbanner placeholder', 'Your banner picture'));
+      const late = [];
+      value.sections.forEach((part, index) => {
+        if (index) {
+          if (value.layout === 'split') open();
+          else card.append(make('hr'));
+        }
+        if (part.title) card.append(make('h4', '', part.title));
+        if (part.text) card.append(richText(part.text));
+        if (value.imagesAt === 'bottom') late.push(...part.images);
+        else if (part.images.length) {
+          const row = make('div', 'picture-row');
+          part.images.forEach((_, at) => row.append(picture('Picture ' + (at + 1))));
+          card.append(row);
+        }
+      });
+      const end = [...late, ...value.extra];
+      if (end.length) {
+        const row = make('div', 'picture-row');
+        end.forEach((_, at) => row.append(picture('Picture ' + (at + 1))));
+        card.append(row);
+      }
+      if (kind === 'announce') card.append(make('small', '', 'Posted by ' + me.name));
+      if (value.notify) {
+        const row = make('div', 'dbuttons outside');
+        row.append(make('span', 'dbutton yes', '🔔 Ping me!'), make('span', 'dbutton', '🔕 Leave me alone'));
+        preview.append(row);
+      }
+    }
+    drawPreview();
+    side.append(
+      make('h2', 'group-title', 'Preview'),
+      preview,
+      make('p', 'small', 'Pictures show as boxes here: the page does not load pictures from other sites. In Discord they are shown in full.'),
+    );
+    box.append(split);
   }
 
   // ---- live updates ---------------------------------------------------------------------------

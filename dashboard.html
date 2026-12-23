@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Dashboard – MarkBot 2.0</title>
 <link rel="icon" type="image/png" href="markbot-icon.png">
-<link rel="stylesheet" href="dashboard.css?v=20261223222705">
+<link rel="stylesheet" href="dashboard.css?v=20261223223446">
 </head>
 <body>
 
@@ -79,6 +79,9 @@
       <button type="button" data-panel="members"><img src="icons/autorole.png" alt="" width="24" height="24"> Auto role</button>
       <button type="button" data-panel="roles"><img src="icons/buttonroles.png" alt="" width="24" height="24"> Button roles</button>
       <button type="button" data-panel="levels"><img src="icons/levels.png" alt="" width="24" height="24"> Levels</button>
+      <div class="nav-title">Messages</div>
+      <button type="button" data-panel="rulespost"><img src="icons/text.png" alt="" width="24" height="24"> Rules</button>
+      <button type="button" data-panel="announcepost"><img src="icons/info.png" alt="" width="24" height="24"> Announcements</button>
       <div class="nav-title">Moderation</div>
       <button type="button" data-panel="modlog"><img src="icons/modlog.png" alt="" width="24" height="24"> Mod log</button>
       <button type="button" data-panel="warnings"><img src="icons/warnings.png" alt="" width="24" height="24"> Warnings</button>
@@ -360,6 +363,18 @@
       </div>
     </section>
 
+    <!-- rules and announcements -->
+    <section data-panel="rulespost" hidden>
+      <h1 class="page-title"><img src="icons/text.png" alt="" width="44" height="44">Rules</h1>
+      <p class="lead">Write your server's rules once and MarkBot posts them as cards. A long text continues in a second message by itself. In Discord the same rules are behind <code>/rules</code>.</p>
+      <div id="post-rules"></div>
+    </section>
+    <section data-panel="announcepost" hidden>
+      <h1 class="page-title"><img src="icons/info.png" alt="" width="44" height="44">Announcements</h1>
+      <p class="lead">A longer announcement with sections, pictures and "Ping me" buttons. It stays saved here as a draft; <code>/announce</code> without a message posts it too.</p>
+      <div id="post-announce"></div>
+    </section>
+
     <!-- mod log -->
     <section data-panel="modlog" hidden>
       <h1 class="page-title"><img src="icons/modlog.png" alt="" width="44" height="44">Mod log</h1>
@@ -421,6 +436,6 @@
 <noscript><div class="card narrow">The dashboard needs JavaScript to work.</div></noscript>
 <footer class="foot"><span>© 2026 MarkBot 2.0</span><nav><a href="home">Home</a><a href="terms">Terms</a><a href="privacy">Privacy</a></nav></footer>
 <script src="clean.js"></script>
-<script src="dashboard.js?v=20261223222705"></script>
+<script src="dashboard.js?v=20261223223446"></script>
 </body>
 </html>
