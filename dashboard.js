@@ -2466,7 +2466,7 @@ ame, or the emoji. */
       make(
         'p',
         'small',
-        'With a role picked, the post ends with two buttons: "Ping me!" gives the member that role and "Leave me alone" takes it away. Roles with moderation permissions, and roles above MarkBot\'s own, cannot be picked: anyone can press a button.',
+        'With a role picked, the post ends with two buttons: "Ping me!" gives the member that role and "Leave me alone" takes it away. Roles with moderation permissions, and roles above MarkBot\'s own, cannot be picked: anyone can press a button. To post with these buttons you need the Manage Roles permission yourself.',
       ),
     );
     main.append(pingCard);
