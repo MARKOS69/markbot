@@ -732,6 +732,7 @@ ame, or the emoji. */
         text: String(entry.text || ''),
         roles: Array.isArray(entry.roles) ? entry.roles.map(String) : [],
         single: entry.single === true,
+        style: entry.style === 'menu' ? 'menu' : 'buttons',
         banner: typeof entry.banner === 'string' ? entry.banner : '',
       })),
       limits: data.panelLimits && data.panelLimits.panels ? data.panelLimits : null,
@@ -1731,6 +1732,17 @@ ame, or the emoji. */
                 ? 'has admin or moderation permissions'
                 : 'the panel is full',
       );
+      // buttons, or one drop-down menu
+      const styleLabel = make('label', '', 'Shown as');
+      const style = make('select');
+      style.setAttribute('aria-label', 'Buttons or a menu for panel ' + (index + 1));
+      style.append(option('buttons', 'Buttons, one per role'), option('menu', 'A drop-down menu'));
+      style.value = entry.style;
+      style.addEventListener('change', () => {
+        entry.style = style.value;
+        drawPreview();
+      });
+
       // pick one: holding one of the panel's roles at a time
       const single = make('label', 'switch');
       const singleInput = make('input');
@@ -1782,14 +1794,22 @@ ame, or the emoji. */
           row.append(make('span', 'dbutton', role ? role.name : 'A role that is gone'));
         }
         if (!entry.roles.length) row.append(make('span', 'dbutton empty', 'Add a role to get a button'));
+        if (entry.style === 'menu' && entry.roles.length) {
+          // the menu closed, as members first see it
+          row.replaceChildren(make('span', 'dselect', (entry.single ? 'Pick a role' : 'Pick your roles') + '  ▾'));
+        }
         preview.append(
           row,
           make(
             'small',
             '',
-            entry.single
-              ? 'Pick one: choosing another swaps it. Press yours again to remove it.'
-              : 'Press a button to get the role. Press it again to remove it.',
+            entry.style === 'menu'
+              ? entry.single
+                ? 'Pick one from the menu. Pick nothing to remove it.'
+                : 'Pick your roles from the menu. Untick one to remove it.'
+              : entry.single
+                ? 'Pick one: choosing another swaps it. Press yours again to remove it.'
+                : 'Press a button to get the role. Press it again to remove it.',
           ),
         );
       };
@@ -1808,6 +1828,8 @@ ame, or the emoji. */
         text,
         rolesLabel,
         roles,
+        styleLabel,
+        style,
         single,
         singleNote,
         bannerLabel,
@@ -2060,6 +2082,7 @@ ame, or the emoji. */
             text: entry.text.trim(),
             roles: [...entry.roles],
             single: entry.single === true,
+            style: entry.style === 'menu' ? 'menu' : 'buttons',
             banner: entry.banner.trim(),
           }))
         : [],
@@ -2159,14 +2182,14 @@ ame, or the emoji. */
           // asked for the role panels with what the server has now
           const panelKey = (list) =>
             JSON.stringify(
-              (list || []).map(({ channel, title, text, roles, single, banner }) => {
+              (list || []).map(({ channel, title, text, roles, single, banner, style }) => {
                 let link = banner || '';
                 try {
                   if (link) link = new URL(link).href; // as the service writes it
                 } catch {
                   // not a link: compared as typed
                 }
-                return [channel, title, text, roles, single === true, link];
+                return [channel, title, text, roles, single === true, link, style === 'menu'];
               }),
             );
           const refused =
@@ -2679,6 +2702,7 @@ ame, or the emoji. */
       text: '',
       roles: [],
       single: false,
+      style: 'buttons',
       banner: '',
     });
     drawPanels();

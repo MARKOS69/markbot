@@ -437,3 +437,5 @@ input[type=text],select,textarea{border-radius:11px}
 .bad-text{color:#ff9c9e}
 .panel-head .pills button{padding:6px 12px;font-size:.88rem}
 .panel-preview h4+.dbody,.panel-preview .dbody+h4{margin-top:4px}
+
+.dselect{display:block;width:100%;background:#1a1c28;border:1px solid #3a3d52;border-radius:8px;padding:9px 12px;color:#949ba4;font-size:.92rem}
