@@ -2053,7 +2053,7 @@ ame, or the emoji. */
 
   /** True while a refresh would get in the visitor's way: unsaved changes, a save on its way, a field in use. */
   function liveBlocked() {
-    if (document.hidden || !token() || !current || !current.loaded) return true;
+    if (!$('autosync').checked || document.hidden || !token() || !current || !current.loaded) return true;
     if ($('view-settings').hidden || !$('savebar').hidden || !$('switch-menu').hidden) return true;
     if (Object.keys(changes()).length) return true;
     const active = document.activeElement;
@@ -2085,6 +2085,12 @@ ame, or the emoji. */
       liveBusy = false;
     }
   }
+  // the Auto sync switch in the side menu; this browser remembers the choice
+  $('autosync').checked = kept.getItem('mb-sync') !== 'off';
+  $('autosync').addEventListener('change', () => {
+    kept.setItem('mb-sync', $('autosync').checked ? 'on' : 'off');
+    if ($('autosync').checked) liveCheck();
+  });
   setInterval(liveCheck, LIVE_EVERY);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) liveCheck();

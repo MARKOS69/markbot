@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Dashboard – MarkBot 2.0</title>
 <link rel="icon" type="image/png" href="markbot-icon.png">
-<link rel="stylesheet" href="dashboard.css?v=20261223221530">
+<link rel="stylesheet" href="dashboard.css?v=20261223221701">
 </head>
 <body>
 
@@ -87,6 +87,10 @@
       <button type="button" data-panel="voice"><img src="icons/voice.png" alt="" width="24" height="24"> Voice rooms</button>
       <button type="button" data-panel="playlists"><img src="icons/playlists.png" alt="" width="24" height="24"> Playlists</button>
     </nav>
+    <div class="sync">
+      <label class="switch"><input type="checkbox" id="autosync" checked><i></i><span>Auto sync</span></label>
+      <p class="small">Changes made in Discord show up here by themselves, with a quick refresh of the page. It waits while you have unsaved changes, so nothing you typed is lost.</p>
+    </div>
     <button type="button" class="ghost back" id="back">← All servers</button>
     <nav class="side-links"><a href="home">Home</a><a href="terms">Terms</a><a href="privacy">Privacy</a><a href="https://top.gg/bot/788825559755915284/vote" target="_blank" rel="noopener">⭐ Vote</a></nav>
   </aside>
@@ -417,6 +421,6 @@
 <noscript><div class="card narrow">The dashboard needs JavaScript to work.</div></noscript>
 <footer class="foot"><span>© 2026 MarkBot 2.0</span><nav><a href="home">Home</a><a href="terms">Terms</a><a href="privacy">Privacy</a></nav></footer>
 <script src="clean.js"></script>
-<script src="dashboard.js?v=20261223221530"></script>
+<script src="dashboard.js?v=20261223221701"></script>
 </body>
 </html>

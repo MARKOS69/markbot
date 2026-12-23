@@ -405,3 +405,10 @@ input[type=text],select,textarea{border-radius:11px}
   .foot{padding:16px 14px}
 }
 @media (prefers-reduced-motion:reduce){.sidebar{transition:none!important}}
+
+/* the Auto sync switch at the bottom of the side menu */
+.sync{margin-top:auto;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
+.sync .switch{display:flex;font-size:.95rem;font-weight:700;color:#fff}
+.sync .small{margin:8px 0 0;font-size:.8rem;line-height:1.45;color:var(--dim)}
+.sync+.back{margin-top:0}
+@media (max-width:860px){.sync{margin-top:8px}.sync+.back{margin-top:0}}
