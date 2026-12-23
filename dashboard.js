@@ -2043,6 +2043,53 @@ ame, or the emoji. */
     setStatus('Saved. The bot seems to be offline right now; it will apply this when it is back.');
   }
 
+  // ---- live updates ---------------------------------------------------------------------------
+  // The bot sends the service what changed in Discord every few seconds. While a server is open,
+  // the page asks for it again now and then, so a new channel, a renamed role or a setting changed
+  // with a command shows up without a reload.
+
+  const LIVE_EVERY = 8000;
+  let liveBusy = false;
+
+  /** True while a refresh would get in the visitor's way: unsaved changes, a save on its way, a field in use. */
+  function liveBlocked() {
+    if (document.hidden || !token() || !current || !current.loaded) return true;
+    if ($('view-settings').hidden || !$('savebar').hidden || !$('switch-menu').hidden) return true;
+    if (Object.keys(changes()).length) return true;
+    const active = document.activeElement;
+    return Boolean(active && $('form').contains(active) && /^(INPUT|SELECT|TEXTAREA)$/.test(active.tagName));
+  }
+
+  async function liveCheck() {
+    if (liveBusy || liveBlocked()) return;
+    const id = current.id;
+    const mine = opening;
+    liveBusy = true;
+    try {
+      const data = await api('/api/guild/' + encodeURIComponent(id));
+      // the visitor moved on or started changing things while this was on its way
+      if (mine !== opening || !current || current.id !== id || data.waiting || liveBlocked()) return;
+      const known = seen.get(id);
+      seen.set(id, data);
+      if (known && JSON.stringify(known) === JSON.stringify(data)) return;
+      // redraw in place: same page, same scroll position, the phone menu as it was
+      const x = window.scrollX;
+      const y = window.scrollY;
+      const menu = $('view-settings').classList.contains('menu-open');
+      render(data);
+      setMenu(menu);
+      window.scrollTo(x, y);
+    } catch {
+      // offline or the service is busy: the next round tries again
+    } finally {
+      liveBusy = false;
+    }
+  }
+  setInterval(liveCheck, LIVE_EVERY);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) liveCheck();
+  });
+
   // ---- start ----------------------------------------------------------------------------------
 
   $('login').addEventListener('click', login);
