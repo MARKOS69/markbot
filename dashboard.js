@@ -730,6 +730,8 @@ ame, or the emoji. */
         title: String(entry.title || ''),
         text: String(entry.text || ''),
         roles: Array.isArray(entry.roles) ? entry.roles.map(String) : [],
+        single: entry.single === true,
+        banner: typeof entry.banner === 'string' ? entry.banner : '',
       })),
       limits: data.panelLimits && data.panelLimits.panels ? data.panelLimits : null,
       // playlists, and what was asked for them: { "<name in lower case>": "<new name>" | null (delete) }
@@ -748,6 +750,8 @@ ame, or the emoji. */
         id: channel.id,
         label: '# ' + channel.name,
         group: typeof channel.category === 'string' && channel.category ? channel.category.toUpperCase() : '',
+        // false: the bot cannot see the channel or send messages there (unknown until the bot says)
+        post: channel.post !== false,
       }));
     const keptRoles = settings.voiceRoles && typeof settings.voiceRoles === 'object' ? settings.voiceRoles : {};
     for (const control of current.controls)
@@ -1630,6 +1634,10 @@ ame, or the emoji. */
     return box;
   }
 
+  // said wherever a banner picture can be set
+  const BANNER_HINT =
+    'Best size: 1200 × 400 pixels (3 to 1). Discord shows a banner across the full width of the card, so a wide picture fits best; a tall one makes the card very long.';
+
   /** The button-role panels: a card each, with its channel, title, text and roles. */
   function drawPanels() {
     const box = $('panels');
@@ -1658,8 +1666,22 @@ ame, or the emoji. */
       const channelLabel = make('label', '', 'Posted in');
       const channel = make('select');
       channel.setAttribute('aria-label', 'Channel for panel ' + (index + 1));
-      fill(channel, [], current.textChannels, entry.channel, 'A channel that is private or gone');
+      fill(
+        channel,
+        [],
+        current.textChannels.map((item) =>
+          item.post ? item : { ...item, label: item.label + ' (MarkBot cannot post here)', disabled: true },
+        ),
+        entry.channel,
+        'A channel that is private or gone',
+      );
       channel.addEventListener('change', () => (entry.channel = channel.value));
+      const channelNote = make(
+        'p',
+        'small',
+        'Greyed-out channels are ones MarkBot cannot see or send messages in. Give its role View Channel and Send Messages there, and the channel can be picked a few seconds later.',
+      );
+      channelNote.hidden = current.textChannels.every((item) => item.post);
 
       const titleLabel = make('label', '', 'Heading');
       const title = make('input');
@@ -1701,7 +1723,91 @@ ame, or the emoji. */
                 ? 'has admin or moderation permissions'
                 : 'the panel is full',
       );
-      card.append(head, channelLabel, channel, titleLabel, title, textLabel, text, rolesLabel, roles);
+      // pick one: holding one of the panel's roles at a time
+      const single = make('label', 'switch');
+      const singleInput = make('input');
+      singleInput.type = 'checkbox';
+      singleInput.checked = entry.single;
+      singleInput.addEventListener('change', () => {
+        entry.single = singleInput.checked;
+        drawPreview();
+      });
+      single.append(singleInput, make('i'), make('span', '', 'Members can hold only one of these roles at a time'));
+      const singleNote = make(
+        'p',
+        'small',
+        'Picking another role then swaps it for the one they had. To keep the swap clean, a member has to wait 5 seconds between two changes; only they see that message.',
+      );
+
+      const bannerLabel = make('label', '', 'Banner picture');
+      bannerLabel.append(make('span', 'hint', 'optional: a link to a picture, shown above the heading'));
+      const banner = make('input');
+      banner.type = 'text';
+      banner.maxLength = 400;
+      banner.value = entry.banner;
+      banner.placeholder = 'https://…';
+      banner.autocomplete = 'off';
+      banner.setAttribute('aria-label', 'Banner picture link of panel ' + (index + 1));
+      banner.addEventListener('input', () => {
+        entry.banner = banner.value;
+        drawPreview();
+      });
+      const bannerNote = make('p', 'small', BANNER_HINT);
+
+      // how the panel will look in Discord
+      const previewTitle = make('h3', 'preview-title', 'Preview');
+      const preview = make('div', 'dcard panel-preview');
+      const drawPreview = () => {
+        preview.replaceChildren();
+        const link = entry.banner.trim();
+        if (link) {
+          const ok = /^https:\/\/[^\s]+\.[^\s]+$/.test(link);
+          preview.append(
+            make('div', 'dbanner placeholder' + (ok ? '' : ' bad'), ok ? 'Your banner picture goes here' : 'That link has to start with https://'),
+          );
+        }
+        preview.append(make('h4', '', entry.title.replace(/\s+/g, ' ').trim() || 'Pick your roles'));
+        if (entry.text.trim()) preview.append(richText(entry.text.trim()));
+        const row = make('div', 'dbuttons');
+        for (const id of entry.roles) {
+          const role = current.roles.find((item) => item.id === id);
+          row.append(make('span', 'dbutton', role ? role.name : 'A role that is gone'));
+        }
+        if (!entry.roles.length) row.append(make('span', 'dbutton empty', 'Add a role to get a button'));
+        preview.append(
+          row,
+          make(
+            'small',
+            '',
+            entry.single
+              ? 'Pick one: choosing another swaps it. Press yours again to remove it.'
+              : 'Press a button to get the role. Press it again to remove it.',
+          ),
+        );
+      };
+      title.addEventListener('input', drawPreview);
+      text.addEventListener('input', drawPreview);
+      drawPreview();
+
+      card.append(
+        head,
+        channelLabel,
+        channel,
+        channelNote,
+        titleLabel,
+        title,
+        textLabel,
+        text,
+        rolesLabel,
+        roles,
+        single,
+        singleNote,
+        bannerLabel,
+        banner,
+        bannerNote,
+        previewTitle,
+        preview,
+      );
       box.append(card);
     });
   }
@@ -1945,6 +2051,8 @@ ame, or the emoji. */
             title: entry.title.replace(/\s+/g, ' ').trim(),
             text: entry.text.trim(),
             roles: [...entry.roles],
+            single: entry.single === true,
+            banner: entry.banner.trim(),
           }))
         : [],
       playlistEdits: current ? { ...current.edits } : {},
@@ -2026,9 +2134,33 @@ ame, or the emoji. */
         const data = await api('/api/guild/' + encodeURIComponent(id));
         if (!data.waiting) {
           seen.set(id, data);
+          // the bot checks everything again and leaves out what it cannot do: compare what was
+          // asked for the role panels with what the server has now
+          const panelKey = (list) =>
+            JSON.stringify(
+              (list || []).map(({ channel, title, text, roles, single, banner }) => {
+                let link = banner || '';
+                try {
+                  if (link) link = new URL(link).href; // as the service writes it
+                } catch {
+                  // not a link: compared as typed
+                }
+                return [channel, title, text, roles, single === true, link];
+              }),
+            );
+          const refused =
+            changed.rolePanels !== undefined &&
+            panelKey(changed.rolePanels) !== panelKey((data.guild.settings || {}).rolePanels);
           if (!Object.keys(changes()).length) {
             render(data);
             $('savebar').hidden = false;
+          }
+          if (refused) {
+            setStatus(
+              'Saved, but MarkBot could not apply a change to a role panel. It needs View Channel and Send Messages in the chosen channel, and Manage Roles. The page shows what is in Discord now.',
+              'bad',
+            );
+            return;
           }
           setStatus('Saved and applied ✓', 'good');
           setTimeout(() => {
@@ -2155,6 +2287,8 @@ ame, or the emoji. */
       title: 'Pick your roles',
       text: '',
       roles: [],
+      single: false,
+      banner: '',
     });
     drawPanels();
     touched();

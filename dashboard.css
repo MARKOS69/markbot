@@ -412,3 +412,13 @@ input[type=text],select,textarea{border-radius:11px}
 .sync .small{margin:8px 0 0;font-size:.8rem;line-height:1.45;color:var(--dim)}
 .sync+.back{margin-top:0}
 @media (max-width:860px){.sync{margin-top:8px}.sync+.back{margin-top:0}}
+
+/* role panel preview */
+.panel-preview{border-left-color:var(--blurple)}
+.panel-preview h4{margin:0 0 6px;font-size:1.25rem;color:#fff;overflow-wrap:anywhere}
+.dbanner.placeholder{display:flex;align-items:center;justify-content:center;color:#8f96b3;font-size:.9rem;border:1px dashed #3a3d52;background:#1a1c28}
+.dbanner.placeholder.bad{color:#ff9c9e;border-color:#a12d2f}
+.dbuttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #3a3d52}
+.dbutton{background:#3a3d4a;color:#fff;border-radius:8px;padding:6px 14px;font-size:.9rem;font-weight:600}
+.dbutton.empty{background:none;border:1px dashed #3a3d52;color:#8f96b3;font-weight:400}
+.panel-card .switch{margin-top:20px}
