@@ -25,7 +25,7 @@
   const INVITE =
     'https://discord.com/api/oauth2/authorize?client_id=' +
     CLIENT_ID +
-    '&permissions=1379073912566&scope=applications.commands%20bot';
+    '&permissions=1464973258486&scope=applications.commands%20bot';
   const TEXT = [0, 5];
   const VOICE = [2, 13];
 
@@ -2329,6 +2329,12 @@ ame, or the emoji. */
       element.addEventListener('input', () => onInput(element.value));
       return element;
     };
+    const fold = (title, open, classes) => {
+      const element = make('details', classes || 'more');
+      element.open = open;
+      element.append(make('summary', '', title));
+      return element;
+    };
     const area = (value, rows, most, placeholder, name, onInput) => {
       const element = make('textarea');
       element.rows = rows;
@@ -2385,15 +2391,19 @@ ame, or the emoji. */
           drawPreview();
         }),
         count,
-        field('Pictures', 'optional: one link per line, up to ' + POST_MOST.images),
+      );
+      const pictures = fold('Pictures for this section', Boolean(part.images.trim()));
+      pictures.append(
+        field('Picture links', 'one link per line, up to ' + POST_MOST.images),
         area(part.images, 2, 1700, 'https://…', 'Picture links of section ' + (index + 1), (value) => {
           part.images = value;
           drawPreview();
         }),
       );
+      card.append(pictures);
       main.append(card);
     });
-    const add = make('button', 'ghost add', '+ Add a section');
+    const add = make('button', 'ghost add', '+ Add another section');
     add.type = 'button';
     add.hidden = post.sections.length >= POST_MOST.sections;
     add.addEventListener('click', () => {
@@ -2403,7 +2413,11 @@ ame, or the emoji. */
     main.append(add);
 
     // ---- pictures and layout
-    const look = make('div', 'card fields');
+    const look = fold(
+      'Banner, pictures and layout',
+      Boolean(post.banner.trim() || post.extra.trim() || post.imagesAt !== 'under' || post.layout !== 'one'),
+      'card fields more',
+    );
     const where = make('select');
     where.setAttribute('aria-label', 'Where the pictures of a section go');
     where.append(option('under', 'Right under the text of their section'), option('bottom', 'All together at the end of the post'));
@@ -2421,7 +2435,6 @@ ame, or the emoji. */
       drawPreview();
     });
     look.append(
-      make('h2', 'card-title', 'Pictures and layout'),
       field('Banner picture', 'optional: a link, shown once at the very top'),
       input(post.banner, 400, 'https://…', 'Banner picture link', (value) => {
         post.banner = value;
@@ -2447,7 +2460,7 @@ ame, or the emoji. */
     main.append(look);
 
     // ---- ping buttons
-    const pingCard = make('div', 'card fields');
+    const pingCard = fold('"Ping me" buttons', Boolean(post.notify), 'card fields more');
     const notify = make('select');
     notify.setAttribute('aria-label', 'Role for the Ping me buttons');
     notify.append(option('', 'No buttons'));
@@ -2460,7 +2473,6 @@ ame, or the emoji. */
       drawPost(kind);
     });
     pingCard.append(
-      make('h2', 'card-title', '"Ping me" buttons'),
       field('Role the buttons give and take'),
       notify,
       make(
@@ -2525,7 +2537,6 @@ ame, or the emoji. */
       go,
       note,
     );
-    main.append(sendCard);
 
     // ---- the preview
     const preview = make('div', 'post-preview');
@@ -2585,6 +2596,7 @@ ame, or the emoji. */
       make('h2', 'group-title', 'Preview'),
       preview,
       make('p', 'small', 'Pictures show as boxes here: the page does not load pictures from other sites. In Discord they are shown in full.'),
+      sendCard,
     );
     box.append(split);
   }

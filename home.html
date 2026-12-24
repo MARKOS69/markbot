@@ -6,7 +6,7 @@
 <!-- Only this site's own script, styles and pictures may load. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="MarkBot 2.0 is a free Discord bot with music, join-to-create voice rooms, welcome cards, moderation, button roles, levels and 90+ slash commands, with a web dashboard for every server.">
+<meta name="description" content="MarkBot 2.0 is a free Discord bot with music, join-to-create voice rooms, welcome cards, moderation, role menus, tickets, giveaways, levels, alerts and announcements, with a web dashboard for every server.">
 <link rel="icon" type="image/png" href="markbot-icon.png">
 <title>MarkBot 2.0 – a free Discord bot</title>
 <link rel="stylesheet" href="home.css?v=4">
@@ -22,16 +22,16 @@
     <a href="privacy">Privacy</a>
     <a href="https://top.gg/bot/788825559755915284/vote" target="_blank" rel="noopener">Vote</a>
   </nav>
-  <a class="button primary small" href="https://discord.com/api/oauth2/authorize?client_id=788825559755915284&amp;permissions=1379073912566&amp;scope=applications.commands%20bot" target="_blank" rel="noopener">Add to Discord</a>
+  <a class="button primary small" href="https://discord.com/api/oauth2/authorize?client_id=788825559755915284&amp;permissions=1464973258486&amp;scope=applications.commands%20bot" target="_blank" rel="noopener">Add to Discord</a>
 </header>
 
 <main>
   <section class="hero">
     <div class="pitch">
       <h1>One bot that greets, plays music, hands out levels and keeps order.</h1>
-      <p class="lead">MarkBot 2.0 welcomes new members with a card, plays music, gives everyone their own voice room, runs levels and roles, and keeps a mod log. You set it up in Discord or on the web dashboard.</p>
+      <p class="lead">MarkBot 2.0 welcomes new members with a card, plays music, gives everyone their own voice room, runs levels, role menus, tickets and giveaways, and keeps a mod log. You set it up in Discord or on the web dashboard.</p>
       <div class="actions">
-        <a class="button primary" href="https://discord.com/api/oauth2/authorize?client_id=788825559755915284&amp;permissions=1379073912566&amp;scope=applications.commands%20bot" target="_blank" rel="noopener">Add to Discord</a>
+        <a class="button primary" href="https://discord.com/api/oauth2/authorize?client_id=788825559755915284&amp;permissions=1464973258486&amp;scope=applications.commands%20bot" target="_blank" rel="noopener">Add to Discord</a>
         <a class="button" href="dashboard">Open the dashboard</a>
       </div>
       <p class="promise">Free, with no paid tier. It cannot read your messages.</p>
@@ -85,10 +85,15 @@
       <li><img src="icons/music.png" alt="" width="48" height="48"><div><h3>Music</h3><p>Songs, playlists and live streams from a search or a link, with a player card, filters, autoplay, lyrics and a DJ role.</p><code>/play</code></div></li>
       <li><img src="icons/voice.png" alt="" width="48" height="48"><div><h3>Voice rooms</h3><p>Members join one channel and get a room of their own to rename, lock, hide or limit. It is deleted when everyone leaves.</p><code>/voice</code></div></li>
       <li><img src="icons/levels.png" alt="" width="48" height="48"><div><h3>Levels and reward roles</h3><p>Members earn XP for chatting, with a level card, a leaderboard and roles at the levels you choose. Each server has its own, and it stays off until you turn it on.</p><code>/level</code></div></li>
-      <li><img src="icons/mod.png" alt="" width="48" height="48"><div><h3>Moderation</h3><p>Ban, kick, warn, clear and slowmode, with a mod log channel that notes who did what and why.</p><code>/modlog</code></div></li>
-      <li><img src="icons/buttonroles.png" alt="" width="48" height="48"><div><h3>Button roles</h3><p>Post a message with buttons and let members pick their own roles. One press gives a role, another takes it away.</p><code>/buttonroles</code></div></li>
+      <li><img src="icons/text.png" alt="" width="48" height="48"><div><h3>Rules and announcements</h3><p>Write them once with sections, a banner and pictures. A long post continues in a second message by itself, and "Ping me" buttons let members choose to be notified.</p><code>/announce</code></div></li>
+      <li><img src="icons/buttonroles.png" alt="" width="48" height="48"><div><h3>Role menus</h3><p>Let members pick their own roles from buttons or a drop-down menu, as many as they like or one at a time.</p><code>/buttonroles</code></div></li>
+      <li><img src="icons/mod.png" alt="" width="48" height="48"><div><h3>Moderation</h3><p>Ban, kick, timeout, warn, lock, clear and slowmode, with a mod log that notes who did what and why. Discord's own filters for bad words, spam and invite links switch on with one command.</p><code>/automod</code></div></li>
+      <li><img src="icons/info.png" alt="" width="48" height="48"><div><h3>Tickets</h3><p>A button that opens a private thread between a member and your staff, closed again with one press.</p><code>/tickets</code></div></li>
+      <li><img src="icons/vote.png" alt="" width="48" height="48"><div><h3>Giveaways</h3><p>Members enter with a button, winners are drawn at random when the time is up, and you can draw again.</p><code>/giveaway</code></div></li>
+      <li><img src="icons/features.png" alt="" width="48" height="48"><div><h3>Alerts</h3><p>A message in your channel when a YouTube channel uploads, a Twitch streamer goes live or a Steam game has news.</p><code>/alerts</code></div></li>
+      <li><img src="icons/util.png" alt="" width="48" height="48"><div><h3>Reminders, birthdays and suggestions</h3><p>Members set their own reminders and birthdays and post ideas the server votes on. Managers add timed messages, sticky messages, counter channels and saved answers.</p><code>/remind</code></div></li>
       <li><img src="icons/boost.png" alt="" width="48" height="48"><div><h3>Boost cards</h3><p>A thank-you card when someone boosts the server, in the channel you choose.</p><code>/boostcard</code></div></li>
-      <li><img src="icons/fun.png" alt="" width="48" height="48"><div><h3>Fun and tools</h3><p>Memes, games, image makers, polls, weather, a calculator and text tools, 90+ slash commands in all.</p><code>/help</code></div></li>
+      <li><img src="icons/fun.png" alt="" width="48" height="48"><div><h3>Fun and tools</h3><p>Memes, games, image makers, polls, weather, a calculator and text tools.</p><code>/help</code></div></li>
     </ul>
   </section>
 
@@ -99,7 +104,8 @@
       <ul>
         <li>Write the texts and titles, upload a picture, hide the parts you do not want</li>
         <li>Choose reward roles, XP speed and the colour of the level card</li>
-        <li>Build button-role messages and pick the mod log channel</li>
+        <li>Build role menus, and write rules and announcements with sections and pictures</li>
+        <li>Pick the mod log channel and see who has warnings</li>
         <li>Switch whole parts of the bot on or off for your server</li>
       </ul>
       <a class="button" href="dashboard">Open the dashboard</a>
@@ -120,7 +126,7 @@
     <h2>Ready to try it?</h2>
     <p>Already using it? A vote on top.gg is free, helps other servers find MarkBot, and gives you 2x XP in every server for 12 hours. Run <code>/vote</code> afterwards to start it.</p>
     <div class="actions">
-      <a class="button primary" href="https://discord.com/api/oauth2/authorize?client_id=788825559755915284&amp;permissions=1379073912566&amp;scope=applications.commands%20bot" target="_blank" rel="noopener">Add to Discord</a>
+      <a class="button primary" href="https://discord.com/api/oauth2/authorize?client_id=788825559755915284&amp;permissions=1464973258486&amp;scope=applications.commands%20bot" target="_blank" rel="noopener">Add to Discord</a>
       <a class="button" href="https://top.gg/bot/788825559755915284/vote" target="_blank" rel="noopener">Vote on top.gg</a>
       <a class="button" href="https://discord.gg/GuB7Crp" target="_blank" rel="noopener">Support server</a>
     </div>

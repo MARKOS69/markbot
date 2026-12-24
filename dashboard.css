@@ -439,3 +439,21 @@ input[type=text],select,textarea{border-radius:11px}
 .panel-preview h4+.dbody,.panel-preview .dbody+h4{margin-top:4px}
 
 .dselect{display:block;width:100%;background:#1a1c28;border:1px solid #3a3d52;border-radius:8px;padding:9px 12px;color:#949ba4;font-size:.92rem}
+
+/* parts of a page that stay folded until they are needed */
+details.more{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+details.more>summary{cursor:pointer;font-weight:700;color:#fff;font-size:.95rem;list-style:none;display:flex;align-items:center;gap:10px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"";width:16px;height:16px;flex:none;background:url(icons/chevron.svg) center/16px no-repeat;transform:rotate(-90deg);transition:transform .15s}
+details.more[open]>summary::before{transform:none}
+details.more>summary:hover{color:#c9cdfb}
+details.more[open]>summary{margin-bottom:16px}
+details.card.more{margin-top:0;border-top:1px solid var(--line);padding:18px 28px}
+details.card.more>summary{font-size:1.05rem}
+details.more>label:first-of-type{margin-top:0}
+.split-side .card{margin-top:22px}
+.split-side .card .primary{width:100%;margin-top:16px}
+@media (max-width:860px){details.card.more{padding:16px}}
+
+details.more>summary::before{content:"▸";background:none;transform:none;width:auto;height:auto;color:#a3a9c2;font-size:1rem}
+details.more[open]>summary::before{content:"▾";transform:none}
