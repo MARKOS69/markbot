@@ -36,7 +36,7 @@
     { title: 'Community', ids: [] },
     { title: 'Music and voice', ids: ['music', 'voice'] },
     { title: 'Moderation and tools', ids: ['moderation', 'info', 'util', 'math', 'text'] },
-    { title: 'Fun', ids: ['fun', 'image', 'anime', 'nsfw'] },
+    { title: 'Fun', ids: ['fun', 'economy', 'image', 'anime', 'nsfw'] },
     { title: 'Other', ids: null }, // anything the bot adds later
   ];
   const SETTINGS_OF = {
@@ -46,6 +46,7 @@
     music: 'music',
     voice: 'voice',
     moderation: 'modlog',
+    economy: 'economy',
   };
 
   const $ = (id) => document.getElementById(id);
@@ -437,6 +438,9 @@
     alerts: 'features',
     community: 'fun',
     servertools: 'manager',
+    forms: 'files',
+    safety: 'mod',
+    economy: 'economy',
   };
   /** The square icon of a card or a row: the tile for 
 ame, or the emoji. */
@@ -582,6 +586,8 @@ ame, or the emoji. */
     page('Community', 'Tickets', 'tickets', 'tickets', 'A button that opens a private thread with your staff · /tickets', tools && tools.tickets ? 'On' : null);
     page('Community', 'Alerts', 'alerts', 'alerts', 'YouTube uploads, Twitch streams and Steam news in your channel · /server alerts', tools && count(tools.alerts, 'alert', 'alerts'));
     page('Community', 'Ideas and birthdays', 'community', 'community', 'Suggestions members vote on, and birthday wishes · /suggest, /birthday', tools && (tools.suggestChannel || tools.birthdayChannel) ? 'Active' : null);
+    page('Community', 'Forms and invites', 'forms', 'forms', 'Application forms for your team, and who invited whom · /server form, /server countinvites', tools && ((tools.forms || []).length || tools.invites) ? 'Active' : null);
+    page('Moderation and tools', 'Reports and raids', 'safety', 'safety', 'Members report messages, and a warning when many people join at once · /server reports, /server raid', tools && (tools.reports || tools.raid) ? 'On' : null);
     page('Moderation and tools', 'Filters and counters', 'servertools', 'servertools', "Discord's message filters, counter channels and a Verify button · /server automod", tools && count(tools.counters, 'counter', 'counters'));
     for (const group of GROUPS) {
       const members = (group.ids || [...byId.keys()].filter((id) => !used.has(id)))
@@ -798,6 +804,7 @@ ame, or the emoji. */
         post: channel.post !== false,
         name: String(channel.name || ''),
         news: channel.type === 5, // one of Discord's own announcement channels
+        open: channel.open !== false, // everyone in the server can read it
       }));
     const keptRoles = settings.voiceRoles && typeof settings.voiceRoles === 'object' ? settings.voiceRoles : {};
     for (const control of current.controls)
@@ -2743,7 +2750,7 @@ ame, or the emoji. */
   // These pages do not save settings. Each button asks the bot to run the matching command as you,
   // so the bot makes every check it makes in Discord, and the page shows what the bot answered.
 
-  const TOOL_PAGES = ['custom', 'giveaways', 'tickets', 'alerts', 'timed', 'tags', 'community', 'servertools'];
+  const TOOL_PAGES = ['custom', 'giveaways', 'tickets', 'alerts', 'timed', 'tags', 'community', 'forms', 'economy', 'safety', 'servertools'];
   // the custom message being written or changed on the Custom messages page
   const newCustom = () => ({ id: '', channel: '', title: '', text: '', banner: '', image: '', color: 'blurple' });
   let customDraft = newCustom();
@@ -3311,6 +3318,182 @@ ame, or the emoji. */
           }),
         );
         box.append(ideas, days);
+      }
+
+      if (['forms', 'economy', 'safety'].includes(page) && tools.raid === undefined) {
+        box.append(empty('This page works once the bot has been restarted with its latest update.'));
+        continue;
+      }
+      // a channel only the team can see: the page names those to administrators only
+      const privatePick = (name, selected) => {
+        const element = channelPick(name, selected);
+        for (const item of current.textChannels)
+          if (item.open) for (const choice of element.options) if (choice.value === item.id && choice.value !== selected) choice.disabled = true;
+        return element;
+      };
+      const onlyPrivate = current.textChannels.some((item) => !item.open)
+        ? 'Channels everyone can read are greyed out.'
+        : 'You see no private channel here. Make one, or ask an administrator: this page only names private channels to them.';
+
+      if (page === 'forms') {
+        const list = card('Application forms', 'A card with an Apply button. The answers arrive in a private channel, where members with Manage Roles accept or turn down. Up to 10.');
+        const forms = tools.forms;
+        if (!forms.length) list.append(empty('There are none yet.'));
+        forms.forEach((entry, index) =>
+          list.append(
+            row(
+              entry.name,
+              entry.hidden ? 'In a private channel' : channelName(entry.channel) + ' · answers in ' + channelName(entry.results) + (entry.role ? ' · gives ' + roleName(entry.role) : '') + ' · ' + entry.questions + (entry.questions === 1 ? ' question' : ' questions'),
+              sureButton('Close', 'danger', () => runTool(page, 'form', { action: 'close', number: index + 1 })),
+            ),
+          ),
+        );
+        const form = card('Open a form');
+        const name = text(45, 'Moderator application', 'Name of the form');
+        const words = area(1000, 'We are looking for two more moderators.', 'Text above the Apply button');
+        const questions = [1, 2, 3, 4, 5].map((at) => text(45, at === 1 ? 'Why do you want to join the team?' : '', 'Question ' + at));
+        const where = channelPick('Channel for the Apply button');
+        const results = privatePick('Private channel for the answers');
+        const role = rolePick('Role for people you accept', (item) => item.assignable !== false);
+        form.append(
+          label('What is it for?'), name,
+          label('Text above the button', 'optional'), words,
+          label('Questions', 'one to five, 45 characters each'), ...questions,
+          label('The Apply button goes in'), where,
+          label('Your team gets the answers in'), results, empty(onlyPrivate),
+          label('Role people get when you accept them', 'optional'), role,
+          button('Open the form', 'primary', () => {
+            const asked = questions.map((field) => field.value.trim()).filter(Boolean);
+            if (!need(page, name.value.trim(), 'Give the form a name.') || !need(page, asked.length, 'Write at least one question.')) return;
+            if (!need(page, where.value, 'Pick the channel for the button.') || !need(page, results.value, 'Pick the private channel for the answers.')) return;
+            const options = { action: 'create', name: name.value.trim(), channel: where.value, results: results.value };
+            asked.forEach((question, index) => (options['question' + (index + 1)] = question));
+            if (words.value.trim()) options.text = words.value.trim();
+            if (role.value) options.role = role.value;
+            runTool(page, 'form', options);
+          }),
+        );
+        const invites = card(
+          'Counting invites',
+          tools.invites
+            ? 'On. Members see how many people they invited with /util invites, and the best inviters with show: best inviters. People who leave again and brand-new accounts do not count.'
+            : 'Off. Turn it on and members can see how many people they invited, and who invited the most.',
+        );
+        const switches = make('div', 'pills tool-actions');
+        if (tools.invites)
+          switches.append(
+            sureButton('Start again from zero', 'ghost', () => runTool(page, 'countinvites', { action: 'reset' })),
+            sureButton('Turn off', 'danger', () => runTool(page, 'countinvites', { action: 'off' })),
+          );
+        else switches.append(button('Count invites', 'primary', () => runTool(page, 'countinvites', { action: 'on' })));
+        invites.append(switches);
+        box.append(list, form, invites);
+      }
+
+      if (page === 'economy') {
+        const own = tools.coin || {};
+        const look = card('Your own coin', 'Only the look changes: everyone keeps the same wallet in every server. Coins can never be bought with real money.');
+        look.append(
+          row(own.name || 'MarkCoins', /^</.test(own.emoji || '') ? 'With one of your server\'s emojis' : own.emoji ? 'With ' + own.emoji : 'With MarkBot\'s own coin', ...(own.name || own.emoji ? [button('Back to MarkCoins', 'ghost', () => runTool(page, 'coin', { action: 'reset' }))] : [])),
+        );
+        const emoji = text(60, '🥷 or :name: of a server emoji', 'Emoji of the coin');
+        const name = text(24, 'Shurikens', 'Name of the coins');
+        look.append(
+          label('Emoji', 'an ordinary one, or the name of one of your server\'s'), emoji,
+          label('What the coins are called'), name,
+          button('Save the coin', 'primary', () => {
+            if (!need(page, emoji.value.trim() || name.value.trim(), 'Fill in an emoji or a name.')) return;
+            const options = {};
+            if (emoji.value.trim()) options.emoji = emoji.value.trim();
+            if (name.value.trim()) options.name = name.value.trim();
+            runTool(page, 'coin', options);
+          }),
+        );
+        const what = card('What members can do', 'Switch the whole economy off on the Modules page.');
+        for (const [title, about] of [
+          ['/eco daily, /eco work', 'Coins every day, and jobs from dog walker to astronaut'],
+          ['/eco fish, hunt, dig, scavenge', 'Finds from old boots to dinosaur skulls'],
+          ['/eco shop, buy, sell, use, inventory', 'Tools, lucky clovers, mystery boxes and things to show off'],
+          ['/eco pet', 'Six pets to feed, play with and get presents from'],
+          ['/eco rob, bet, give, bank', 'Steal, gamble, share, and keep coins safe'],
+          ['/eco balance, rich, quests', 'The wallet, the richest members and three tasks a day'],
+        ])
+          what.append(row(title, about));
+        box.append(look, what);
+      }
+
+      if (page === 'safety') {
+        const reports = card(
+          'Reports',
+          tools.reports
+            ? 'On. Reports go to ' + channelName(tools.reports.channel) + (tools.reports.role ? ' and ping ' + roleName(tools.reports.role) : '') + '. Members right-click a message, then Apps, then Report to moderators.'
+            : 'Off. Turn them on and members can right-click a message and report it to your team.',
+        );
+        const reportWhere = privatePick('Private channel for reports', tools.reports ? tools.reports.channel : '');
+        const reportRole = rolePick('Role to ping with every report', () => true, tools.reports ? tools.reports.role : '');
+        const reportActions = make('div', 'pills tool-actions');
+        reportActions.append(
+          button(tools.reports ? 'Save' : 'Turn reports on', 'primary', () => {
+            if (!need(page, reportWhere.value, 'Pick a private channel.')) return;
+            const options = { action: 'set', channel: reportWhere.value };
+            if (reportRole.value) options.role = reportRole.value;
+            runTool(page, 'reports', options);
+          }),
+        );
+        if (tools.reports) reportActions.append(button('Turn off', 'danger', () => runTool(page, 'reports', { action: 'off' })));
+        reports.append(
+          label('Reports go to'), reportWhere, empty(onlyPrivate),
+          label('Role to ping', 'optional'), reportRole,
+          empty('Nobody can flood you: one report a minute, 5 an hour and 10 a day for each person.'),
+          reportActions,
+        );
+
+        const raid = tools.raid;
+        const guard = card('Raid protection', raid ? 'On. Your team is warned when many people join within a minute.' : 'Off. Turn it on to be warned when many people join within a minute.');
+        const guardWhere = channelPick('Channel for raid warnings', raid ? raid.channel : '');
+        const joins = pick('Joins within a minute that count as a raid', [5, 10, 15, 20, 30, 50, 100].map((many) => [String(many), many + ' people']), '10');
+        if (raid && ![...joins.options].some((choice) => choice.value === String(raid.joins))) joins.append(option(String(raid.joins), raid.joins + ' people'));
+        if (raid) joins.value = String(raid.joins);
+        const invites = pick('What happens to invites', [['pause', 'Pause them for an hour'], ['leave open', 'Leave them open']], raid && !raid.pause ? 'leave open' : 'pause');
+        const age = pick('How old an account has to be', [['0', 'Do not check'], ...[1, 3, 7, 14, 30, 60, 90].map((days) => [String(days), days + (days === 1 ? ' day' : ' days')])], '0');
+        if (raid && ![...age.options].some((choice) => choice.value === String(raid.age))) age.append(option(String(raid.age), raid.age + ' days'));
+        if (raid) age.value = String(raid.age);
+        const young = pick('What happens to accounts that are too new', [['warn us', 'Warn us'], ['kick them', 'Kick them, and tell them when they can join']], raid && raid.kick ? 'kick them' : 'warn us');
+        const guardActions = make('div', 'pills tool-actions');
+        guardActions.append(
+          button(raid ? 'Save' : 'Turn raid protection on', 'primary', () => {
+            if (!need(page, guardWhere.value, 'Pick the channel for the warnings.')) return;
+            runTool(page, 'raid', { action: 'on', channel: guardWhere.value, joins: Number(joins.value), invites: invites.value, account_age: Number(age.value), new_accounts: young.value });
+          }),
+        );
+        if (raid) guardActions.append(button('Turn off', 'danger', () => runTool(page, 'raid', { action: 'off' })));
+        guard.append(
+          label('Warnings go to'), guardWhere,
+          label('It is a raid when this many join in a minute'), joins,
+          label('Invites during a raid'), invites,
+          label('How old a new member\'s account has to be'), age,
+          label('Accounts that are newer'), young,
+          guardActions,
+        );
+        box.append(reports, guard);
+
+        // only once Discord lets the bot read messages
+        if (tools.canLog) {
+          const log = tools.msgLog;
+          const messages = card('Message log', log ? 'On. Deleted' + (log.edits === false ? '' : ' and edited') + ' messages go to ' + channelName(log.channel) + '.' : 'Off. Turn it on to see deleted and edited messages in a private channel. Tell your members about it, for example in your rules.');
+          const logWhere = privatePick('Private channel for the message log', log ? log.channel : '');
+          const edits = pick('Edited messages', [['yes', 'Log them too'], ['no', 'Only deleted messages']], log && log.edits === false ? 'no' : 'yes');
+          const hidden = pick('Private channels', [['no', 'Leave them out'], ['yes', 'Log them too (administrators only)']], log && log.hidden ? 'yes' : 'no');
+          const logActions = make('div', 'pills tool-actions');
+          logActions.append(
+            button(log ? 'Save' : 'Turn the log on', 'primary', () => {
+              if (need(page, logWhere.value, 'Pick a private channel.')) runTool(page, 'messagelog', { action: 'on', channel: logWhere.value, edits: edits.value, private_channels: hidden.value });
+            }),
+          );
+          if (log) logActions.append(button('Turn off', 'danger', () => runTool(page, 'messagelog', { action: 'off' })));
+          messages.append(label('The log goes to'), logWhere, empty(onlyPrivate), label('Edited messages'), edits, label('Private channels'), hidden, logActions);
+          box.append(messages);
+        }
       }
 
       if (page === 'servertools') {

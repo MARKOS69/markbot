@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Dashboard – MarkBot 2.0</title>
 <link rel="icon" type="image/png" href="markbot-icon.png">
-<link rel="stylesheet" href="dashboard.css?v=20261224083333">
+<link rel="stylesheet" href="dashboard.css?v=20261224150000">
 </head>
 <body>
 
@@ -90,7 +90,10 @@
       <button type="button" data-panel="tickets"><img src="icons/info.png" alt="" width="24" height="24"> Tickets</button>
       <button type="button" data-panel="alerts"><img src="icons/features.png" alt="" width="24" height="24"> Alerts</button>
       <button type="button" data-panel="community"><img src="icons/fun.png" alt="" width="24" height="24"> Ideas and birthdays</button>
+      <button type="button" data-panel="forms"><img src="icons/files.png" alt="" width="24" height="24"> Forms and invites</button>
+      <button type="button" data-panel="economy"><img src="icons/economy.png" alt="" width="24" height="24"> Economy</button>
       <div class="nav-title">Moderation</div>
+      <button type="button" data-panel="safety"><img src="icons/mod.png" alt="" width="24" height="24"> Reports and raids</button>
       <button type="button" data-panel="servertools"><img src="icons/manager.png" alt="" width="24" height="24"> Filters and counters</button>
       <button type="button" data-panel="modlog"><img src="icons/modlog.png" alt="" width="24" height="24"> Mod log</button>
       <button type="button" data-panel="warnings"><img src="icons/warnings.png" alt="" width="24" height="24"> Warnings</button>
@@ -104,7 +107,7 @@
       <p class="small">Changes made in Discord show up here by themselves, with a quick refresh of the page. It waits while you have unsaved changes, so nothing you typed is lost.</p>
     </div>
     <button type="button" class="ghost back" id="back">← All servers</button>
-    <nav class="side-links"><a href="home">Home</a><a href="terms">Terms</a><a href="privacy">Privacy</a><a href="https://top.gg/bot/788825559755915284/vote" target="_blank" rel="noopener">⭐ Vote</a></nav>
+    <nav class="side-links"><a href="home">Home</a><a href="commands">Commands</a><a href="terms">Terms</a><a href="privacy">Privacy</a><a href="https://top.gg/bot/788825559755915284/vote" target="_blank" rel="noopener">⭐ Vote</a></nav>
   </aside>
 
   <form class="content" id="form" novalidate>
@@ -427,6 +430,27 @@
       <p class="tool-status" id="status-community" role="status" hidden></p>
       <div id="tool-community"></div>
     </section>
+    <section data-panel="forms" hidden>
+      <h1 class="page-title"><img src="icons/files.png" alt="" width="44" height="44">Forms and invites</h1>
+      <p class="lead">Application forms your team answers with one press, and a count of who invited whom. In Discord: <code>/server form</code>, <code>/server countinvites</code> and <code>/util invites</code>.</p>
+      <p class="tool-status" id="status-forms" role="status" hidden></p>
+      <div id="tool-forms"></div>
+    </section>
+
+    <section data-panel="economy" hidden>
+      <h1 class="page-title"><img src="icons/economy.png" alt="" width="44" height="44">Economy</h1>
+      <p class="lead">Coins, jobs, fishing, a shop and pets for your members. Give the coins your own look here. In Discord: <code>/eco</code> and <code>/server coin</code>.</p>
+      <p class="tool-status" id="status-economy" role="status" hidden></p>
+      <div id="tool-economy"></div>
+    </section>
+
+    <section data-panel="safety" hidden>
+      <h1 class="page-title"><img src="icons/mod.png" alt="" width="44" height="44">Reports and raids</h1>
+      <p class="lead">Members report messages to your team, and you are warned when many people join at once. In Discord: <code>/server reports</code> and <code>/server raid</code>.</p>
+      <p class="tool-status" id="status-safety" role="status" hidden></p>
+      <div id="tool-safety"></div>
+    </section>
+
     <section data-panel="servertools" hidden>
       <h1 class="page-title"><img src="icons/manager.png" alt="" width="44" height="44">Filters and counters</h1>
       <p class="lead">Discord's own message filters, counter channels and a Verify button. In Discord: <code>/server automod</code>, <code>/server statchannel</code> and <code>/server verify</code>.</p>
@@ -495,6 +519,6 @@
 <noscript><div class="card narrow">The dashboard needs JavaScript to work.</div></noscript>
 <footer class="foot"><span>© 2026 MarkBot 2.0</span><nav><a href="home">Home</a><a href="terms">Terms</a><a href="privacy">Privacy</a></nav></footer>
 <script src="clean.js"></script>
-<script src="dashboard.js?v=20261224083333"></script>
+<script src="dashboard.js?v=20261224150000"></script>
 </body>
 </html>

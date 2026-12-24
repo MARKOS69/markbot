@@ -104,3 +104,23 @@ footer a:hover{color:#fff}
   .topbar{justify-content:space-between}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button{transition:none}}
+
+/* the page with all commands */
+.commands{padding-top:56px}
+.commands h1{font-size:clamp(2rem,4vw,3rem);line-height:1.1;letter-spacing:-.02em;font-weight:800}
+.commands .lead{margin:16px 0 24px;max-width:46em}
+.commands em{font-style:normal;font-size:.8rem;font-weight:600;color:#ffd9a0;background:rgba(240,136,62,.16);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.commands input{display:block;width:100%;max-width:560px;font:inherit;color:#fff;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 18px}
+.commands input:focus-visible{outline:2px solid #9db0ff;outline-offset:2px}
+.jump{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:20px}
+.jump a{color:var(--dim);font-size:.95rem;text-underline-offset:4px}
+.jump a:hover{color:#fff}
+main.commands>.command-group{padding-top:48px;scroll-margin-top:40px}
+.command-group h2{display:flex;align-items:center;gap:12px;font-size:1.5rem;margin-bottom:14px}
+.command-group h2 small{font-size:1rem;font-weight:600;color:var(--dim)}
+.command-group ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:0 40px}
+.command-group li{display:grid;grid-template-columns:minmax(150px,auto) minmax(0,1fr);gap:4px 16px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
+.command-group li code{justify-self:start;white-space:nowrap}
+.command-group li span{color:#c9cde0;font-size:.95rem;line-height:1.45}
+[hidden]{display:none!important}
+@media (max-width:560px){.command-group li{grid-template-columns:1fr}}

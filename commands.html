@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Only this site's own scripts, styles and pictures may load. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Every command of MarkBot 2.0, the free Discord bot: economy, games, music, moderation, server setup and more, with what each one does.">
+<link rel="icon" type="image/png" href="markbot-icon.png">
+<title>Commands – MarkBot 2.0</title>
+<link rel="stylesheet" href="home.css?v=5">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="home"><img src="markbot-icon.png" alt="" width="36" height="36"><span>MarkBot <b>2.0</b></span></a>
+  <nav>
+    <a href="home">Home</a>
+    <a href="commands">Commands</a>
+    <a href="dashboard">Dashboard</a>
+    <a href="terms">Terms</a>
+    <a href="privacy">Privacy</a>
+  </nav>
+  <a class="button primary small" href="https://discord.com/oauth2/authorize?client_id=788825559755915284&amp;permissions=1464973258486&amp;scope=applications.commands%20bot" target="_blank" rel="noopener">Add to Discord</a>
+</header>
+
+<main class="commands">
+  <h1>All 248 commands</h1>
+  <p class="lead">Type <code>/</code> in Discord and pick one, or mention the bot: <code>@MarkBot help</code>. A label such as <em>Ban Members</em> is the Discord permission a command needs.</p>
+  <input type="search" id="search" placeholder="Search, for example: ban, pet, playlist" aria-label="Search the commands" autocomplete="off" maxlength="60">
+  <nav class="jump" id="jump" aria-label="Categories"><a href="#economy">Economy</a><a href="#fun">Games and fun</a><a href="#music">Music</a><a href="#util">Tools for everyone</a><a href="#moderation">Moderation</a><a href="#manager">Server setup</a><a href="#info">Information</a><a href="#image">Images and memes</a><a href="#anime">Anime</a><a href="#text">Text</a><a href="#animated-text">Animated text</a><a href="#files">Text to file</a><a href="#math">Math</a></nav>
+  <p id="none" hidden>No command matches that.</p>
+
+  <section class="command-group" id="economy">
+    <h2><img src="icons/economy.png" alt="" width="36" height="36">Economy <small>19</small></h2>
+    <ul>
+      <li><code>/eco balance</code><span>Your wallet, or that of another member</span></li>
+      <li><code>/eco bank</code><span>Put coins in the bank, where nobody can steal them, or take them out</span></li>
+      <li><code>/eco bet</code><span>Bet coins on heads or tails</span></li>
+      <li><code>/eco buy</code><span>Buy something from the shop</span></li>
+      <li><code>/eco daily</code><span>Collect your coins for today; coming back every day pays more</span></li>
+      <li><code>/eco dig</code><span>Dig for gems, bones and old coins</span></li>
+      <li><code>/eco fish</code><span>Go fishing and sell what you catch</span></li>
+      <li><code>/eco give</code><span>Give some of your coins to another member</span></li>
+      <li><code>/eco hunt</code><span>Look for treasures in the woods</span></li>
+      <li><code>/eco inventory</code><span>Everything you own</span></li>
+      <li><code>/eco pet</code><span>Get a pet, feed it and play with it. A happy pet brings you presents</span></li>
+      <li><code>/eco quests</code><span>Three small tasks a day for extra coins</span></li>
+      <li><code>/eco rich</code><span>The richest members of this server</span></li>
+      <li><code>/eco rob</code><span>Try to steal coins another member has on hand. It can go wrong!</span></li>
+      <li><code>/eco scavenge</code><span>Pick one of three places and look for coins there</span></li>
+      <li><code>/eco sell</code><span>Sell what you found, everything at once or one kind</span></li>
+      <li><code>/eco shop</code><span>See what you can buy and buy it with a button</span></li>
+      <li><code>/eco use</code><span>Use something you own: a coffee, a lucky clover or a mystery box</span></li>
+      <li><code>/eco work</code><span>Work a shift: solve a small task and get paid. Better jobs come with time</span></li>
+    </ul>
+  </section>
+
+  <section class="command-group" id="fun">
+    <h2><img src="icons/fun.png" alt="" width="36" height="36">Games and fun <small>25</small></h2>
+    <ul>
+      <li><code>/fun 8ball</code><span>Ask the magic 8-ball a question</span></li>
+      <li><code>/fun age</code><span>How old is someone born in a given year?</span></li>
+      <li><code>/fun blackjack</code><span>Blackjack against me, just for fun: get closer to 21 without going over</span></li>
+      <li><code>/fun catfact</code><span>Get a random fact about cats</span></li>
+      <li><code>/fun choose</code><span>Let the bot pick between two options</span></li>
+      <li><code>/fun coinflip</code><span>Flip one or more coins</span></li>
+      <li><code>/fun connect4</code><span>Four in a row against a friend or against me</span></li>
+      <li><code>/fun gayrate</code><span>Rate how gay something or someone is (for fun)</span></li>
+      <li><code>/fun hangman</code><span>Guess the word letter by letter; everyone in the channel can help</span></li>
+      <li><code>/fun higherlower</code><span>Is the next number higher or lower? See how long your streak gets</span></li>
+      <li><code>/fun howsmart</code><span>Guess the IQ of something or someone (for fun)</span></li>
+      <li><code>/fun memory</code><span>Find the eight pairs of pictures in as few turns as you can</span></li>
+      <li><code>/fun minesweeper</code><span>Minesweeper: tap the squares open and stay away from the mines</span></li>
+      <li><code>/fun rate</code><span>Rate something out of 10</span></li>
+      <li><code>/fun roll</code><span>Roll one or more dice</span></li>
+      <li><code>/fun rps</code><span>Play rock paper scissors</span></li>
+      <li><code>/fun score</code><span>Get a random exam score</span></li>
+      <li><code>/fun ship</code><span>Calculate the love between two names</span></li>
+      <li><code>/fun slot</code><span>Play the slot machine</span></li>
+      <li><code>/fun throw</code><span>Throw something at a target</span></li>
+      <li><code>/fun tictactoe</code><span>Tic-tac-toe against a friend or against me</span></li>
+      <li><code>/fun trivia</code><span>A quiz for the whole channel: the first right answer gets the point</span></li>
+      <li><code>/fun truthordare</code><span>Truth or dare: everyone in the channel can take a turn</span></li>
+      <li><code>/fun wordguess</code><span>Find the secret five-letter word in six tries</span></li>
+      <li><code>/fun wouldyourather</code><span>Would you rather…? Everyone in the channel can vote</span></li>
+    </ul>
+  </section>
+
+  <section class="command-group" id="music">
+    <h2><img src="icons/music.png" alt="" width="36" height="36">Music <small>23</small></h2>
+    <ul>
+      <li><code>/music autoplay</code><span>Keep playing similar songs when the queue runs out (kept for this server)</span></li>
+      <li><code>/music clearqueue</code><span>Remove every waiting song, but keep the current one playing</span></li>
+      <li><code>/music dj</code><span>Choose a DJ role, and whether music is for DJs only <em>Manage Server</em></span></li>
+      <li><code>/music filter</code><span>Change how the music sounds: bass boost, nightcore, vaporwave or 8D</span></li>
+      <li><code>/music join</code><span>Bring the bot into your voice channel; it leaves if nothing is played</span></li>
+      <li><code>/music loop</code><span>Repeat the current song or the whole queue</span></li>
+      <li><code>/music lyrics</code><span>Show the lyrics of the song that is playing, or of any song you name</span></li>
+      <li><code>/music move</code><span>Move a song to another place in the queue</span></li>
+      <li><code>/music musicchannel</code><span>Limit the music to one voice channel (by default it can join any channel) <em>Manage Server</em></span></li>
+      <li><code>/music playlist</code><span>Save the queue as a playlist for this server, and play it again later</span></li>
+      <li><code>/music playnext</code><span>Add a song to the front of the queue, so it plays next</span></li>
+      <li><code>/music remove</code><span>Remove a song from the queue</span></li>
+      <li><code>/music search</code><span>Search YouTube and pick which result to play</span></li>
+      <li><code>/music seek</code><span>Jump to a point in the current song</span></li>
+      <li><code>/music shuffle</code><span>Shuffle the songs waiting in the queue</span></li>
+      <li><code>/music skipto</code><span>Jump to a song in the queue, skipping the ones before it</span></li>
+      <li><code>/nowplaying</code><span>Bring the player card (song, progress, buttons) back to the bottom of the chat</span></li>
+      <li><code>/pause</code><span>Pause the music</span></li>
+      <li><code>/play</code><span>Play a song in your voice channel (name, or YouTube / Spotify / SoundCloud link)</span></li>
+      <li><code>/queue</code><span>Show the songs waiting to be played</span></li>
+      <li><code>/resume</code><span>Continue the paused music</span></li>
+      <li><code>/skip</code><span>Skip the song that is playing (other listeners vote)</span></li>
+      <li><code>/stop</code><span>Stop the music, clear the queue and leave the voice channel</span></li>
+    </ul>
+  </section>
+
+  <section class="command-group" id="util">
+    <h2><img src="icons/util.png" alt="" width="36" height="36">Tools for everyone <small>25</small></h2>
+    <ul>
+      <li><code>/birthday</code><span>Save your birthday (day and month) so this server can wish you a happy one</span></li>
+      <li><code>/feedback</code><span>Send feedback or a bug report to the bot owner</span></li>
+      <li><code>/help</code><span>Show the list of commands</span></li>
+      <li><code>/invite</code><span>Get the link to invite the bot</span></li>
+      <li><code>/leaderboard</code><span>The members with the most XP in this server</span></li>
+      <li><code>/level</code><span>Show your level card in this server, or someone else's</span></li>
+      <li><code>/ping</code><span>Check the bot's latency</span></li>
+      <li><code>/poll</code><span>Start a yes/no poll with vote buttons</span></li>
+      <li><code>/privacy</code><span>Choose whether the bot may show your status and answer your mentions</span></li>
+      <li><code>/remind</code><span>Set a reminder for yourself, or see and cancel the ones you have</span></li>
+      <li><code>/suggest</code><span>Post an idea for this server; members vote on it with buttons</span></li>
+      <li><code>/tag</code><span>Show one of this server's saved answers (managers can add and remove them)</span></li>
+      <li><code>/util afk</code><span>Say you are away: I tell people who mention you, until you write again</span></li>
+      <li><code>/util discrim</code><span>Find members of this server by their 4-digit tag</span></li>
+      <li><code>/util emoji</code><span>Show a custom emoji of this server in full size</span></li>
+      <li><code>/util emojilist</code><span>List the custom emojis of this server</span></li>
+      <li><code>/util google</code><span>Get a Google search link</span></li>
+      <li><code>/util invites</code><span>How many people you invited to this server, or the best inviters</span></li>
+      <li><code>/util map</code><span>Get a map link for a place</span></li>
+      <li><code>/util roman</code><span>Convert a number to Roman numerals</span></li>
+      <li><code>/util users</code><span>Find members of this server by name</span></li>
+      <li><code>/util youtube</code><span>Get a YouTube search link</span></li>
+      <li><code>/voice</code><span>Join-to-create voice rooms: set them up, or control the room you are in</span></li>
+      <li><code>/vote</code><span>Vote for the bot on top.gg and get 2x XP in every server for 12 hours</span></li>
+      <li><code>/weather</code><span>Show the current weather and forecast for a place</span></li>
+    </ul>
+  </section>
+
+  <section class="command-group" id="moderation">
+    <h2><img src="icons/mod.png" alt="" width="36" height="36">Moderation <small>12</small></h2>
+    <ul>
+      <li><code>/ban</code><span>Ban a member <em>Ban Members</em></span></li>
+      <li><code>/clearwarnings</code><span>Remove all warnings of a member in this server <em>Moderate Members</em></span></li>
+      <li><code>/history</code><span>What happened with a member: warnings, timeouts, kicks and bans, with case numbers <em>Moderate Members</em></span></li>
+      <li><code>/kick</code><span>Kick a member <em>Kick Members</em></span></li>
+      <li><code>/lock</code><span>Lock a channel so members cannot write in it, or unlock it again <em>Manage Channels</em></span></li>
+      <li><code>/note</code><span>Private moderator notes about a member: add one, see them, or remove one <em>Moderate Members</em></span></li>
+      <li><code>/temprole</code><span>Give a member a role that is taken away again after a while <em>Manage Roles</em></span></li>
+      <li><code>/timeout</code><span>Time a member out: they cannot chat, react or join voice until it ends <em>Moderate Members</em></span></li>
+      <li><code>/unban</code><span>Lift a ban, so the person can join again <em>Ban Members</em></span></li>
+      <li><code>/untimeout</code><span>End a member's timeout early <em>Moderate Members</em></span></li>
+      <li><code>/warn</code><span>Warn a member: they get a private message, and the warning is kept on record <em>Moderate Members</em></span></li>
+      <li><code>/warnings</code><span>Show the warnings a member has in this server <em>Moderate Members</em></span></li>
+    </ul>
+  </section>
+
+  <section class="command-group" id="manager">
+    <h2><img src="icons/manager.png" alt="" width="36" height="36">Server setup <small>32</small></h2>
+    <ul>
+      <li><code>/announce</code><span>Send an announcement to a channel <em>Manage Messages</em></span></li>
+      <li><code>/autorole</code><span>Give one or more roles to every new member automatically <em>Manage Roles</em></span></li>
+      <li><code>/banned</code><span>List the users banned from this server <em>Ban Members</em></span></li>
+      <li><code>/buttonroles</code><span>Let members pick their own roles from a message with buttons <em>Manage Roles</em></span></li>
+      <li><code>/clear</code><span>Delete the most recent messages in this channel <em>Manage Messages</em></span></li>
+      <li><code>/features</code><span>Turn parts of the bot on or off in this server (welcome cards, moderation, music...) <em>Manage Server</em></span></li>
+      <li><code>/giveaway</code><span>Run a giveaway: members enter with a button and winners are drawn at random <em>Manage Server</em></span></li>
+      <li><code>/levels</code><span>Levels and XP for chatting: turn them on or off, choose where level-ups are announced <em>Manage Server</em></span></li>
+      <li><code>/manager adminroles</code><span>List the roles that have the Administrator permission</span></li>
+      <li><code>/message</code><span>Have me post a message as a card in a channel, and change or delete it later <em>Manage Messages</em></span></li>
+      <li><code>/quicksetup</code><span>One-time private setup: welcome channel, role for new members, music, voice rooms <em>Manage Server</em></span></li>
+      <li><code>/rolemembers</code><span>List the members that have a role</span></li>
+      <li><code>/roles</code><span>List the roles in this server</span></li>
+      <li><code>/rules</code><span>Write, show or post this server's rules <em>Manage Server</em></span></li>
+      <li><code>/server alerts</code><span>Post a message when a YouTube channel uploads, a Twitch streamer goes live, or a Steam game has news <em>Manage Server</em></span></li>
+      <li><code>/server automod</code><span>Switch Discord's own message filters on or off: bad words, spam, mass mentions, invite links <em>Manage Server</em></span></li>
+      <li><code>/server boostcard</code><span>Thank members who boost the server with a card <em>Manage Server</em></span></li>
+      <li><code>/server botnick</code><span>Change the bot's nickname in this server <em>Manage Nicknames</em></span></li>
+      <li><code>/server coin</code><span>Give the economy your own coin in this server: an emoji and a name <em>Manage Server</em></span></li>
+      <li><code>/server countinvites</code><span>Count who invited whom, for /util invites and its list of best inviters <em>Manage Server</em></span></li>
+      <li><code>/server form</code><span>Application forms: an Apply button, up to 5 questions, and Accept or Turn down for your team <em>Manage Server</em></span></li>
+      <li><code>/server levelroles</code><span>Roles members get when they reach a level <em>Manage Roles</em></span></li>
+      <li><code>/server modlog</code><span>Log bans, kicks, timeouts, cleared messages and slowmode in a channel <em>Manage Server</em></span></li>
+      <li><code>/server raid</code><span>Raid protection: a warning when many people join at once, and a check for new accounts <em>Manage Server</em></span></li>
+      <li><code>/server reports</code><span>Let members report a message to your moderators (right-click it, then Apps) <em>Manage Server</em></span></li>
+      <li><code>/server schedule</code><span>Have a message posted later, or again every hour, day or week <em>Manage Server</em></span></li>
+      <li><code>/server statchannel</code><span>Counter channels: a channel at the top whose name shows the member count and the like <em>Manage Channels</em></span></li>
+      <li><code>/server sticky</code><span>Keep a message at the bottom of a channel: it is posted again after members have written <em>Manage Messages</em></span></li>
+      <li><code>/server verify</code><span>Post a Verify button that gives new members the role that opens the server <em>Manage Roles</em></span></li>
+      <li><code>/slowmode</code><span>Set the slowmode of a channel <em>Manage Channels</em></span></li>
+      <li><code>/tickets</code><span>Set up support tickets: a button that opens a private thread with the staff <em>Manage Server</em></span></li>
+      <li><code>/welcome</code><span>Welcome new members and say goodbye to leaving ones in a channel <em>Manage Server</em></span></li>
+    </ul>
+  </section>
+
+  <section class="command-group" id="info">
+    <h2><img src="icons/info.png" alt="" width="36" height="36">Information <small>19</small></h2>
+    <ul>
+      <li><code>/avatar</code><span>Show a member's avatar</span></li>
+      <li><code>/botinfo</code><span>Show information about the bot</span></li>
+      <li><code>/info admins</code><span>List the administrators of this server (add &quot;bots&quot; for bot admins)</span></li>
+      <li><code>/info botavatar</code><span>The botavatar command</span></li>
+      <li><code>/info channelinfo</code><span>Show information about a channel</span></li>
+      <li><code>/info emojiinfo</code><span>Show information about a custom emoji of this server</span></li>
+      <li><code>/info firstmessage</code><span>Find the first message in a channel</span></li>
+      <li><code>/info joininfo</code><span>Show when a member joined</span></li>
+      <li><code>/info membercount</code><span>Show how many members are in this server</span></li>
+      <li><code>/info newmembers</code><span>Show the members who joined this server most recently</span></li>
+      <li><code>/info oldest</code><span>Show the oldest account in this server</span></li>
+      <li><code>/info playing</code><span>See what this server is playing right now, or who is playing a game</span></li>
+      <li><code>/info privacypolicy</code><span>Show the bot's privacy policy</span></li>
+      <li><code>/info roleinfo</code><span>Show information about a role</span></li>
+      <li><code>/info uptime</code><span>Show how long the bot has been online</span></li>
+      <li><code>/info youngest</code><span>Show the newest account in this server</span></li>
+      <li><code>/serverinfo</code><span>Show information about this server</span></li>
+      <li><code>/staff</code><span>See which administrators and moderators of this server are available right now</span></li>
+      <li><code>/userinfo</code><span>Show information about a member</span></li>
+    </ul>
+  </section>
+
+  <section class="command-group" id="image">
+    <h2><img src="icons/image.png" alt="" width="36" height="36">Images and memes <small>22</small></h2>
+    <ul>
+      <li><code>/cat</code><span>Get a random cat picture</span></li>
+      <li><code>/dog</code><span>Get a random dog picture</span></li>
+      <li><code>/image amongusmeme</code><span>Get a random Among Us meme</span></li>
+      <li><code>/image animememe</code><span>Get a random anime meme</span></li>
+      <li><code>/image bird</code><span>Get a random bird picture</span></li>
+      <li><code>/image blurpify</code><span>Blurpify a member's avatar</span></li>
+      <li><code>/image captcha</code><span>Make a captcha out of a member's avatar</span></li>
+      <li><code>/image cloud</code><span>Get a random cloud picture</span></li>
+      <li><code>/image clyde</code><span>Make Clyde say your text</span></li>
+      <li><code>/image cmm</code><span>Make a &quot;change my mind&quot; image with your text</span></li>
+      <li><code>/image deepfry</code><span>Deep-fry a member's avatar</span></li>
+      <li><code>/image gtameme</code><span>Get a random GTA meme</span></li>
+      <li><code>/image iphone</code><span>Put a member's avatar in an iPhone</span></li>
+      <li><code>/image kannagen</code><span>Make Kanna hold a sign with your text</span></li>
+      <li><code>/image lolice</code><span>Send the lolice after a member's avatar</span></li>
+      <li><code>/image minecraftmeme</code><span>Get a random Minecraft meme</span></li>
+      <li><code>/image nature</code><span>Get a random nature picture</span></li>
+      <li><code>/image tower</code><span>Get a random tower picture</span></li>
+      <li><code>/image trash</code><span>Throw a member's avatar in the trash</span></li>
+      <li><code>/image trumptweet</code><span>Make a Trump tweet with your text</span></li>
+      <li><code>/image tweet</code><span>Make a tweet: a name followed by the message</span></li>
+      <li><code>/meme</code><span>Get a random meme</span></li>
+    </ul>
+  </section>
+
+  <section class="command-group" id="anime">
+    <h2><img src="icons/anime.png" alt="" width="36" height="36">Anime <small>3</small></h2>
+    <ul>
+      <li><code>/anime animegif</code><span>Get a random anime GIF</span></li>
+      <li><code>/anime animegirl</code><span>Get a random anime girl picture</span></li>
+      <li><code>/anime animewallpapers</code><span>Get a random anime wallpaper</span></li>
+    </ul>
+  </section>
+
+  <section class="command-group" id="text">
+    <h2><img src="icons/text.png" alt="" width="36" height="36">Text <small>31</small></h2>
+    <ul>
+      <li><code>/ascii</code><span>Turn text into ASCII art</span></li>
+      <li><code>/embed</code><span>Post your text as a card</span></li>
+      <li><code>/reverse</code><span>Reverse some text</span></li>
+      <li><code>/say</code><span>Make the bot say something</span></li>
+      <li><code>/text alpha</code><span>Write your text in alpha letters</span></li>
+      <li><code>/text caps</code><span>Randomly capitalise your text</span></li>
+      <li><code>/text charcode</code><span>Show the character codes of your text</span></li>
+      <li><code>/text clapify</code><span>Put claps between your words</span></li>
+      <li><code>/text codify</code><span>Put your text in a code block</span></li>
+      <li><code>/text cowsay</code><span>Make a cow say your text</span></li>
+      <li><code>/text cubify</code><span>Write your text as a cube</span></li>
+      <li><code>/text cursive</code><span>Write your text in cursive letters</span></li>
+      <li><code>/text dashify</code><span>Put dashes between your words</span></li>
+      <li><code>/text dollarify</code><span>Put dollar signs between your words</span></li>
+      <li><code>/text emojify</code><span>Write your text with letter emojis</span></li>
+      <li><code>/text encode</code><span>Encode your text as binary (40 characters at most)</span></li>
+      <li><code>/text fancy</code><span>Write your text in fancy letters</span></li>
+      <li><code>/text flip</code><span>Flip your text upside down</span></li>
+      <li><code>/text gemify</code><span>Put gems between your words</span></li>
+      <li><code>/text hashtify</code><span>Put hashtags between your words</span></li>
+      <li><code>/text hexify</code><span>Write your text as hexadecimal</span></li>
+      <li><code>/text morse</code><span>Translate your text to Morse code</span></li>
+      <li><code>/text noify</code><span>Put &quot;no&quot; emojis between your words</span></li>
+      <li><code>/text owoify</code><span>OwO-ify your text</span></li>
+      <li><code>/text plusify</code><span>Put plus signs between your words</span></li>
+      <li><code>/text questionify</code><span>Put question marks between your words</span></li>
+      <li><code>/text slapify</code><span>Put slaps between your words</span></li>
+      <li><code>/text snakesay</code><span>Make a snake say your text</span></li>
+      <li><code>/text sobify</code><span>Put sobbing emojis between your words</span></li>
+      <li><code>/text2 spoil</code><span>Hide every letter of your text behind a spoiler</span></li>
+      <li><code>/text2 tiny</code><span>Write your text in tiny letters</span></li>
+    </ul>
+  </section>
+
+  <section class="command-group" id="animated-text">
+    <h2><img src="icons/animated.png" alt="" width="36" height="36">Animated text <small>11</small></h2>
+    <ul>
+      <li><code>/animated animify</code><span>Animate your text</span></li>
+      <li><code>/animated banify</code><span>Turn your text into ban-hammer emojis</span></li>
+      <li><code>/animated bassify</code><span>Turn your text into bass emojis</span></li>
+      <li><code>/animated coolify</code><span>Turn your text into cool emojis</span></li>
+      <li><code>/animated fidgetify</code><span>Turn your text into fidget spinner emojis</span></li>
+      <li><code>/animated obamify</code><span>Turn your text into Obama emojis</span></li>
+      <li><code>/animated tableflip</code><span>Flip a table (animated)</span></li>
+      <li><code>/animated tableflip2</code><span>Flip a table, another way (animated)</span></li>
+      <li><code>/animated unflip</code><span>Put the table back (animated)</span></li>
+      <li><code>/animated yayify</code><span>Turn your text into yay emojis</span></li>
+      <li><code>/animated yayify2</code><span>Turn your text into yay emojis, second style</span></li>
+    </ul>
+  </section>
+
+  <section class="command-group" id="files">
+    <h2><img src="icons/files.png" alt="" width="36" height="36">Text to file <small>8</small></h2>
+    <ul>
+      <li><code>/file cfile</code><span>Put your text in a .c file</span></li>
+      <li><code>/file cssfile</code><span>Put your text in a .css file</span></li>
+      <li><code>/file htmlfile</code><span>Put your text in a .html file</span></li>
+      <li><code>/file jsfile</code><span>Put your text in a .js file</span></li>
+      <li><code>/file jsonfile</code><span>Put your text in a .json file</span></li>
+      <li><code>/file luafile</code><span>Put your text in a .lua file</span></li>
+      <li><code>/file pyfile</code><span>Put your text in a .py file</span></li>
+      <li><code>/file textfile</code><span>Put your text in a .txt file</span></li>
+    </ul>
+  </section>
+
+  <section class="command-group" id="math">
+    <h2><img src="icons/math.png" alt="" width="36" height="36">Math <small>18</small></h2>
+    <ul>
+      <li><code>/calc</code><span>Calculate an expression or convert units</span></li>
+      <li><code>/math celsius</code><span>Convert a temperature from Celsius</span></li>
+      <li><code>/math cos</code><span>Cosine of a number</span></li>
+      <li><code>/math cubed</code><span>A number to the power of 3</span></li>
+      <li><code>/math cuberoot</code><span>Cube root of a number</span></li>
+      <li><code>/math exponential</code><span>Write a number in exponential notation</span></li>
+      <li><code>/math fahrenheit</code><span>Convert a temperature from Fahrenheit</span></li>
+      <li><code>/math kelvin</code><span>Convert a temperature from Kelvin</span></li>
+      <li><code>/math log</code><span>Logarithm of a number</span></li>
+      <li><code>/math math</code><span>Add, subtract, multiply and divide two numbers</span></li>
+      <li><code>/math odd-even</code><span>Is a number odd or even?</span></li>
+      <li><code>/math percent</code><span>What percentage is one number of another?</span></li>
+      <li><code>/math pi</code><span>Multiply a number by pi</span></li>
+      <li><code>/math power</code><span>One number to the power of another</span></li>
+      <li><code>/math sin</code><span>Sine of a number</span></li>
+      <li><code>/math squared</code><span>A number to the power of 2</span></li>
+      <li><code>/math squareroot</code><span>Square root of a number</span></li>
+      <li><code>/math tan</code><span>Tangent of a number</span></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <span>© 2026 MarkBot 2.0, made by _markos</span>
+  <nav><a href="dashboard">Dashboard</a><a href="terms">Terms of Service</a><a href="privacy">Privacy Policy</a></nav>
+</footer>
+<script src="clean.js"></script>
+<script src="commands.js"></script>
+</body>
+</html>

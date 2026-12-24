@@ -473,7 +473,7 @@ details.more[open]>summary::before{content:"▾";transform:none}
 .card.fields>.tool-row+label,.card.fields>.tool-row+.ghost{margin-top:20px}
 .card.fields>button.primary,.card.fields>.tool-actions{margin-top:20px}
 .tool-actions{gap:10px}
-.content>section[data-panel="timed"],.content>section[data-panel="tags"],.content>section[data-panel="giveaways"],.content>section[data-panel="tickets"],.content>section[data-panel="alerts"],.content>section[data-panel="community"],.content>section[data-panel="servertools"]{max-width:900px}
+.content>section[data-panel="timed"],.content>section[data-panel="tags"],.content>section[data-panel="giveaways"],.content>section[data-panel="tickets"],.content>section[data-panel="alerts"],.content>section[data-panel="community"],.content>section[data-panel="servertools"],.content>section[data-panel="forms"],.content>section[data-panel="economy"],.content>section[data-panel="safety"]{max-width:900px}
 @media (max-width:860px){.tool-row{flex-direction:column;align-items:stretch}.tool-row .pills button{flex:1}}
 
 /* the save bar asks to be dealt with before anything else */
