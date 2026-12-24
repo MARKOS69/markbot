@@ -352,7 +352,25 @@
     select.value = wanted;
   }
 
+  /**
+   * True while there are changes that are neither saved nor discarded. The save bar then draws
+   * attention to itself, and whatever was about to happen (another page, another server) does not.
+   */
+  function unsavedBlocks() {
+    if (!current || !current.loaded || !Object.keys(changes()).length) return false;
+    const bar = $('savebar');
+    bar.hidden = false;
+    setStatus('Careful: you have unsaved changes. Save or discard them first.', 'bad');
+    bar.classList.remove('nudge');
+    void bar.offsetWidth; // so the little shake plays again on every try
+    bar.classList.add('nudge');
+    setMenu(false);
+    return true;
+  }
+
   function showPanel(name) {
+    // like Discord's own settings: no leaving a page with changes that are not saved or discarded
+    if (name !== panel && unsavedBlocks()) return;
     for (const section of $('form').querySelectorAll('section[data-panel]'))
       section.hidden = section.dataset.panel !== name;
     panel = name;
@@ -633,12 +651,7 @@ ame, or the emoji. */
       item.addEventListener('click', () => {
         openMenu(false);
         if (current && entry.id === current.id) return;
-        if (
-          current &&
-          Object.keys(changes()).length &&
-          !window.confirm('Leave this server without saving your changes?')
-        )
-          return;
+        if (unsavedBlocks()) return;
         showSettings(entry.id);
       });
       menu.append(item);
@@ -704,6 +717,7 @@ ame, or the emoji. */
   /** Puts one server's settings on the page. */
   function render(data) {
     $('form').classList.remove('loading');
+    $('savebar').classList.remove('nudge');
     const { guild } = data;
     const settings = guild.settings || {};
     $('modules').replaceChildren(); // the switches of the server shown before
@@ -754,6 +768,8 @@ ame, or the emoji. */
         group: typeof channel.category === 'string' && channel.category ? channel.category.toUpperCase() : '',
         // false: the bot cannot see the channel or send messages there (unknown until the bot says)
         post: channel.post !== false,
+        name: String(channel.name || ''),
+        news: channel.type === 5, // one of Discord's own announcement channels
       }));
     const keptRoles = settings.voiceRoles && typeof settings.voiceRoles === 'object' ? settings.voiceRoles : {};
     for (const control of current.controls)
@@ -910,11 +926,19 @@ ame, or the emoji. */
     drawPanels();
     const keptTarget = lastTarget && lastTarget.id === guild.id ? lastTarget.target : null;
     current.posts = { rules: postState(settings.rulesPost), announce: postState(settings.announcePost) };
-    current.postTarget = keptTarget || { rules: { channel: '', ping: 'none' }, announce: { channel: '', ping: 'none' } };
+    // the channel is picked for you where its name says what it is for; you still press the button
+    const guessed = { rules: guessChannel('rules'), announce: guessChannel('announce') };
+    current.postTarget = keptTarget || {
+      rules: { channel: guessed.rules, ping: 'none', guessed: Boolean(guessed.rules) },
+      announce: { channel: guessed.announce, ping: 'none', guessed: Boolean(guessed.announce) },
+    };
     lastTarget = { id: guild.id, target: current.postTarget };
     current.postSend = null;
     current.postResult = guild.postResult || null;
     for (const kind of POST_KINDS) drawPost(kind);
+    current.tools = guild.tools || null;
+    if (!keptTarget) for (const page of TOOL_PAGES) $('status-' + page).hidden = true;
+    drawTools(!keptTarget);
     drawPlaylists();
     drawPreviews();
     drawControls();
@@ -2125,6 +2149,7 @@ ame, or the emoji. */
   /** Called whenever something on the form changes. */
   function touched(event) {
     if (!current || !current.loaded) return;
+    $('savebar').classList.remove('nudge');
     const dirty = Object.keys(changes()).length > 0;
     $('save').disabled = !dirty;
     $('discard').hidden = !dirty;
@@ -2238,6 +2263,57 @@ ame, or the emoji. */
       .split(/\n/)
       .map((line) => line.trim())
       .filter(Boolean);
+
+  // What rules and announcement channels are usually called, in many languages and in short forms.
+  // Long words also match as the start of a name ("announcements-2"); short ones only as a whole word.
+  const CHANNEL_WORDS = {
+    rules: [
+      'rules', 'rule', 'guidelines', 'regeln', 'regles', 'reglement', 'reglas', 'normas', 'regras', 'regole', 'regolamento',
+      'regels', 'zasady', 'regulamin', 'pravidla', 'pravila', 'правила', 'kurallar', 'kanones', 'κανονες', 'κανονισμοι', 'regler',
+      'saannot', 'szabalyok', 'reguli', 'قوانين', 'חוקים', '规则', '規則', 'ルール', '규칙',
+    ],
+    announce: [
+      'announcements', 'announcement', 'announce', 'annc', 'ann', 'news', 'updates', 'update', 'ankundigungen', 'ankuendigungen',
+      'neuigkeiten', 'annonces', 'annonce', 'actualites', 'anuncios', 'anuncio', 'noticias', 'novedades', 'novidades', 'annunci',
+      'novita', 'aankondigingen', 'nieuws', 'ogloszenia', 'oznameni', 'объявления', 'новости', 'анонсы', 'duyurular', 'duyuru',
+      'anakoinoseis', 'ανακοινωσεις', 'ανακοινωση', 'νεα', 'meddelanden', 'nyheter', 'ilmoitukset', 'bejelentesek', 'anunturi',
+      'إعلانات', 'הודעות', '公告', 'お知らせ', '공지',
+    ],
+  };
+
+  /** The channel that is most likely the server's rules or announcements channel, or '' when none looks like it. */
+  function guessChannel(kind) {
+    if (!current) return '';
+    const words = CHANNEL_WORDS[kind];
+    // without accents and emoji, in lower case: "📢・Ankündigungen" becomes "ankundigungen"
+    const plain = (text) =>
+      String(text)
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    let best = null;
+    let bestScore = 0;
+    for (const channel of current.textChannels) {
+      if (!channel.post) continue;
+      const name = plain(channel.name);
+      const tokens = name.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+      let score = 0;
+      for (const word of words) {
+        if (tokens.includes(word)) score = Math.max(score, 3);
+        else if (word.length >= 5 && tokens.some((token) => token.startsWith(word))) score = Math.max(score, 2);
+        else if (/[^\u0000-\u024f]/.test(word) && name.includes(word)) score = Math.max(score, 2); // scripts without spaces
+      }
+      // Discord's own announcement channels count for announcements even under another name
+      // a channel called just that beats one that only has the word in it ("rules" before "staff-rules")
+      if (score && tokens.length === 1) score += 0.5;
+      if (kind === 'announce' && channel.news) score += 1;
+      if (score > bestScore) {
+        best = channel;
+        bestScore = score;
+      }
+    }
+    return best ? best.id : '';
+  }
 
   /** A saved post as the page edits it. */
   function postState(saved) {
@@ -2521,9 +2597,13 @@ ame, or the emoji. */
       target.channel,
       'A channel that is private or gone',
     );
+    const picked = make('p', 'small', 'MarkBot picked this channel from its name. Change it if it is the wrong one; nothing is posted until you press the button.');
+    picked.hidden = !(target.guessed && target.channel);
     channel.addEventListener('change', (event) => {
       event.stopPropagation(); // where to post is not a setting
       target.channel = channel.value;
+      target.guessed = false;
+      picked.hidden = true;
     });
     const ping = make('select');
     ping.setAttribute('aria-label', 'Who to ping');
@@ -2552,6 +2632,7 @@ ame, or the emoji. */
       make('h2', 'card-title', 'Post it'),
       field('Channel'),
       channel,
+      picked,
       field('Ping'),
       ping,
       make(
@@ -2629,6 +2710,527 @@ ame, or the emoji. */
     box.append(split);
   }
 
+  // ---- tool pages: giveaways, tickets, alerts and the like -----------------------------------------
+  // These pages do not save settings. Each button asks the bot to run the matching command as you,
+  // so the bot makes every check it makes in Discord, and the page shows what the bot answered.
+
+  const TOOL_PAGES = ['giveaways', 'tickets', 'alerts', 'timed', 'tags', 'community', 'servertools'];
+
+  /** What the bot answered, as plain words: Discord's own marks for times, channels and roles are spelled out. */
+  function plainAnswer(text) {
+    return String(text || '')
+      .replace(/<t:(\d+)(?::\w)?>/g, (_, at) => new Date(Number(at) * 1000).toLocaleString())
+      .replace(/<#(\d+)>/g, (_, id) => {
+        const found = current && current.textChannels.find((item) => item.id === id);
+        return found ? found.label.replace('# ', '#') : 'the channel';
+      })
+      .replace(/<@&(\d+)>/g, (_, id) => {
+        const found = current && current.roles.find((item) => item.id === id);
+        return found ? '@' + found.name : 'the role';
+      })
+      .replace(/<@!?(\d+)>/g, 'a member')
+      .replace(/[*`_]{1,3}/g, '')
+      .replace(/\n{2,}/g, '\n');
+  }
+
+  let toolBusy = false;
+  let toolKeep = true; // whether what was typed into a tool form survives the next redraw
+  /** Asks the bot to run a command as this visitor and shows its answer on the page it came from. */
+  async function runTool(page, command, options) {
+    if (!current || toolBusy) return;
+    const id = current.id;
+    const status = $('status-' + page);
+    const say = (text, kind) => {
+      status.textContent = text;
+      status.className = 'tool-status' + (kind ? ' ' + kind : '');
+      status.hidden = !text;
+    };
+    toolBusy = true;
+    drawTools(); // the buttons grey out while the bot is working
+    say('Asking MarkBot…');
+    const before = current.postResult ? current.postResult.at : 0;
+    const finish = (text, kind) => {
+      toolBusy = false;
+      toolKeep = kind !== 'good'; // done: the form is emptied; refused: it keeps what was typed
+      drawTools();
+      toolKeep = true;
+      say(text, kind);
+    };
+    try {
+      await api('/api/guild/' + encodeURIComponent(id), { changes: { run: { command, options } } });
+    } catch (error) {
+      return finish(error.message === 'logged-out' ? '' : error.message, 'bad');
+    }
+    for (let attempt = 0; attempt < 30; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, attempt < 12 ? 1000 : 3000));
+      if (!current || current.id !== id) {
+        toolBusy = false;
+        return;
+      }
+      let data;
+      try {
+        data = await api('/api/guild/' + encodeURIComponent(id));
+      } catch {
+        return finish('I lost the connection. Reload the page to see whether it worked.', 'bad');
+      }
+      if (data.waiting) continue;
+      const result = data.guild.postResult;
+      seen.set(id, data);
+      current.postResult = result || null;
+      current.tools = data.guild.tools || null;
+      if (result && result.what === 'run' && result.at !== before)
+        return finish(plainAnswer(result.text), result.ok ? 'good' : 'bad');
+      return finish('MarkBot did not answer. Restart the bot with its latest update, then try again.', 'bad');
+    }
+    return finish('MarkBot seems to be offline right now. It will do this when it is back.', 'bad');
+  }
+
+  /** Draws every tool page from what the bot last reported. */
+  function drawTools(fresh) {
+    if (!current) return;
+    const tools = current.tools;
+    const channelName = (id) => {
+      const found = current.textChannels.find((item) => item.id === id);
+      return found ? found.label.replace('# ', '#') : 'a channel that is private or gone';
+    };
+    const roleName = (id) => {
+      const found = current.roles.find((item) => item.id === id);
+      return found ? '@' + found.name : 'a role that is gone';
+    };
+    const card = (title, lead) => {
+      const element = make('div', 'card fields');
+      element.append(make('h2', 'card-title', title));
+      if (lead) element.append(make('p', 'small tool-lead', lead));
+      return element;
+    };
+    const label = (text, hint) => {
+      const element = make('label', '', text);
+      if (hint) element.append(make('span', 'hint', hint));
+      return element;
+    };
+    const button = (text, kind, run) => {
+      const element = make('button', kind, text);
+      element.type = 'button';
+      element.disabled = toolBusy;
+      element.addEventListener('click', run);
+      return element;
+    };
+    const text = (most, placeholder, name) => {
+      const element = make('input');
+      element.type = 'text';
+      element.maxLength = most;
+      element.placeholder = placeholder;
+      element.autocomplete = 'off';
+      element.setAttribute('aria-label', name);
+      return element;
+    };
+    const area = (most, placeholder, name) => {
+      const element = make('textarea');
+      element.rows = 3;
+      element.maxLength = most;
+      element.placeholder = placeholder;
+      element.setAttribute('aria-label', name);
+      return element;
+    };
+    const pick = (name, choices, value) => {
+      const element = make('select');
+      element.setAttribute('aria-label', name);
+      for (const [key, shown] of choices) element.append(option(key, shown));
+      if (value !== undefined) element.value = value;
+      // choosing something here is not a setting to save
+      element.addEventListener('change', (event) => event.stopPropagation());
+      return element;
+    };
+    const channelPick = (name, selected) => {
+      const element = make('select');
+      element.setAttribute('aria-label', name);
+      fill(
+        element,
+        [['', 'Pick a channel']],
+        current.textChannels.map((item) =>
+          item.post ? item : { ...item, label: item.label + ' (MarkBot cannot post here)', disabled: true },
+        ),
+        selected || '',
+        'A channel that is private or gone',
+      );
+      element.addEventListener('change', (event) => event.stopPropagation());
+      return element;
+    };
+    const rolePick = (name, usable, selected) => {
+      const element = make('select');
+      element.setAttribute('aria-label', name);
+      element.append(option('', 'Pick a role'));
+      for (const role of current.roles) element.append(option(role.id, '@' + role.name, { disabled: !usable(role) }));
+      element.value = selected || '';
+      element.addEventListener('change', (event) => event.stopPropagation());
+      return element;
+    };
+    const row = (title, small, ...buttons) => {
+      const element = make('div', 'tool-row');
+      const words = make('div');
+      words.append(make('b', '', title));
+      if (small) words.append(make('small', '', small));
+      const side = make('div', 'pills');
+      side.append(...buttons);
+      element.append(words, side);
+      return element;
+    };
+    const empty = (words) => make('p', 'small', words);
+    const need = (page, field, words) => {
+      if (field) return true;
+      const status = $('status-' + page);
+      status.textContent = words;
+      status.className = 'tool-status bad';
+      status.hidden = false;
+      return false;
+    };
+    const when = (ms) => new Date(ms).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+
+    for (const page of TOOL_PAGES) {
+      const box = $('tool-' + page);
+      // what was typed into a form stays while the page is redrawn
+      const typed = [...box.querySelectorAll('input, textarea, select')].map((element) => element.value);
+      box.replaceChildren();
+      if (!tools) {
+        box.append(empty('This page works once the bot has been restarted with its latest update.'));
+        continue;
+      }
+
+      if (page === 'giveaways') {
+        const list = card('Giveaways', 'Members enter with a button under the giveaway. Ended ones stay for a week so the winners can be drawn again.');
+        if (!tools.giveaways.length) list.append(empty('There are none right now.'));
+        for (const entry of tools.giveaways)
+          list.append(
+            row(
+              entry.prize,
+              channelName(entry.channel) +
+                ' · ' +
+                entry.entries +
+                (entry.entries === 1 ? ' entry' : ' entries') +
+                ' · ' +
+                (entry.ended ? 'ended, ' + entry.won + ' winner' + (entry.won === 1 ? '' : 's') : 'ends ' + when(entry.endsAt)),
+              entry.ended
+                ? button('Draw again', 'ghost', () => runTool(page, 'giveaway', { action: 'reroll', giveaway: entry.id }))
+                : button('End now', 'ghost', () => runTool(page, 'giveaway', { action: 'end', giveaway: entry.id })),
+            ),
+          );
+        const form = card('Start a giveaway');
+        const prize = text(150, 'A month of Nitro', 'Prize');
+        const length = pick('How long it runs', [
+          ['30m', '30 minutes'],
+          ['1h', '1 hour'],
+          ['6h', '6 hours'],
+          ['12h', '12 hours'],
+          ['1d', '1 day'],
+          ['3d', '3 days'],
+          ['1w', '1 week'],
+          ['2w', '2 weeks'],
+        ], '1d');
+        const winners = pick('How many winners', [1, 2, 3, 5, 10].map((count) => [String(count), count + (count === 1 ? ' winner' : ' winners')]), '1');
+        const where = channelPick('Channel for the giveaway');
+        form.append(
+          label('Prize'),
+          prize,
+          label('It runs for'),
+          length,
+          label('Winners'),
+          winners,
+          label('Posted in'),
+          where,
+          button('Start the giveaway', 'primary', () => {
+            if (!need(page, prize.value.trim(), 'Say what can be won.') || !need(page, where.value, 'Pick the channel.')) return;
+            runTool(page, 'giveaway', {
+              action: 'start',
+              prize: prize.value.trim(),
+              length: length.value,
+              winners: Number(winners.value),
+              channel: where.value,
+            });
+          }),
+        );
+        box.append(list, form);
+      }
+
+      if (page === 'tickets') {
+        const state = card(
+          'Tickets',
+          tools.tickets
+            ? 'Tickets are on: the button is in ' + channelName(tools.tickets.channel) + ' and ' + roleName(tools.tickets.staff) + ' answers. Open right now: ' + tools.tickets.open + '.'
+            : 'Tickets are off. A ticket is a private thread that only the member and your staff role can see; MarkBot stores nothing that is written in one.',
+        );
+        const where = channelPick('Channel for the ticket button', tools.tickets ? tools.tickets.channel : '');
+        const staff = rolePick('Role that answers tickets', () => true, tools.tickets ? tools.tickets.staff : '');
+        const words = area(1000, 'Press the button and a private ticket opens, where you can talk to the staff.', 'Text above the ticket button');
+        state.append(
+          label('Channel the button goes in'),
+          where,
+          label('Role that answers tickets'),
+          staff,
+          label('Text above the button', 'optional'),
+          words,
+          empty('MarkBot needs Create Private Threads, Send Messages in Threads and Manage Threads in that channel, and you need Manage Threads there yourself.'),
+        );
+        const actions = make('div', 'pills tool-actions');
+        actions.append(
+          button(tools.tickets ? 'Post the button again' : 'Turn tickets on', 'primary', () => {
+            if (!need(page, where.value, 'Pick the channel.') || !need(page, staff.value, 'Pick the staff role.')) return;
+            const options = { action: 'setup', channel: where.value, staff: staff.value };
+            if (words.value.trim()) options.text = words.value.trim();
+            runTool(page, 'tickets', options);
+          }),
+        );
+        if (tools.tickets) actions.append(button('Turn tickets off', 'danger', () => runTool(page, 'tickets', { action: 'off' })));
+        state.append(actions);
+        box.append(state);
+      }
+
+      if (page === 'alerts') {
+        const names = { youtube: 'YouTube', twitch: 'Twitch', steam: 'Steam' };
+        const list = card('Alerts', 'MarkBot looks every 5 minutes and posts when there is something new. Up to 5 per server.');
+        if (!tools.alerts.length) list.append(empty('There are none.'));
+        tools.alerts.forEach((entry, index) =>
+          list.append(
+            row(
+              (names[entry.type] || entry.type) + ': ' + entry.label,
+              channelName(entry.channel) + (entry.ping !== 'none' ? ' · pings @' + entry.ping : ''),
+              button('Remove', 'danger', () => runTool(page, 'alerts', { action: 'remove', number: index + 1 })),
+            ),
+          ),
+        );
+        const form = card('Add an alert');
+        const type = pick('What to watch', [
+          ['youtube', 'A YouTube channel uploads a video'],
+          ['twitch', 'A Twitch streamer goes live'],
+          ['steam', 'A Steam game has news'],
+        ]);
+        const name = text(200, '@handle, Twitch name or Steam game number', 'Which one');
+        const where = channelPick('Channel for the alert');
+        const ping = pick('Who to ping', [
+          ['none', 'Nobody'],
+          ['everyone', '@everyone'],
+          ['here', '@here (members who are online)'],
+        ]);
+        form.append(
+          label('Watch'),
+          type,
+          label('Which one', 'YouTube: the @handle or channel ID. Twitch: the name. Steam: the number in the store address'),
+          name,
+          label('Posted in'),
+          where,
+          label('Ping'),
+          ping,
+          empty('Twitch is checked through decapi.me, a third-party service; only the streamer\'s name is sent. X, Instagram, TikTok, Kick and Reddit cannot be watched.'),
+          button('Add the alert', 'primary', () => {
+            if (!need(page, name.value.trim(), 'Say which one to watch.') || !need(page, where.value, 'Pick the channel.')) return;
+            runTool(page, 'alerts', { action: 'add', type: type.value, name: name.value.trim(), channel: where.value, ping: ping.value });
+          }),
+        );
+        if (tools.alerts.length >= 5) form.hidden = true;
+        box.append(list, form);
+      }
+
+      if (page === 'timed') {
+        const every = { once: 'once', hour: 'every hour', day: 'every day', week: 'every week' };
+        const list = card('Timed messages', 'A text MarkBot posts later, or again and again. It is posted as a card and cannot ping anyone. Up to 5.');
+        if (!tools.schedules.length) list.append(empty('There are none.'));
+        tools.schedules.forEach((entry, index) =>
+          list.append(
+            row(
+              entry.text.split('\n')[0].slice(0, 90),
+              channelName(entry.channel) + ' · next ' + when(entry.next) + ' · ' + (every[entry.every] || entry.every),
+              button('Remove', 'danger', () => runTool(page, 'schedule', { action: 'remove', number: index + 1 })),
+            ),
+          ),
+        );
+        const form = card('Add a timed message');
+        const where = channelPick('Channel for the timed message');
+        const words = area(1500, 'Remember to read the rules.', 'Text of the timed message');
+        const first = pick('When it is posted first', [
+          ['10m', 'In 10 minutes'],
+          ['1h', 'In 1 hour'],
+          ['6h', 'In 6 hours'],
+          ['1d', 'In 1 day'],
+          ['1w', 'In 1 week'],
+        ], '1h');
+        const repeat = pick('How often', [
+          ['once', 'Only once'],
+          ['hour', 'Again every hour'],
+          ['day', 'Again every day'],
+          ['week', 'Again every week'],
+        ]);
+        form.append(
+          label('Posted in'),
+          where,
+          label('Text'),
+          words,
+          label('First time'),
+          first,
+          label('Repeat'),
+          repeat,
+          button('Add the timed message', 'primary', () => {
+            if (!need(page, where.value, 'Pick the channel.') || !need(page, words.value.trim(), 'Write the text.')) return;
+            runTool(page, 'schedule', { action: 'add', channel: where.value, message: words.value.trim(), first: first.value, repeat: repeat.value });
+          }),
+        );
+        if (tools.schedules.length >= 5) form.hidden = true;
+
+        const stuck = card('Sticky messages', 'A text that stays at the bottom of a channel: after members write, MarkBot posts it again and removes its older copy. One per channel, in up to 5 channels.');
+        if (!tools.stickies.length) stuck.append(empty('There are none.'));
+        for (const entry of tools.stickies)
+          stuck.append(
+            row(
+              entry.text.split('\n')[0].slice(0, 90),
+              channelName(entry.channel),
+              button('Remove', 'danger', () => runTool(page, 'sticky', { action: 'remove', channel: entry.channel })),
+            ),
+          );
+        const stickWhere = channelPick('Channel for the sticky message');
+        const stickWords = area(1500, 'Read the pinned rules before you post.', 'Text of the sticky message');
+        stuck.append(
+          label('Channel'),
+          stickWhere,
+          label('Text'),
+          stickWords,
+          empty('You need Manage Messages in that channel.'),
+          button('Set the sticky message', 'primary', () => {
+            if (!need(page, stickWhere.value, 'Pick the channel.') || !need(page, stickWords.value.trim(), 'Write the text.')) return;
+            runTool(page, 'sticky', { action: 'set', channel: stickWhere.value, text: stickWords.value.trim() });
+          }),
+        );
+        box.append(list, form, stuck);
+      }
+
+      if (page === 'tags') {
+        const list = card('Tags', "Your server's saved answers. Anyone shows one in Discord with /tag name:… Up to 50.");
+        if (!tools.tags.length) list.append(empty('There are none yet.'));
+        for (const entry of tools.tags)
+          list.append(
+            row(
+              entry.name,
+              entry.text.split('\n')[0].slice(0, 110),
+              button('Remove', 'danger', () => runTool(page, 'tag', { action: 'remove', name: entry.name })),
+            ),
+          );
+        const form = card('Add or change a tag');
+        const name = text(30, 'ip', 'Name of the tag');
+        const words = area(1500, 'play.example.com', 'Text of the tag');
+        form.append(
+          label('Name', 'letters, numbers, - and _. An existing name is replaced'),
+          name,
+          label('What it says'),
+          words,
+          button('Save the tag', 'primary', () => {
+            if (!need(page, name.value.trim(), 'Give the tag a name.') || !need(page, words.value.trim(), 'Write what it says.')) return;
+            runTool(page, 'tag', { action: 'add', name: name.value.trim(), text: words.value.trim() });
+          }),
+        );
+        box.append(list, form);
+      }
+
+      if (page === 'community') {
+        const ideas = card(
+          'Suggestions',
+          tools.suggestChannel
+            ? 'Ideas posted with /suggest go to ' + channelName(tools.suggestChannel) + '. Everyone votes with buttons; members with Manage Server approve or deny.'
+            : 'Suggestions are off. Pick a channel and members can post ideas with /suggest that everyone votes on.',
+        );
+        const ideaWhere = channelPick('Channel for suggestions', tools.suggestChannel || '');
+        const ideaActions = make('div', 'pills tool-actions');
+        ideaActions.append(
+          button('Use this channel', 'primary', () => {
+            if (need(page, ideaWhere.value, 'Pick the channel.')) runTool(page, 'suggest', { channel: ideaWhere.value });
+          }),
+        );
+        if (tools.suggestChannel) ideaActions.append(button('Turn suggestions off', 'danger', () => runTool(page, 'suggest', { setup: 'off' })));
+        ideas.append(label('Ideas are posted in'), ideaWhere, ideaActions);
+
+        const days = card(
+          'Birthdays',
+          tools.birthdayChannel
+            ? 'Birthday wishes go to ' + channelName(tools.birthdayChannel) + ' at 09:00 UTC. Members save their day with /birthday; only the day and month are kept.'
+            : 'No birthday channel yet. Pick one and members who saved their day with /birthday get a wish there.',
+        );
+        const dayWhere = channelPick('Channel for birthday wishes', tools.birthdayChannel || '');
+        days.append(
+          label('Wishes are posted in'),
+          dayWhere,
+          button('Use this channel', 'primary', () => {
+            if (need(page, dayWhere.value, 'Pick the channel.')) runTool(page, 'birthday', { channel: dayWhere.value });
+          }),
+        );
+        box.append(ideas, days);
+      }
+
+      if (page === 'servertools') {
+        const filters = card(
+          "Discord's message filters",
+          'These switch on Discord\'s own AutoMod rules. Discord checks the messages and blocks them; MarkBot cannot read messages and only makes the rules. Members with Manage Server are never filtered.',
+        );
+        for (const [key, title, about] of [
+          ['words', 'Bad words', "Discord's lists of swear words, slurs and sexual content"],
+          ['spam', 'Spam', 'Messages Discord recognises as spam'],
+          ['mentions', 'Mass mentions', 'More than 6 members or roles mentioned at once'],
+          ['invites', 'Invite links', 'Links that invite people to other Discord servers'],
+        ])
+          filters.append(
+            row(
+              title,
+              about,
+              button('On', 'ghost', () => runTool(page, 'automod', { filter: key, switch: 'on' })),
+              button('Off', 'ghost', () => runTool(page, 'automod', { filter: key, switch: 'off' })),
+            ),
+          );
+        filters.append(button('Show which filters are on', 'ghost', () => runTool(page, 'automod', {})));
+
+        const counters = card('Counter channels', 'A channel at the top of the server whose name shows a number, updated every 10 minutes. Nobody can join it. Up to 4. You and MarkBot need Manage Channels.');
+        for (const [key, title] of [
+          ['members', 'Members'],
+          ['humans', 'Humans'],
+          ['bots', 'Bots'],
+          ['boosts', 'Boosts'],
+          ['roles', 'Roles'],
+          ['channels', 'Channels'],
+        ]) {
+          const on = tools.counters.includes(key);
+          counters.append(
+            row(
+              title,
+              on ? 'There is a counter channel for this' : 'No counter channel',
+              on
+                ? button('Remove', 'danger', () => runTool(page, 'statchannel', { action: 'remove', type: key }))
+                : button('Add', 'ghost', () => runTool(page, 'statchannel', { action: 'add', type: key })),
+            ),
+          );
+        }
+
+        const verify = card('Verify button', 'Posts a message with a Verify button. Pressing it gives the role that opens the rest of your server. Nothing is stored for it.');
+        const role = rolePick('Role the Verify button gives', (item) => item.self === true);
+        const where = channelPick('Channel for the Verify button');
+        const words = text(1000, 'Press the button to get access to the server.', 'Text above the Verify button');
+        verify.append(
+          label('Role members get'),
+          role,
+          label('Posted in'),
+          where,
+          label('Text above the button', 'optional'),
+          words,
+          empty('You and MarkBot need Manage Roles. Roles with moderation permissions, and roles above MarkBot\'s own, cannot be picked.'),
+          button('Post the Verify button', 'primary', () => {
+            if (!need(page, role.value, 'Pick the role.') || !need(page, where.value, 'Pick the channel.')) return;
+            const options = { role: role.value, channel: where.value };
+            if (words.value.trim()) options.text = words.value.trim();
+            runTool(page, 'verify', options);
+          }),
+        );
+        box.append(filters, counters, verify);
+      }
+
+      // put back what was typed, where the page still has the same fields
+      const fields = [...box.querySelectorAll('input, textarea, select')];
+      if (!fresh && toolKeep && fields.length === typed.length) fields.forEach((element, index) => (element.value = typed[index]));
+    }
+  }
+
   // ---- live updates ---------------------------------------------------------------------------
   // The bot sends the service what changed in Discord every few seconds. While a server is open,
   // the page asks for it again now and then, so a new channel, a renamed role or a setting changed
@@ -2687,6 +3289,7 @@ ame, or the emoji. */
   $('login').addEventListener('click', login);
   $('logout').addEventListener('click', () => logout());
   $('back').addEventListener('click', () => {
+    if (unsavedBlocks()) return;
     current = null;
     opening++;
     $('savebar').hidden = true;

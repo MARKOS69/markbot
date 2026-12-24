@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Dashboard – MarkBot 2.0</title>
 <link rel="icon" type="image/png" href="markbot-icon.png">
-<link rel="stylesheet" href="dashboard.css?v=20261224075052">
+<link rel="stylesheet" href="dashboard.css?v=20261224080050">
 </head>
 <body>
 
@@ -82,7 +82,15 @@
       <div class="nav-title">Messages</div>
       <button type="button" data-panel="rulespost"><img src="icons/text.png" alt="" width="24" height="24"> Rules</button>
       <button type="button" data-panel="announcepost"><img src="icons/info.png" alt="" width="24" height="24"> Announcements</button>
+      <button type="button" data-panel="timed"><img src="icons/util.png" alt="" width="24" height="24"> Timed and sticky</button>
+      <button type="button" data-panel="tags"><img src="icons/files.png" alt="" width="24" height="24"> Tags</button>
+      <div class="nav-title">Community</div>
+      <button type="button" data-panel="giveaways"><img src="icons/vote.png" alt="" width="24" height="24"> Giveaways</button>
+      <button type="button" data-panel="tickets"><img src="icons/info.png" alt="" width="24" height="24"> Tickets</button>
+      <button type="button" data-panel="alerts"><img src="icons/features.png" alt="" width="24" height="24"> Alerts</button>
+      <button type="button" data-panel="community"><img src="icons/fun.png" alt="" width="24" height="24"> Ideas and birthdays</button>
       <div class="nav-title">Moderation</div>
+      <button type="button" data-panel="servertools"><img src="icons/manager.png" alt="" width="24" height="24"> Filters and counters</button>
       <button type="button" data-panel="modlog"><img src="icons/modlog.png" alt="" width="24" height="24"> Mod log</button>
       <button type="button" data-panel="warnings"><img src="icons/warnings.png" alt="" width="24" height="24"> Warnings</button>
       <div class="nav-title">Music and voice</div>
@@ -375,6 +383,50 @@
       <div id="post-announce"></div>
     </section>
 
+    <!-- tool pages: each button runs the matching command as the manager (see utils/remote.js in the bot) -->
+    <section data-panel="timed" hidden>
+      <h1 class="page-title"><img src="icons/util.png" alt="" width="44" height="44">Timed and sticky messages</h1>
+      <p class="lead">Messages MarkBot posts by itself: later, on repeat, or kept at the bottom of a channel. In Discord: <code>/server schedule</code> and <code>/server sticky</code>.</p>
+      <p class="tool-status" id="status-timed" role="status" hidden></p>
+      <div id="tool-timed"></div>
+    </section>
+    <section data-panel="tags" hidden>
+      <h1 class="page-title"><img src="icons/files.png" alt="" width="44" height="44">Tags</h1>
+      <p class="lead">Short answers your members can call up, like the server's IP or how to get a role. In Discord: <code>/tag</code>.</p>
+      <p class="tool-status" id="status-tags" role="status" hidden></p>
+      <div id="tool-tags"></div>
+    </section>
+    <section data-panel="giveaways" hidden>
+      <h1 class="page-title"><img src="icons/vote.png" alt="" width="44" height="44">Giveaways</h1>
+      <p class="lead">Members enter with a button and winners are drawn at random when the time is up. In Discord: <code>/giveaway</code>.</p>
+      <p class="tool-status" id="status-giveaways" role="status" hidden></p>
+      <div id="tool-giveaways"></div>
+    </section>
+    <section data-panel="tickets" hidden>
+      <h1 class="page-title"><img src="icons/info.png" alt="" width="44" height="44">Tickets</h1>
+      <p class="lead">A button that opens a private thread between a member and your staff. In Discord: <code>/tickets</code>.</p>
+      <p class="tool-status" id="status-tickets" role="status" hidden></p>
+      <div id="tool-tickets"></div>
+    </section>
+    <section data-panel="alerts" hidden>
+      <h1 class="page-title"><img src="icons/features.png" alt="" width="44" height="44">Alerts</h1>
+      <p class="lead">A message in your channel when a YouTube channel uploads, a Twitch streamer goes live or a Steam game has news. In Discord: <code>/server alerts</code>.</p>
+      <p class="tool-status" id="status-alerts" role="status" hidden></p>
+      <div id="tool-alerts"></div>
+    </section>
+    <section data-panel="community" hidden>
+      <h1 class="page-title"><img src="icons/fun.png" alt="" width="44" height="44">Ideas and birthdays</h1>
+      <p class="lead">Where members' suggestions and birthday wishes are posted. In Discord: <code>/suggest</code> and <code>/birthday</code>.</p>
+      <p class="tool-status" id="status-community" role="status" hidden></p>
+      <div id="tool-community"></div>
+    </section>
+    <section data-panel="servertools" hidden>
+      <h1 class="page-title"><img src="icons/manager.png" alt="" width="44" height="44">Filters and counters</h1>
+      <p class="lead">Discord's own message filters, counter channels and a Verify button. In Discord: <code>/server automod</code>, <code>/server statchannel</code> and <code>/server verify</code>.</p>
+      <p class="tool-status" id="status-servertools" role="status" hidden></p>
+      <div id="tool-servertools"></div>
+    </section>
+
     <!-- mod log -->
     <section data-panel="modlog" hidden>
       <h1 class="page-title"><img src="icons/modlog.png" alt="" width="44" height="44">Mod log</h1>
@@ -436,6 +488,6 @@
 <noscript><div class="card narrow">The dashboard needs JavaScript to work.</div></noscript>
 <footer class="foot"><span>© 2026 MarkBot 2.0</span><nav><a href="home">Home</a><a href="terms">Terms</a><a href="privacy">Privacy</a></nav></footer>
 <script src="clean.js"></script>
-<script src="dashboard.js?v=20261224075052"></script>
+<script src="dashboard.js?v=20261224080050"></script>
 </body>
 </html>
