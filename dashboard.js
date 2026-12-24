@@ -2848,6 +2848,20 @@ ame, or the emoji. */
       element.addEventListener('click', run);
       return element;
     };
+    // for what cannot be undone: the first press asks, the second does it
+    const sureButton = (words, kind, run) => {
+      let asked = false;
+      const element = button(words, kind, () => {
+        if (asked) return run();
+        asked = true;
+        element.textContent = 'Press again: ' + words.toLowerCase();
+        setTimeout(() => {
+          asked = false;
+          element.textContent = words;
+        }, 4000);
+      });
+      return element;
+    };
     const text = (most, placeholder, name) => {
       const element = make('input');
       element.type = 'text';
@@ -2939,15 +2953,15 @@ ame, or the emoji. */
             row(
               entry.title || entry.text.split('\n')[0].slice(0, 80),
               channelName(entry.channel),
-              button('Edit', 'ghost', () => {
+              ...(entry.hidden ? [] : [button('Edit', 'ghost', () => {
                 customDraft = { ...entry };
                 drawTools();
                 $('tool-custom').querySelector('.custom-form').scrollIntoView({ block: 'start' });
               }),
-              button('Delete', 'danger', () => {
+              sureButton('Delete', 'danger', () => {
                 if (customDraft.id === entry.id) customDraft = newCustom();
                 runTool(page, 'message', { action: 'delete', id: entry.id });
-              }),
+              })]),
             ),
           );
 
@@ -3049,7 +3063,7 @@ ame, or the emoji. */
                 (entry.ended ? 'ended, ' + entry.won + ' winner' + (entry.won === 1 ? '' : 's') : 'ends ' + when(entry.endsAt)),
               entry.ended
                 ? button('Draw again', 'ghost', () => runTool(page, 'giveaway', { action: 'reroll', giveaway: entry.id }))
-                : button('End now', 'ghost', () => runTool(page, 'giveaway', { action: 'end', giveaway: entry.id })),
+                : sureButton('End now', 'ghost', () => runTool(page, 'giveaway', { action: 'end', giveaway: entry.id })),
             ),
           );
         const form = card('Start a giveaway');
@@ -3219,7 +3233,7 @@ ame, or the emoji. */
             row(
               entry.text.split('\n')[0].slice(0, 90),
               channelName(entry.channel),
-              button('Remove', 'danger', () => runTool(page, 'sticky', { action: 'remove', channel: entry.channel })),
+              ...(entry.hidden ? [] : [button('Remove', 'danger', () => runTool(page, 'sticky', { action: 'remove', channel: entry.channel }))]),
             ),
           );
         const stickWhere = channelPick('Channel for the sticky message');
