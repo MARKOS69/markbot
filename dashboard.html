@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Dashboard – MarkBot 2.0</title>
 <link rel="icon" type="image/png" href="markbot-icon.png">
-<link rel="stylesheet" href="dashboard.css?v=20261224072707">
+<link rel="stylesheet" href="dashboard.css?v=20261224073834">
 </head>
 <body>
 
@@ -250,7 +250,7 @@
       <h2 class="group-title">Preview</h2>
       <div class="seg nitro"><button type="button" data-nitro="yes" class="on">Member with a banner</button><button type="button" data-nitro="no">Member without Nitro</button></div>
       <div id="boost-preview"></div>
-      <p class="small">You are the example member here, and the numbers are examples. See the real card in Discord with <code>/boostcard action:test</code>. MarkBot notices a boost when Discord tells it the member started boosting, or from Discord's own "just boosted" message in the server's system channel.</p>
+      <p class="small">You are the example member here, and the numbers are examples. See the real card in Discord with <code>/server boostcard action:test</code>. MarkBot notices a boost when Discord tells it the member started boosting, or from Discord's own "just boosted" message in the server's system channel.</p>
       </aside>
       </div>
     </section>
@@ -350,7 +350,7 @@
         <div id="levelRoles"></div>
         <button type="button" class="ghost add" id="add-reward">+ Add a reward role</button>
         <label class="switch"><input type="checkbox" id="levelReplace"><i></i><span>Members keep only their highest reward role</span></label>
-        <p class="small">MarkBot needs the Manage Roles permission, and its own role has to be above the reward roles. Roles with moderation or management permissions cannot be rewards. Members who already passed a level get its role the next time they level up or use <code>/level</code>. The same list is in Discord as <code>/levelroles</code>.</p>
+        <p class="small">MarkBot needs the Manage Roles permission, and its own role has to be above the reward roles. Roles with moderation or management permissions cannot be rewards. Members who already passed a level get its role the next time they level up or use <code>/level</code>. The same list is in Discord as <code>/server levelroles</code>.</p>
       </div>
       <h2 class="group-title">Level card</h2>
       <p class="lead">How the picture of <code>/level</code> looks in this server.</p>
@@ -420,7 +420,7 @@
     <!-- playlists -->
     <section data-panel="playlists" hidden>
       <h1 class="page-title"><img src="icons/playlists.png" alt="" width="44" height="44">Playlists</h1>
-      <p class="lead">Playlists members saved with <code>/playlist</code>. Type a new name to rename one, or delete it.</p>
+      <p class="lead">Playlists members saved with <code>/music playlist</code>. Type a new name to rename one, or delete it.</p>
       <p class="small" id="playlists-note"></p>
       <div id="playlists"></div>
     </section>
@@ -436,6 +436,6 @@
 <noscript><div class="card narrow">The dashboard needs JavaScript to work.</div></noscript>
 <footer class="foot"><span>© 2026 MarkBot 2.0</span><nav><a href="home">Home</a><a href="terms">Terms</a><a href="privacy">Privacy</a></nav></footer>
 <script src="clean.js"></script>
-<script src="dashboard.js?v=20261224072707"></script>
+<script src="dashboard.js?v=20261224073834"></script>
 </body>
 </html>

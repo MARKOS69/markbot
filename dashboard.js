@@ -487,7 +487,7 @@ ame, or the emoji. */
         emoji: '💎',
         label: 'Boost cards',
         tile: 'boost',
-        about: 'A thank-you card when someone boosts the server · /boostcard',
+        about: 'A thank-you card when someone boosts the server · /server boostcard',
         state: now.boostChannel ? 'active' : 'setup',
         todo: 'No channel picked yet',
         chip: now.boostChannel ? 'Active' : 'Needs setup',
@@ -509,7 +509,7 @@ ame, or the emoji. */
         emoji: '📋',
         label: 'Mod log',
         tile: 'modlog',
-        about: 'Notes bans, kicks, timeouts, warnings, cleared messages and slowmode in a channel · /modlog',
+        about: 'Notes bans, kicks, timeouts, warnings, cleared messages and slowmode in a channel · /server modlog',
         state: now.modLog ? 'active' : 'setup',
         todo: 'No channel picked yet',
         chip: now.modLog ? 'Active' : 'Needs setup',
@@ -532,7 +532,7 @@ ame, or the emoji. */
         emoji: '💿',
         label: 'Playlists',
         tile: 'playlists',
-        about: 'Queues members saved to play again · /playlist',
+        about: 'Queues members saved to play again · /music playlist',
         state: current.playlists.length ? 'active' : 'idle',
         chip: current.playlists.length ? current.playlists.length + ' saved' : 'None yet',
         panel: 'playlists',
@@ -1894,7 +1894,7 @@ ame, or the emoji. */
     if (!current) return;
     $('playlists-note').textContent = current.playlists.length
       ? ''
-      : 'No playlists are saved in this server yet. Members save one with /playlist action:save while music is playing.';
+      : 'No playlists are saved in this server yet. Members save one with /music playlist action:save while music is playing.';
     for (const list of current.playlists) {
       const key = String(list.name).toLowerCase();
       const gone = current.edits[key] === null;
