@@ -2254,6 +2254,8 @@ ame, or the emoji. */
       imagesAt: from.imagesAt === 'bottom' ? 'bottom' : 'under',
       layout: from.layout === 'split' ? 'split' : 'one',
       notify: typeof from.notify === 'string' ? from.notify : '',
+      unrole: typeof from.unrole === 'string' ? from.unrole : '',
+      undo: from.undo === true,
     };
   }
 
@@ -2277,6 +2279,8 @@ ame, or the emoji. */
       imagesAt: post.imagesAt,
       layout: post.layout,
       notify: post.notify,
+      unrole: post.notify && post.unrole !== post.notify ? post.unrole : '',
+      undo: Boolean(post.notify) && post.undo === true,
     };
   }
 
@@ -2459,11 +2463,11 @@ ame, or the emoji. */
     );
     main.append(look);
 
-    // ---- ping buttons
-    const pingCard = fold('"Ping me" buttons', Boolean(post.notify), 'card fields more');
+    // ---- the Accept button
+    const pingCard = fold('Accept button', Boolean(post.notify), 'card fields more');
     const notify = make('select');
-    notify.setAttribute('aria-label', 'Role for the Ping me buttons');
-    notify.append(option('', 'No buttons'));
+    notify.setAttribute('aria-label', 'Role the Accept button gives');
+    notify.append(option('', 'No button'));
     for (const role of current.roles)
       notify.append(option(role.id, '@' + role.name, { disabled: role.self !== true && role.id !== post.notify }));
     notify.value = post.notify;
@@ -2472,14 +2476,37 @@ ame, or the emoji. */
       if (!post.notify && target.ping === 'role') target.ping = 'none';
       drawPost(kind);
     });
+    // optional: a role that goes when a member accepts (an "unverified" role, for example)
+    const unrole = make('select');
+    unrole.setAttribute('aria-label', 'Role that accepting takes away');
+    unrole.append(option('', 'None'));
+    for (const role of current.roles)
+      if (role.id !== post.notify) unrole.append(option(role.id, '@' + role.name, { disabled: !role.assignable && role.id !== post.unrole }));
+    unrole.value = post.unrole && post.unrole !== post.notify ? post.unrole : '';
+    unrole.disabled = !post.notify;
+    unrole.addEventListener('change', () => (post.unrole = unrole.value));
+    const undo = make('label', 'switch');
+    const undoInput = make('input');
+    undoInput.type = 'checkbox';
+    undoInput.checked = post.undo;
+    undoInput.disabled = !post.notify;
+    undoInput.addEventListener('change', () => {
+      post.undo = undoInput.checked;
+      drawPreview();
+    });
+    undo.append(undoInput, make('i'), make('span', '', 'Add a second button that removes the role again'));
     pingCard.append(
-      field('Role the buttons give and take'),
+      field('Role members get when they press Accept'),
       notify,
       make(
         'p',
         'small',
-        'With a role picked, the post ends with two buttons: "Ping me!" gives the member that role and "Leave me alone" takes it away. Roles with moderation permissions, and roles above MarkBot\'s own, cannot be picked: anyone can press a button. To post with these buttons you need the Manage Roles permission yourself.',
+        'With a role picked, the post ends with an Accept button that gives the member that role. Roles with moderation permissions, and roles above MarkBot\'s own, cannot be picked: anyone can press a button. To post with this button you need the Manage Roles permission yourself.',
       ),
+      field('Role that is taken away when they accept', 'optional'),
+      unrole,
+      make('p', 'small', 'For example a "not verified" role that new members start with. Only roles below MarkBot\'s own role can be taken away.'),
+      undo,
     );
     main.append(pingCard);
 
@@ -2501,7 +2528,7 @@ ame, or the emoji. */
     const ping = make('select');
     ping.setAttribute('aria-label', 'Who to ping');
     ping.append(option('none', 'Nobody'), option('everyone', '@everyone'), option('here', '@here (members who are online)'));
-    if (post.notify) ping.append(option('role', 'The "Ping me" role'));
+    if (post.notify) ping.append(option('role', 'The role of the Accept button'));
     ping.value = target.ping;
     ping.addEventListener('change', (event) => {
       event.stopPropagation();
@@ -2587,7 +2614,8 @@ ame, or the emoji. */
       if (kind === 'announce') card.append(make('small', '', 'Posted by ' + me.name));
       if (value.notify) {
         const row = make('div', 'dbuttons outside');
-        row.append(make('span', 'dbutton yes', '🔔 Ping me!'), make('span', 'dbutton', '🔕 Leave me alone'));
+        row.append(make('span', 'dbutton yes', '✅ Accept'));
+        if (value.undo) row.append(make('span', 'dbutton', '↩️ Remove the role'));
         preview.append(row);
       }
     }
