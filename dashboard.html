@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Dashboard – MarkBot 2.0</title>
 <link rel="icon" type="image/png" href="markbot-icon.png">
-<link rel="stylesheet" href="dashboard.css?v=20261224080050">
+<link rel="stylesheet" href="dashboard.css?v=20261224082847">
 </head>
 <body>
 
@@ -82,6 +82,7 @@
       <div class="nav-title">Messages</div>
       <button type="button" data-panel="rulespost"><img src="icons/text.png" alt="" width="24" height="24"> Rules</button>
       <button type="button" data-panel="announcepost"><img src="icons/info.png" alt="" width="24" height="24"> Announcements</button>
+      <button type="button" data-panel="custom"><img src="icons/image.png" alt="" width="24" height="24"> Custom messages</button>
       <button type="button" data-panel="timed"><img src="icons/util.png" alt="" width="24" height="24"> Timed and sticky</button>
       <button type="button" data-panel="tags"><img src="icons/files.png" alt="" width="24" height="24"> Tags</button>
       <div class="nav-title">Community</div>
@@ -384,6 +385,12 @@
     </section>
 
     <!-- tool pages: each button runs the matching command as the manager (see utils/remote.js in the bot) -->
+    <section data-panel="custom" hidden>
+      <h1 class="page-title"><img src="icons/image.png" alt="" width="44" height="44">Custom messages</h1>
+      <p class="lead">Have MarkBot post a message as a card in any channel: an info box, a list of links, a note for a channel. You can change or delete it later. In Discord: <code>/message</code>.</p>
+      <p class="tool-status" id="status-custom" role="status" hidden></p>
+      <div id="tool-custom"></div>
+    </section>
     <section data-panel="timed" hidden>
       <h1 class="page-title"><img src="icons/util.png" alt="" width="44" height="44">Timed and sticky messages</h1>
       <p class="lead">Messages MarkBot posts by itself: later, on repeat, or kept at the bottom of a channel. In Discord: <code>/server schedule</code> and <code>/server sticky</code>.</p>
@@ -488,6 +495,6 @@
 <noscript><div class="card narrow">The dashboard needs JavaScript to work.</div></noscript>
 <footer class="foot"><span>© 2026 MarkBot 2.0</span><nav><a href="home">Home</a><a href="terms">Terms</a><a href="privacy">Privacy</a></nav></footer>
 <script src="clean.js"></script>
-<script src="dashboard.js?v=20261224080050"></script>
+<script src="dashboard.js?v=20261224082847"></script>
 </body>
 </html>

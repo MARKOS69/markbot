@@ -480,3 +480,6 @@ details.more[open]>summary::before{content:"▾";transform:none}
 @keyframes nudge{0%,100%{transform:none}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 .savebar.nudge{animation:nudge .4s ease;background:#3a1418;border-top-color:#a12d2f}
 @media (prefers-reduced-motion:reduce){.savebar.nudge{animation:none}}
+
+.content>section[data-panel="custom"]{max-width:900px}
+.custom-form .dcard{max-width:none}

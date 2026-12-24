@@ -32,6 +32,8 @@
   // How the modules are grouped on a server's page, and which of them have a settings page.
   const GROUPS = [
     { title: 'Members', ids: ['welcome', 'goodbye', 'departures', 'autorole'] },
+    { title: 'Messages', ids: [] }, // pages only: see the extras in drawModules
+    { title: 'Community', ids: [] },
     { title: 'Music and voice', ids: ['music', 'voice'] },
     { title: 'Moderation and tools', ids: ['moderation', 'info', 'util', 'math', 'text'] },
     { title: 'Fun', ids: ['fun', 'image', 'anime', 'nsfw'] },
@@ -425,6 +427,16 @@
     modlog: 'modlog',
     warnings: 'warnings',
     playlists: 'playlists',
+    rulespost: 'text',
+    announcepost: 'info',
+    custom: 'image',
+    timed: 'util',
+    tags: 'files',
+    giveaways: 'vote',
+    tickets: 'info',
+    alerts: 'features',
+    community: 'fun',
+    servertools: 'manager',
   };
   /** The square icon of a card or a row: the tile for 
 ame, or the emoji. */
@@ -556,11 +568,27 @@ ame, or the emoji. */
         panel: 'playlists',
       },
     ];
+    // the pages for messages, community tools and server tools: what is set up, at a glance
+    const tools = current.tools;
+    const count = (list, one, many) => (list && list.length ? list.length + ' ' + (list.length === 1 ? one : many) : null);
+    const page = (group, label, tile, panelName, about, chip) =>
+      extras.push({ group, emoji: '🧩', label, tile, about, panel: panelName, state: chip ? 'active' : 'idle', chip: chip || 'Not set up' });
+    page('Messages', 'Rules', 'rulespost', 'rulespost', 'Your rules as cards, with an Accept button that gives a role · /rules', now.rulesPost ? 'Written' : null);
+    page('Messages', 'Announcements', 'announcepost', 'announcepost', 'Longer announcements with sections and pictures · /announce', now.announcePost ? 'Draft saved' : null);
+    page('Messages', 'Custom messages', 'custom', 'custom', 'Cards in any channel that you can change later · /message', tools && count(tools.messages, 'message', 'messages'));
+    page('Messages', 'Timed and sticky', 'timed', 'timed', 'Messages posted later, on repeat, or kept at the bottom of a channel · /server schedule, /server sticky', tools && count([...tools.schedules, ...tools.stickies], 'message', 'messages'));
+    page('Messages', 'Tags', 'tags', 'tags', "Your server's saved answers · /tag", tools && count(tools.tags, 'tag', 'tags'));
+    page('Community', 'Giveaways', 'giveaways', 'giveaways', 'Members enter with a button, winners are drawn at random · /giveaway', tools && count(tools.giveaways.filter((entry) => !entry.ended), 'running', 'running'));
+    page('Community', 'Tickets', 'tickets', 'tickets', 'A button that opens a private thread with your staff · /tickets', tools && tools.tickets ? 'On' : null);
+    page('Community', 'Alerts', 'alerts', 'alerts', 'YouTube uploads, Twitch streams and Steam news in your channel · /server alerts', tools && count(tools.alerts, 'alert', 'alerts'));
+    page('Community', 'Ideas and birthdays', 'community', 'community', 'Suggestions members vote on, and birthday wishes · /suggest, /birthday', tools && (tools.suggestChannel || tools.birthdayChannel) ? 'Active' : null);
+    page('Moderation and tools', 'Filters and counters', 'servertools', 'servertools', "Discord's message filters, counter channels and a Verify button · /server automod", tools && count(tools.counters, 'counter', 'counters'));
     for (const group of GROUPS) {
       const members = (group.ids || [...byId.keys()].filter((id) => !used.has(id)))
         .map((id) => byId.get(id))
         .filter(Boolean);
-      if (!members.length) continue;
+      const more = extras.filter((entry) => entry.group === group.title);
+      if (!members.length && !more.length) continue;
       box.append(make('h2', 'group-title', group.title));
       const grid = make('div', 'modules');
       for (const feature of members) {
@@ -937,6 +965,7 @@ ame, or the emoji. */
     current.postResult = guild.postResult || null;
     for (const kind of POST_KINDS) drawPost(kind);
     current.tools = guild.tools || null;
+    if (!keptTarget) customDraft = newCustom(); // another server: nothing carries over
     if (!keptTarget) for (const page of TOOL_PAGES) $('status-' + page).hidden = true;
     drawTools(!keptTarget);
     drawPlaylists();
@@ -2714,7 +2743,10 @@ ame, or the emoji. */
   // These pages do not save settings. Each button asks the bot to run the matching command as you,
   // so the bot makes every check it makes in Discord, and the page shows what the bot answered.
 
-  const TOOL_PAGES = ['giveaways', 'tickets', 'alerts', 'timed', 'tags', 'community', 'servertools'];
+  const TOOL_PAGES = ['custom', 'giveaways', 'tickets', 'alerts', 'timed', 'tags', 'community', 'servertools'];
+  // the custom message being written or changed on the Custom messages page
+  const newCustom = () => ({ id: '', channel: '', title: '', text: '', banner: '', image: '', color: 'blurple' });
+  let customDraft = newCustom();
 
   /** What the bot answered, as plain words: Discord's own marks for times, channels and roles are spelled out. */
   function plainAnswer(text) {
@@ -2752,6 +2784,7 @@ ame, or the emoji. */
     const finish = (text, kind) => {
       toolBusy = false;
       toolKeep = kind !== 'good'; // done: the form is emptied; refused: it keeps what was typed
+      if (kind === 'good' && command === 'message') customDraft = newCustom();
       drawTools();
       toolKeep = true;
       say(text, kind);
@@ -2894,6 +2927,111 @@ ame, or the emoji. */
       if (!tools) {
         box.append(empty('This page works once the bot has been restarted with its latest update.'));
         continue;
+      }
+
+      if (page === 'custom') {
+        const colours = { blurple: '#5865f2', green: '#57f287', yellow: '#fee75c', red: '#ed4245', pink: '#eb459e', grey: '#80848e', orange: '#f0883e' };
+        const posted = tools.messages || [];
+        const list = card('Messages MarkBot posted for you', 'Cards in your channels that you can change or delete here at any time. Up to 50. Whatever they say, they cannot ping anyone.');
+        if (!posted.length) list.append(empty('There are none yet.'));
+        for (const entry of posted)
+          list.append(
+            row(
+              entry.title || entry.text.split('\n')[0].slice(0, 80),
+              channelName(entry.channel),
+              button('Edit', 'ghost', () => {
+                customDraft = { ...entry };
+                drawTools();
+                $('tool-custom').querySelector('.custom-form').scrollIntoView({ block: 'start' });
+              }),
+              button('Delete', 'danger', () => {
+                if (customDraft.id === entry.id) customDraft = newCustom();
+                runTool(page, 'message', { action: 'delete', id: entry.id });
+              }),
+            ),
+          );
+
+        const editing = Boolean(customDraft.id);
+        const form = card(editing ? 'Change the message' : 'Write a new message');
+        form.classList.add('custom-form');
+        const where = channelPick('Channel for the message', customDraft.channel);
+        where.disabled = editing; // a posted message stays in its channel
+        where.addEventListener('change', () => (customDraft.channel = where.value));
+        const preview = make('div', 'dcard panel-preview');
+        const drawPreview = () => {
+          preview.replaceChildren();
+          preview.style.borderLeftColor = colours[customDraft.color] || colours.blurple;
+          if (customDraft.banner.trim()) preview.append(make('div', 'dbanner placeholder', 'Your banner picture'));
+          if (customDraft.title.trim()) preview.append(make('h4', '', customDraft.title.trim()));
+          if (customDraft.text.trim()) preview.append(richText(customDraft.text.trim()));
+          if (customDraft.image.trim()) {
+            const pictures = make('div', 'picture-row');
+            pictures.append(make('div', 'dbanner placeholder small-picture', 'Your picture'));
+            preview.append(pictures);
+          }
+          if (!preview.children.length) preview.append(make('p', 'small', 'Write a heading or a text and the preview shows up here.'));
+        };
+        const bind = (element, key) => {
+          element.value = customDraft[key];
+          element.addEventListener('input', () => {
+            customDraft[key] = element.value;
+            drawPreview();
+          });
+          return element;
+        };
+        const words = bind(area(3500, 'Write the message here. **bold**, *italic*, lists with - and links work.', 'Text of the message'), 'text');
+        words.rows = 6;
+        const colour = pick('Colour of the bar on the left', Object.keys(colours).map((name) => [name, name[0].toUpperCase() + name.slice(1)]), customDraft.color);
+        colour.addEventListener('change', () => {
+          customDraft.color = colour.value;
+          drawPreview();
+        });
+        drawPreview();
+        const actions = make('div', 'pills tool-actions');
+        actions.append(
+          button(editing ? 'Save the changes' : 'Post the message', 'primary', () => {
+            if (!editing && !need(page, customDraft.channel, 'Pick the channel.')) return;
+            if (!need(page, customDraft.title.trim() || customDraft.text.trim(), 'Write a heading or a text.')) return;
+            const options = {
+              action: editing ? 'edit' : 'send',
+              title: customDraft.title.trim(),
+              text: customDraft.text.trim(),
+              banner: customDraft.banner.trim(),
+              image: customDraft.image.trim(),
+              color: customDraft.color,
+            };
+            if (editing) options.id = customDraft.id;
+            else options.channel = customDraft.channel;
+            runTool(page, 'message', options);
+          }),
+        );
+        if (editing)
+          actions.append(
+            button('Cancel', 'ghost', () => {
+              customDraft = newCustom();
+              drawTools();
+            }),
+          );
+        form.append(
+          label(editing ? 'Posted in' : 'Channel', editing ? 'a posted message stays in its channel' : ''),
+          where,
+          label('Heading', 'optional'),
+          bind(text(100, 'Useful links', 'Heading of the message'), 'title'),
+          label('Text', 'Discord formatting works'),
+          words,
+          label('Banner picture', 'optional: a link, shown above the heading'),
+          bind(text(400, 'https://…', 'Banner picture link'), 'banner'),
+          empty(BANNER_HINT),
+          label('Picture under the text', 'optional: a link'),
+          bind(text(400, 'https://…', 'Picture link'), 'image'),
+          label('Colour'),
+          colour,
+          make('h3', 'preview-title', 'Preview'),
+          preview,
+          empty('You need Manage Messages in the channel. Pictures show as boxes here; in Discord they are shown in full.'),
+          actions,
+        );
+        box.append(list, form);
       }
 
       if (page === 'giveaways') {
@@ -3227,7 +3365,7 @@ ame, or the emoji. */
 
       // put back what was typed, where the page still has the same fields
       const fields = [...box.querySelectorAll('input, textarea, select')];
-      if (!fresh && toolKeep && fields.length === typed.length) fields.forEach((element, index) => (element.value = typed[index]));
+      if (page !== 'custom' && !fresh && toolKeep && fields.length === typed.length) fields.forEach((element, index) => (element.value = typed[index]));
     }
   }
 
